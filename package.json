@@ -9,7 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "baseui": "^18.2.0",
+    "baseui": "https://github.com/sogeking7/baseweb/releases/download/v18.2.0-fork.1/baseui-18.2.0-fork.1.tgz",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
