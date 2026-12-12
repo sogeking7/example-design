@@ -1,0 +1,83 @@
+package io.baseui.foundation
+
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.Transition
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberTransition
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.input.pointer.pointerInput
+import io.baseui.theme.BaseElevatedTheme
+import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseTheme
+import io.baseui.theme.linear
+
+/** Whether the app runs on iOS, where titles are centered and navigation bars are 44 high. */
+internal expect val isApplePlatform: Boolean
+
+/** Whether VoiceOver or TalkBack reads the screen right now. */
+@Composable
+internal expect fun screenReaderRuns(): Boolean
+
+/** A transparent window over the whole screen, system bars included. */
+@Composable
+internal expect fun FullScreenWindow(onDismissRequest: () -> Unit, content: @Composable () -> Unit)
+
+/**
+ * Shows [content] above everything else, over a scrim, and keeps it until its exit animation is done.
+ *
+ * @param modal false draws it in place, inside the layout around, and keeps the screen behind usable. Then there is no scrim.
+ * @param scrim dims the screen behind and closes on tap, when [dismissOnClickOutside] allows it.
+ * @param elevated whether the surface floats over the content, see [BaseElevatedTheme].
+ */
+@Composable
+internal fun ModalHost(
+    visible: Boolean,
+    onDismissRequest: () -> Unit,
+    scrim: Boolean = true,
+    elevated: Boolean = true,
+    dismissOnClickOutside: Boolean = true,
+    dismissOnBack: Boolean = true,
+    scrimFadeInMillis: Int = BaseMotion.timing200,
+    modal: Boolean = true,
+    content: @Composable BoxScope.(Transition<Boolean>) -> Unit,
+) {
+    val state = remember { MutableTransitionState(false) }
+    state.targetState = visible
+    if (!state.currentState && !state.targetState && state.isIdle) return
+    val surface = @Composable {
+        val transition = rememberTransition(state, label = "modal")
+        Box(Modifier.fillMaxSize()) {
+            if (scrim && modal) {
+                val alpha by transition.animateFloat({ linear(if (targetState) scrimFadeInMillis else BaseMotion.timing100) }) { if (it) 1f else 0f }
+                val color = BaseTheme.colors.backgroundOverlay
+                Spacer(
+                    Modifier
+                        .fillMaxSize()
+                        .drawBehind { drawRect(color, alpha = alpha) }
+                        .pointerInput(dismissOnClickOutside) { detectTapGestures { if (dismissOnClickOutside) onDismissRequest() } },
+                )
+            }
+            if (elevated) BaseElevatedTheme { content(transition) } else content(transition)
+        }
+    }
+    if (modal) {
+        FullScreenWindow(onDismissRequest = { if (dismissOnBack) onDismissRequest() }, surface)
+    } else {
+        BoxWithConstraints {
+            check(constraints.hasBoundedWidth && constraints.hasBoundedHeight) {
+                "A surface with modal = false fills the layout around it. Place it last in a Box that fills the screen, not in a scrolling column."
+            }
+            surface()
+        }
+    }
+}

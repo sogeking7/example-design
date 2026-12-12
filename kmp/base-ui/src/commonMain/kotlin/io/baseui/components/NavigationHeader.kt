@@ -1,0 +1,314 @@
+package io.baseui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
+import io.baseui.foundation.baseClickable
+import io.baseui.foundation.baseIndication
+import io.baseui.foundation.inverseLayerFor
+import io.baseui.foundation.focusRing
+import io.baseui.foundation.isApplePlatform
+import io.baseui.foundation.roomyLines
+import io.baseui.theme.BaseElevation
+import io.baseui.theme.BaseTheme
+import io.baseui.theme.LocalContentColor
+import io.baseui.theme.baseShadow
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * How far a [NavigationHeader] is collapsed. Connect it to the scrolling content with
+ * `Modifier.nestedScroll(state.connection)`.
+ */
+@Stable
+public class NavigationHeaderState internal constructor() {
+    internal var height by mutableFloatStateOf(0f)
+    internal var offset by mutableFloatStateOf(0f)
+
+    /** 0 when fully expanded, 1 when fully collapsed. */
+    public val collapsedFraction: Float
+        get() = if (height == 0f) 0f else (-offset / height).coerceIn(0f, 1f)
+
+    /** Collapses the header before the content scrolls up, and expands it once the content is back at its top. */
+    public val connection: NestedScrollConnection = object : NestedScrollConnection {
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
+            if (available.y < 0) consume(available.y) else Offset.Zero
+
+        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+            if (available.y > 0) consume(available.y) else Offset.Zero
+
+        private fun consume(delta: Float): Offset {
+            val before = offset
+            offset = (offset + delta).coerceIn(-height, 0f)
+            return Offset(0f, offset - before)
+        }
+    }
+}
+
+/** Creates the state of a [NavigationHeader] that collapses on scroll. */
+@Composable
+public fun rememberNavigationHeaderState(): NavigationHeaderState = remember { NavigationHeaderState() }
+
+/**
+ * The bar at the top of a screen with its title, the way back and up to two actions.
+ *
+ * With a [state], the large title moves into the bar as the content scrolls. Without one, the title sits in the bar.
+ * The bar is 44 high with a centered title on iOS, and 48 high with the title at the start on Android. It grows with large
+ * text.
+ *
+ * @param navigation a [HeaderIcon] that goes back or closes.
+ * @param actions up to two [HeaderIcon]s or one [HeaderTextAction].
+ * @param windowInsets space for the status bar.
+ * @param containerColor fill from a token, or transparent above a picture. [contentColor] must be readable on it. The
+ *   icons and text actions follow it.
+ */
+@Composable
+public fun NavigationHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    state: NavigationHeaderState? = null,
+    windowInsets: WindowInsets = WindowInsets.statusBars,
+    containerColor: Color = BaseTheme.colors.backgroundPrimary,
+    contentColor: Color = BaseTheme.colors.contentPrimary,
+    navigation: (@Composable () -> Unit)? = null,
+    actions: (@Composable RowScope.() -> Unit)? = null,
+) {
+    val bar = if (isApplePlatform) 44.dp else 48.dp
+    // One of the two titles is a heading at any time: the one that people see.
+    val inBar by remember(state) { derivedStateOf { state == null || state.collapsedFraction > 0.6f } }
+    Column(modifier.fillMaxWidth().background(containerColor).windowInsetsPadding(windowInsets)) {
+        Layout(
+            content = {
+                CompositionLocalProvider(LocalContentColor provides contentColor) { Box { navigation?.invoke() } }
+                // Grows with the text size, and the bar with it. Base cuts the title after one line; large text wraps
+                // first.
+                Heading(
+                    text = title,
+                    modifier = Modifier
+                        .graphicsLayer {
+                            val fraction = state?.collapsedFraction ?: 1f
+                            alpha = ((fraction - 0.6f) / 0.4f).coerceIn(0f, 1f)
+                        }
+                        .then(if (inBar) Modifier else Modifier.clearAndSetSemantics {}),
+                    color = contentColor,
+                    style = BaseTheme.typography.labelLarge,
+                    maxLines = roomyLines(),
+                    overflow = TextOverflow.Ellipsis,
+                )
+                CompositionLocalProvider(LocalContentColor provides contentColor) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        actions?.invoke(this)
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth().heightIn(min = bar).padding(horizontal = 8.dp),
+        ) { (start, label, end), constraints ->
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val startItem = start.measure(loose)
+            val endItem = end.measure(loose)
+            val gap = 8.dp.roundToPx()
+            val width = constraints.maxWidth
+            // A centered title keeps the same distance on both sides.
+            val side = maxOf(startItem.width, endItem.width) + gap
+            val room = if (isApplePlatform) width - 2 * side else width - startItem.width - endItem.width - 2 * gap
+            val text = label.measure(loose.copy(maxWidth = room.coerceAtLeast(0)))
+            val height = maxOf(constraints.minHeight, startItem.height, endItem.height, text.height)
+            layout(width, height) {
+                startItem.placeRelative(0, (height - startItem.height) / 2)
+                endItem.placeRelative(width - endItem.width, (height - endItem.height) / 2)
+                val x = if (isApplePlatform) (width - text.width) / 2 else startItem.width + gap
+                text.placeRelative(x, (height - text.height) / 2)
+            }
+        }
+        if (state != null) {
+            Heading(
+                text = title,
+                modifier = Modifier
+                    .clipToBounds()
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        state.height = placeable.height.toFloat()
+                        val visible = (placeable.height + state.offset).roundToInt().coerceAtLeast(0)
+                        layout(placeable.width, visible) { placeable.placeRelative(0, visible - placeable.height) }
+                    }
+                    .graphicsLayer { alpha = (1 - state.collapsedFraction / 0.6f).coerceIn(0f, 1f) }
+                    .heightIn(min = 44.dp)
+                    .wrapContentHeight(Alignment.CenterVertically)
+                    .padding(horizontal = 16.dp)
+                    .then(if (inBar) Modifier.clearAndSetSemantics {} else Modifier),
+                color = contentColor,
+                style = BaseTheme.typography.headingLarge,
+                maxLines = roomyLines(),
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/**
+ * A header without a bar, whose buttons float over a map or photo.
+ *
+ * Use [FloatingHeaderButton]s and [FloatingHeaderTextAction]s in it.
+ */
+@Composable
+public fun FloatingHeader(
+    modifier: Modifier = Modifier,
+    windowInsets: WindowInsets = WindowInsets.statusBars,
+    navigation: (@Composable () -> Unit)? = null,
+    actions: (@Composable RowScope.() -> Unit)? = null,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().windowInsetsPadding(windowInsets).padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box { navigation?.invoke() }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions?.invoke(this) }
+    }
+}
+
+/** An icon of 20 in a touch target of 48, with a round highlight, for a [NavigationHeader]. */
+@Composable
+public fun HeaderIcon(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // The target is wider than the bar is high on iOS. The highlight stays a circle.
+    val bar = if (isApplePlatform) 44.dp else 48.dp
+    IconTarget(icon, contentDescription, onClick, modifier, height = bar, highlight = bar, size = 20.dp)
+}
+
+/** An icon in a touch target that is larger than its round [highlight]. */
+@Composable
+internal fun IconTarget(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    height: Dp = 48.dp,
+    highlight: Dp = 36.dp,
+    size: Dp = 16.dp,
+    tint: Color = LocalContentColor.current,
+) {
+    val source = remember { MutableInteractionSource() }
+    Box(modifier.width(48.dp).height(height).clickable(source, null, role = Role.Button, onClick = onClick), Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .size(highlight)
+                .focusRing(source, CircleShape)
+                .clip(CircleShape)
+                .indication(source, baseIndication(inverseLayerFor(tint))),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, contentDescription, size = size, tint = tint) }
+    }
+}
+
+/** A short word such as "Edit" or "Skip" as the action of a [NavigationHeader]. */
+@Composable
+public fun HeaderTextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val source = remember { MutableInteractionSource() }
+    Box(
+        modifier = modifier
+            // The highlight is as wide as the space that the text takes in the bar. That leaves 8 to the edge of the screen,
+            // the same as around the round highlight of an icon.
+            .heightIn(min = if (isApplePlatform) 44.dp else 48.dp)
+            .focusRing(source, CircleShape)
+            .clip(CircleShape)
+            .baseClickable(source, enabled, Role.Button, inverse = inverseLayerFor(LocalContentColor.current), onClick = onClick)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            color = if (enabled) LocalContentColor.current else BaseTheme.colors.contentStateDisabled,
+            style = BaseTheme.typography.labelMedium,
+            maxLines = 1,
+        )
+    }
+}
+
+/** A round button with a shadow for a [FloatingHeader]. */
+@Composable
+public fun FloatingHeaderButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = BaseTheme.colors
+    val source = remember { MutableInteractionSource() }
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .focusRing(source, CircleShape)
+            .baseShadow(BaseElevation.ShallowBelow, CircleShape)
+            .clip(CircleShape)
+            .background(c.backgroundPrimary)
+            .baseClickable(source, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, contentDescription, size = 20.dp, tint = c.contentPrimary) }
+}
+
+/** A short text on a pill with a shadow for a [FloatingHeader], such as a price or "Skip". */
+@Composable
+public fun FloatingHeaderTextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = BaseTheme.colors
+    val source = remember { MutableInteractionSource() }
+    Box(
+        modifier = modifier
+            .sizeIn(minWidth = 72.dp, minHeight = 48.dp)
+            .focusRing(source, CircleShape)
+            .baseShadow(BaseElevation.ShallowBelow, CircleShape)
+            .clip(CircleShape)
+            .background(c.backgroundPrimary)
+            .baseClickable(source, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, color = c.contentPrimary, style = BaseTheme.typography.labelMedium, maxLines = 1) }
+}

@@ -1,0 +1,12 @@
+The design tokens and country list in this library come from
+Base Web (baseui 18.2.0), https://github.com/uber/baseweb
+
+  Copyright (c) Uber Technologies, Inc.
+  Licensed under the MIT license. Its terms are the same as in LICENSE.
+
+This is not an official Uber library. Uber and Base are names of Uber
+Technologies, Inc. The Uber Move fonts, logos and images are not included.
+
+The library depends on, and does not include, the Material Symbols packages of
+Composables (MIT), https://github.com/composablehorizons/composeicons. The
+symbols are by Google and licensed under Apache 2.0.

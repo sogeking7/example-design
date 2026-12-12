@@ -1,0 +1,78 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		A10000000000000000000001 /* iosApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000002 /* iosApp */ = {isa = PBXFileSystemSynchronizedRootGroup; path = iosApp; sourceTree = "<group>"; };
+		A20000000000000000000001 /* iosAppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iosAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000002 /* iosAppUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = iosAppUITests; sourceTree = "<group>"; };
+		A20000000000000000000003 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A10000000000000000000008 /* Project object */; proxyType = 1; remoteGlobalIDString = A10000000000000000000007; remoteInfo = iosApp; };
+		A20000000000000000000004 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A10000000000000000000007 /* iosApp */; targetProxy = A20000000000000000000003 /* PBXContainerItemProxy */; };
+		A20000000000000000000005 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A20000000000000000000006 /* iosAppUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A20000000000000000000007;
+			buildPhases = (A20000000000000000000005 /* Sources */);
+			buildRules = ();
+			dependencies = (A20000000000000000000004 /* PBXTargetDependency */);
+			fileSystemSynchronizedGroups = (A20000000000000000000002 /* iosAppUITests */);
+			name = iosAppUITests;
+			productName = iosAppUITests;
+			productReference = A20000000000000000000001 /* iosAppUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A20000000000000000000007 = {isa = XCConfigurationList; buildConfigurations = (A20000000000000000000008 /* Debug */, A20000000000000000000009 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A20000000000000000000008 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = io.baseui.catalog.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = iosApp; EXCLUDED_ARCHS = x86_64; }; name = Debug; };
+		A20000000000000000000009 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = io.baseui.catalog.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = iosApp; EXCLUDED_ARCHS = x86_64; }; name = Release; };
+		A10000000000000000000003 = {isa = PBXGroup; children = (A10000000000000000000002 /* iosApp */, A20000000000000000000002 /* iosAppUITests */, A10000000000000000000004 /* Products */); sourceTree = "<group>"; };
+		A10000000000000000000004 /* Products */ = {isa = PBXGroup; children = (A10000000000000000000001 /* iosApp.app */, A20000000000000000000001 /* iosAppUITests.xctest */); name = Products; sourceTree = "<group>"; };
+		A10000000000000000000005 /* Compile Kotlin */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			name = "Compile Kotlin";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "cd \"$SRCROOT/../..\"\n./gradlew :catalog:shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+		A10000000000000000000006 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A1000000000000000000000F /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000007 /* iosApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1000000000000000000000C;
+			buildPhases = (A10000000000000000000005 /* Compile Kotlin */, A10000000000000000000006 /* Sources */, A1000000000000000000000F /* Resources */);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (A10000000000000000000002 /* iosApp */);
+			name = iosApp;
+			productName = iosApp;
+			productReference = A10000000000000000000001 /* iosApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A10000000000000000000008 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; };
+			buildConfigurationList = A10000000000000000000009;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = A10000000000000000000003;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A10000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A10000000000000000000007 /* iosApp */, A20000000000000000000006 /* iosAppUITests */);
+		};
+		A10000000000000000000009 = {isa = XCConfigurationList; buildConfigurations = (A1000000000000000000000A /* Debug */, A1000000000000000000000B /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A1000000000000000000000A /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ENABLE_USER_SCRIPT_SANDBOXING = NO; IPHONEOS_DEPLOYMENT_TARGET = 16.0; ONLY_ACTIVE_ARCH = YES; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Debug; };
+		A1000000000000000000000B /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ENABLE_USER_SCRIPT_SANDBOXING = NO; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_VERSION = 5.0; }; name = Release; };
+		A1000000000000000000000C = {isa = XCConfigurationList; buildConfigurations = (A1000000000000000000000D /* Debug */, A1000000000000000000000E /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A1000000000000000000000D /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = Info.plist; INFOPLIST_KEY_CFBundleDisplayName = "Base catalog"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; OTHER_LDFLAGS = ("$(inherited)", "-framework", Catalog); PRODUCT_BUNDLE_IDENTIFIER = io.baseui.catalog; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; EXCLUDED_ARCHS = x86_64; }; name = Debug; };
+		A1000000000000000000000E /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = Info.plist; INFOPLIST_KEY_CFBundleDisplayName = "Base catalog"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; OTHER_LDFLAGS = ("$(inherited)", "-framework", Catalog); PRODUCT_BUNDLE_IDENTIFIER = io.baseui.catalog; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; EXCLUDED_ARCHS = x86_64; }; name = Release; };
+	};
+	rootObject = A10000000000000000000008 /* Project object */;
+}
