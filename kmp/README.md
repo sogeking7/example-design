@@ -18,34 +18,54 @@ Before you write or change UI, read docs/base-ui/AGENTS.md and the guides of the
 
 ## Requirements
 
+Your project must use these:
+
 | | |
 |---|---|
 | Kotlin | 2.4.10 |
-| Compose Multiplatform | 1.11.1 |
-| Android | minSdk 24, compileSdk 36 |
-| iOS | `iosArm64`, `iosSimulatorArm64` |
+| Compose Multiplatform | 1.11.1 or newer |
+| Gradle | 9.4.1, or another version that Android Gradle Plugin 9.2.1 supports. The library builds with the Gradle of your project. |
+| Android | minSdk 24 or higher, compileSdk 36 or higher |
+| iOS | `iosArm64` and `iosSimulatorArm64` only. The library has no `iosX64`, so a project that declares it cannot resolve the library. |
+
+The library was tested in a project with the same Kotlin version. Other Kotlin versions can fail.
 
 ## Install
 
-Publish the library to your local Maven repository:
+The library is not on a public Maven repository. Add this repository to your project as a git submodule, and Gradle builds the library from its source together with your project. Each project then keeps the version that it checked out.
+
+### 1. Add the submodule
+
+In the root of your project:
 
 ```bash
-./gradlew :base-ui:publishToMavenLocal
+git submodule add git@github.com:sogeking7/example-design.git external/base-ui
+git -C external/base-ui checkout v1.0.0
+git add .gitmodules external/base-ui
+git commit -m "Add Base UI 1.0.0"
 ```
 
-Add it to your shared module:
+The repository is private. Use the SSH address, so that git uses your SSH key.
+
+### 2. Include the library's build
+
+In `settings.gradle.kts` of your project:
 
 ```kotlin
-// settings.gradle.kts
-dependencyResolutionManagement {
-    repositories {
-        mavenLocal()
-        google()
-        mavenCentral()
+includeBuild("external/base-ui/kmp") {
+    dependencySubstitution {
+        substitute(module("io.baseui:base-ui")).using(project(":base-ui"))
     }
 }
+```
 
-// shared/build.gradle.kts
+Do not remove `dependencySubstitution`. Gradle connects a dependency to an included build by the group of the Gradle project. The Gradle project of the library has the group `base-kmp`, not `io.baseui`. Without this block, `io.baseui:base-ui` cannot be resolved.
+
+### 3. Add the dependency
+
+In `build.gradle.kts` of your shared module:
+
+```kotlin
 kotlin {
     sourceSets {
         commonMain.dependencies {
@@ -55,9 +75,84 @@ kotlin {
 }
 ```
 
-To use the source instead, add `includeBuild("path/to/kmp")` to `settings.gradle.kts` and keep the same dependency line.
+The submodule chooses the version, not this line. Keep the two the same, so that the line tells the truth.
 
-The group, artifact and version are set in `gradle.properties`. Change `GROUP` to a name you own before you publish to a public repository.
+### 4. Give the library the Android SDK
+
+The library also builds its Android part, so it must find the Android SDK. Set `ANDROID_HOME`, or put a `local.properties` file with `sdk.dir=/path/to/Android/sdk` in `external/base-ui/kmp`. That file is not in git.
+
+Then sync Gradle, and wrap your UI in `BaseTheme`, as [Use](#use) shows.
+
+### Clone a project that uses the library
+
+```bash
+git clone --recursive git@github.com:you/your-app.git
+```
+
+In a clone that does not have the library yet:
+
+```bash
+git submodule update --init
+```
+
+A CI server needs its own access to this private repository to get the submodule, for example a deploy key or a personal access token.
+
+### Update to a new version
+
+In the project that uses the library:
+
+```bash
+git -C external/base-ui fetch --tags
+git -C external/base-ui checkout v1.1.0
+git add external/base-ui
+git commit -m "Update Base UI to 1.1.0"
+```
+
+Change the version in the dependency line to the same number.
+
+### Change the library from your project
+
+Changes to the files in `external/base-ui/kmp` are in the next build of your project. Nothing has to be published.
+
+After `checkout v1.0.0` the submodule is not on a branch. Before you change files, go to a branch, and push from there:
+
+```bash
+git -C external/base-ui switch main
+```
+
+Then commit the new submodule commit in your project too.
+
+### Release a new version
+
+In this repository:
+
+1. Change `VERSION_NAME` in `gradle.properties`. In `catalog/androidApp/build.gradle.kts`, change `versionName` to the same number and add 1 to `versionCode`.
+2. Commit, then tag and push: `git tag -a v1.1.0 -m "v1.1.0"` and `git push origin main v1.1.0`.
+
+### Without a submodule
+
+On one computer only, you can publish the library to the local Maven repository and use it from there. Every other computer, and CI, must do the same.
+
+In the `kmp` folder of a clone of this repository:
+
+```bash
+./gradlew :base-ui:publishToMavenLocal
+```
+
+```kotlin
+// settings.gradle.kts of your project
+dependencyResolutionManagement {
+    repositories {
+        mavenLocal { content { includeGroup("io.baseui") } }
+        google()
+        mavenCentral()
+    }
+}
+```
+
+Use the same dependency line as in step 3. `includeGroup` makes sure that only the library comes from the local Maven repository.
+
+The group, artifact and version of the published library are set in `gradle.properties`.
 
 ## Use
 
