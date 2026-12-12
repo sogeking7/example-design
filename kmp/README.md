@@ -39,13 +39,13 @@ The library is not on a public Maven repository. Add this repository to your pro
 In the root of your project:
 
 ```bash
-git submodule add git@github.com:sogeking7/example-design.git external/base-ui
+git submodule add https://github.com/sogeking7/example-design.git external/base-ui
 git -C external/base-ui checkout v1.0.1
 git add .gitmodules external/base-ui
 git commit -m "Add Base UI 1.0.1"
 ```
 
-The repository is private. Use the SSH address, so that git uses your SSH key.
+The repository is public. Use the HTTPS address: then everyone who clones your project gets the library, also CI, without an SSH key or a sign-in.
 
 ### 2. Include the library's build
 
@@ -95,7 +95,7 @@ In a clone that does not have the library yet:
 git submodule update --init
 ```
 
-A CI server needs its own access to this private repository to get the submodule, for example a deploy key or a personal access token.
+A CI server needs no key for the library, because this repository is public. In GitHub Actions, use `actions/checkout` with `submodules: recursive`.
 
 ### Update to a new version
 
