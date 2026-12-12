@@ -40,9 +40,9 @@ In the root of your project:
 
 ```bash
 git submodule add git@github.com:sogeking7/example-design.git external/base-ui
-git -C external/base-ui checkout v1.0.0
+git -C external/base-ui checkout v1.0.1
 git add .gitmodules external/base-ui
-git commit -m "Add Base UI 1.0.0"
+git commit -m "Add Base UI 1.0.1"
 ```
 
 The repository is private. Use the SSH address, so that git uses your SSH key.
@@ -69,7 +69,7 @@ In `build.gradle.kts` of your shared module:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.baseui:base-ui:1.0.0")
+            implementation("io.baseui:base-ui:1.0.1")
         }
     }
 }
@@ -114,7 +114,7 @@ Change the version in the dependency line to the same number.
 
 Changes to the files in `external/base-ui/kmp` are in the next build of your project. Nothing has to be published.
 
-After `checkout v1.0.0` the submodule is not on a branch. Before you change files, go to a branch, and push from there:
+After `checkout v1.0.1` the submodule is not on a branch. Before you change files, go to a branch, and push from there:
 
 ```bash
 git -C external/base-ui switch main
