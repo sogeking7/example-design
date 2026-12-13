@@ -167,7 +167,8 @@ Column {
 
 | Part | iOS | Android |
 |---|---|---|
-| Bar, also the whole header that is always collapsed | 44 high, more with large text | 48 high, more with large text |
+| Bar | 44 high, more with large text | 48 high, more with large text |
+| Header that is always collapsed | the bar and 8 under it: 52 | the bar and 8 under it: 56 |
 | Expanded header | 104 high: bar 44 + title row 44 + 16 under the title | 108 high: bar 48 + title row 44 + 16 under the title |
 | Collapsed header (with a state) | the bar and 8 under it, so that the plate of a pressed button does not touch the header's bottom edge | same |
 | Touch target of an icon | 48 x 44 | 48 x 48 |

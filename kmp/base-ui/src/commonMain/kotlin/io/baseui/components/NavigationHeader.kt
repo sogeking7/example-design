@@ -232,7 +232,12 @@ public fun NavigationHeader(
         }
     }
     if (state == null) {
-        Column(modifier.fillMaxWidth().background(containerColor).windowInsetsPadding(windowInsets)) { bar() }
+        // 8 under the bar, as under a collapsed header with a state, so that a pressed button's plate does not touch the
+        // header's bottom edge.
+        Column(
+            modifier.fillMaxWidth().background(containerColor).windowInsetsPadding(windowInsets)
+                .padding(bottom = BaseSizing.scale300),
+        ) { bar() }
         return
     }
     val large = BaseTheme.typography.headingLarge
