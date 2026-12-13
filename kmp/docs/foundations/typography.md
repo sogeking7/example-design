@@ -144,15 +144,3 @@ Text(
 ## Related
 
 [Text](../components/text.md), [Section heading](../components/section-heading.md), [Link](../components/link.md), [UI text rules](../content/ui-text-rules.md)
-
-## Telegram's fonts
-
-The owner's decision of 2026-12-14, beyond Base: the text is set in Telegram for Android's fonts. The sizes, weights and
-line heights stay Base's.
-
-- **Android:** plain text (400) in the phone's own font, as Telegram leaves it. Every heavier weight Base asks for (500,
-  600, 700) draws Telegram's bundled Roboto Medium, which its code calls bold. 800 and 900 draw Roboto ExtraBold. Italic
-  and the mono styles take Roboto Italic, Roboto Medium Italic and Roboto Mono. The files ship in
-  `base-ui/src/androidMain/res/font`, copied from Telegram's app (Roboto, Google, open license).
-- **iOS:** the system font, as Telegram for iOS.
-- An app can still pass its own families to `baseTypography`.

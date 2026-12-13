@@ -58,18 +58,17 @@ public class BaseTypography(
  * Creates the Base type scale.
  *
  * Uber's typefaces (Uber Move and Uber Move Text) are proprietary and are not part of this library. The defaults
- * are Telegram's fonts (the owner, 2026-12-14), at Base's sizes: on Android the phone's font for plain text and Telegram's
- * bundled Roboto Medium for every heavier weight, Roboto Italic and Roboto Mono; on iOS the system font, as Telegram for
- * iOS.
+ * are the fallback Base Web itself uses, the platform's system font, and [BaseTheme] shows them. The library ships no font
+ * (the owner, 2026-12-14; it shipped Inter, then Telegram's Roboto on Android, before).
  *
  * @param headingFontFamily font of headings and displays (Uber Move on Uber's products).
  * @param textFontFamily font of paragraphs and labels (Uber Move Text on Uber's products).
  * @param monoFontFamily font of the monospace styles (Uber Move Mono on Uber's products).
  */
 public fun baseTypography(
-    headingFontFamily: FontFamily = telegramTextFamily ?: FontFamily.Default,
-    textFontFamily: FontFamily = telegramTextFamily ?: FontFamily.Default,
-    monoFontFamily: FontFamily = telegramMonoFamily ?: FontFamily.Monospace,
+    headingFontFamily: FontFamily = FontFamily.Default,
+    textFontFamily: FontFamily = FontFamily.Default,
+    monoFontFamily: FontFamily = FontFamily.Monospace,
 ): BaseTypography = BaseTypography(
     paragraphXSmall = baseStyle(textFontFamily, 400, 12, 20),
     paragraphSmall = baseStyle(textFontFamily, 400, 14, 20),
