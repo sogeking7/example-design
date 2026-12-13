@@ -1,5 +1,6 @@
 package io.baseui.components
 
+import io.baseui.theme.BaseMotionSpecs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import io.baseui.foundation.pressBounce
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
 import io.baseui.foundation.iconScale
@@ -316,6 +318,14 @@ internal fun ButtonSurface(
 
     Box(
         modifier = modifier
+            // Telegram's buttons shrink while pressed and spring back: 2% with a tension of 1.2 for its large buttons, 10%
+            // with 1.5 for its icon buttons (close, back, send, mute in its sheets and screens).
+            .pressBounce(
+                interactionSource,
+                enabled = enabled && !loading,
+                amount = if (iconOnly) BaseMotionSpecs.SmallPressShrink else BaseMotionSpecs.ButtonPressShrink,
+                tension = if (iconOnly) BaseMotionSpecs.SmallPressTension else BaseMotionSpecs.ButtonPressTension,
+            )
             .focusRing(interactionSource, shape)
             .then(if (backgroundSafe) Modifier.baseShadow(BaseElevation.ShallowBelow, shape) else Modifier)
             .clip(shape)
@@ -359,7 +369,7 @@ internal fun ButtonSurface(
         }
         if (loading) {
             Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
-                SpinnerRing(Modifier, size.artwork, size.artwork / 8, colors.spinner, colors.spinnerTrack, BaseMotion.timing700)
+                SpinnerRing(Modifier, size.artwork, size.artwork / 8, colors.spinner, colors.spinnerTrack)
             }
         }
     }

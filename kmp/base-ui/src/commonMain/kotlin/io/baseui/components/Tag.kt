@@ -1,5 +1,9 @@
 package io.baseui.components
 
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
+import io.baseui.theme.BaseMotionSpecs
+import io.baseui.foundation.pressBounce
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -138,6 +142,8 @@ public fun Tag(
     }
     Row(
         modifier = modifier
+            // Telegram's chips shrink by 10% while pressed and spring back with a tension of 1.5.
+            .pressBounce(source, enabled = enabled && (onClick != null || onDismiss != null), amount = BaseMotionSpecs.SmallPressShrink, tension = BaseMotionSpecs.SmallPressTension)
             .focusRing(source, size.shape)
             .clip(size.shape)
             .background(fill)
@@ -196,7 +202,7 @@ private fun Cross(size: Dp, room: PaddingValues, enabled: Boolean, onClick: () -
     }
     val source = remember { MutableInteractionSource() }
     CompositionLocalProvider(LocalViewConfiguration provides narrow) {
-        Box(Modifier.clickable(source, null, enabled, onClick = onClick).clearAndSetSemantics {}.padding(room)) {
+        Box(Modifier.singleTouch().clickable(source, null, enabled, onClick = withClickSound(onClick)).clearAndSetSemantics {}.padding(room)) {
             Icon(MaterialSymbols.Rounded.Close, null, Modifier.size(size).requiredSize(size + 4.dp).clip(BaseRadius.small).indication(source, baseIndication()), size = size + 4.dp)
         }
     }

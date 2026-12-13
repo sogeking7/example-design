@@ -1,5 +1,6 @@
 package io.baseui.components
 
+import io.baseui.foundation.singleTouch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -124,7 +125,7 @@ public fun PhoneNumberField(
                     modifier = Modifier
                         .fillMaxHeight()
                         .focusRing(source, BaseRadius.medium)
-                        .clickable(source, null, enabled, role = DropdownRole) {
+                        .singleTouch().clickable(source, null, enabled, role = DropdownRole) {
                             focus.clearFocus()
                             open = true
                         }

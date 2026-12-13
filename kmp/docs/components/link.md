@@ -104,3 +104,9 @@ Web only: hover uses `contentSecondary`.
 - TalkBack reads the text, then "Double-tap to activate". It does not say "Button".
 - VoiceOver should read the text, then "Link". Not in the library: Compose has no link trait for iOS yet, so a `Link` is read as a button.
 - Each link in a paragraph is a separate stop, in reading order.
+
+
+## Press, like Telegram
+
+The owner's decision of 2026-12-14, beyond Base: a pressed link keeps its color, and a box of it at 20% grows behind
+the text from the touch in 180, then fades 75 after the finger lifts, in 100. See [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram).

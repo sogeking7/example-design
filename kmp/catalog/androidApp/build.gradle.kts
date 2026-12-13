@@ -10,8 +10,8 @@ android {
         applicationId = "io.baseui.catalog"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.compileSdk.get().toInt()
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -21,6 +21,13 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             // The debug key of this computer, so that the demo app installs on any phone. A store needs a key of its own.
             signingConfig = signingConfigs.getByName("debug")
+        }
+        // Release code, profileable and not debuggable, for the frame measurements of :catalog:benchmark.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            isDebuggable = false
         }
     }
     compileOptions {

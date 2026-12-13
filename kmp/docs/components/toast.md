@@ -92,7 +92,7 @@ The site gives no measurements. These are the values of the library.
 | Fill | `backgroundAccent`, `backgroundPositive`, `backgroundWarning` or `backgroundNegative` |
 | Text and X | `contentOnColor`; `contentPrimary` on `Warning` |
 | Motion | fades in over 200 ms, out over 100 ms; then the toasts below move to their new place over 500 ms, accelerate/decelerate. With reduced motion only the fades remain |
-| Time on the screen | 5000 ms, or until closed with `durationMillis = null` |
+| Time on the screen | 5000 ms, or until closed with `durationMillis = null`. It springs open and closes in 175 ms, as Telegram's bulletins |
 
 ## Behavior
 

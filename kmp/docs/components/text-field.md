@@ -333,3 +333,5 @@ Enhancers:
 - The spoken name comes from `label`, else from `contentDescription`, else from the placeholder. A field without a visible label SHOULD
   have a `contentDescription`: "Message to the courier".
 - The placeholder is read only while the field is empty. One more reason to keep rules in the hint.
+
+- The fill and outline change on a spring without a bounce, as Telegram's fields: see [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram). The library's own, the owner's decision of 2026-12-13.

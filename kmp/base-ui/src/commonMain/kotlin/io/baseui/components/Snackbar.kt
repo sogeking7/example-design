@@ -1,9 +1,12 @@
 package io.baseui.components
 
+import io.baseui.foundation.singleTouch
+import io.baseui.foundation.telegramPress
+import io.baseui.foundation.pressBounce
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -13,6 +16,9 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,19 +38,19 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -65,6 +71,7 @@ import io.baseui.foundation.screenReaderRuns
 import io.baseui.theme.BaseBreakpoints
 import io.baseui.theme.BaseElevation
 import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.baseShadow
@@ -73,7 +80,6 @@ import kotlin.coroutines.resume
 import kotlin.math.min
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -91,8 +97,8 @@ public enum class SnackbarResult {
 /**
  * Content of a snackbar.
  *
- * @param durationMillis time on screen, or null to stay until dismissed. By default 3, 5 or 7 seconds for one, two or
- *   three lines, and 7 seconds with a button.
+ * @param durationMillis time on screen, or null to stay until dismissed. By default Telegram's: 1.5 seconds for one line
+ *   without a button, 2.75 seconds with a button or more lines.
  * @param loading shows a spinner in place of [leading]. Such a snackbar stays until code dismisses it. Show the result in
  *   another snackbar, which screen readers announce.
  * @param actionIcon shows this icon as the button. [actionText] is its name for screen readers then.
@@ -113,11 +119,8 @@ public class SnackbarMessage(
     }
 }
 
-private fun readingTime(lines: Int, hasAction: Boolean): Long = when {
-    hasAction || lines > 2 -> BaseMotion.timing7000
-    lines == 2 -> BaseMotion.timing5000
-    else -> BaseMotion.timing3000
-}.toLong()
+private fun readingTime(lines: Int, hasAction: Boolean): Long =
+    if (hasAction || lines > 1) BaseMotionSpecs.BulletinLongMillis else BaseMotionSpecs.BulletinShortMillis
 
 /** Queues snackbars so that one shows at a time. Remember one at the root of the app, so that snackbars follow the person from screen to screen. */
 @Stable
@@ -129,13 +132,24 @@ public class SnackbarState {
         /** Whether time ran out, rather than that someone closed the snackbar. */
         var timedOut = false
 
+        /** Whether a finger threw it out sideways: then it is already gone and leaves no exit to play. */
+        var swiped = false
+
         fun finish(result: SnackbarResult) {
             if (continuation.isActive) continuation.resume(result)
         }
     }
 
-    /** Shows [message] once earlier ones are gone, and returns when it disappears. */
-    public suspend fun show(message: SnackbarMessage): SnackbarResult = mutex.withLock {
+    /**
+     * Shows [message] and returns when it disappears. As Telegram's bulletins, a new one sends the one on screen away: the
+     * two pass each other, the old one leaving while the new one comes.
+     */
+    public suspend fun show(message: SnackbarMessage): SnackbarResult {
+        current?.finish(SnackbarResult.Dismissed)
+        return showInTurn(message)
+    }
+
+    private suspend fun showInTurn(message: SnackbarMessage): SnackbarResult = mutex.withLock {
         try {
             suspendCancellableCoroutine { current = Entry(message, it) }
         } finally {
@@ -171,7 +185,7 @@ public fun rememberSnackbarState(): SnackbarState = remember { SnackbarState() }
  * }
  * ```
  *
- * A swipe up closes a snackbar. With VoiceOver or TalkBack on, one with a button waits until the person closes it.
+ * A swipe to either side closes a snackbar, as in Telegram, and a finger that holds it stops its clock. With VoiceOver or TalkBack on, one with a button waits until the person closes it.
  *
  * @param windowInsets space to keep free for the system, by default the status bar.
  */
@@ -183,10 +197,13 @@ public fun SnackbarHost(
 ) {
     val entry = state.current
     var focused by remember(entry) { mutableStateOf(false) }
+    // Telegram stops the clock while a finger holds the bulletin.
+    var held by remember(entry) { mutableStateOf(false) }
     val accessibility = LocalAccessibilityManager.current
     var lines by remember(entry) { mutableIntStateOf(0) }
     val spoken = screenReaderRuns()
-    LaunchedEffect(entry, focused, lines, spoken) {
+    LaunchedEffect(entry, focused, lines, spoken, held) {
+        if (held) return@LaunchedEffect
         val wanted = entry?.message?.durationMillis ?: return@LaunchedEffect
         if (lines == 0) return@LaunchedEffect
         val duration =
@@ -207,39 +224,27 @@ public fun SnackbarHost(
     }
     val reduced = BaseTheme.reducedMotion
     val dismissLabel = BaseTheme.strings.dismiss
-    // Base: moving elements never overlap, and the next snackbar shows after the first is gone. So a new one comes in
-    // only once the one before it has left.
-    var onScreen by remember { mutableStateOf<SnackbarState.Entry?>(null) }
-    val transition = updateTransition(onScreen, label = "snackbar")
-    LaunchedEffect(entry) {
-        if (onScreen !== entry) {
-            onScreen = null
-            snapshotFlow { transition.currentState }.first { it == null }
-            onScreen = entry
-        }
-    }
+    // Telegram: a new bulletin comes in while the one before it leaves, each with its own motion.
+    val transition = updateTransition(entry, label = "snackbar")
     transition.AnimatedContent(
         modifier = modifier.fillMaxWidth().windowInsetsPadding(windowInsets),
         transitionSpec = {
             if (reduced) {
                 fadeIn(linear(BaseMotion.timing100)) togetherWith fadeOut(linear(BaseMotion.timing100))
             } else {
-                val enter = slideInVertically(tween(BaseMotion.timing1000, easing = BaseMotion.easeOutQuinticCurve)) { -it } +
-                    fadeIn(linear(BaseMotion.timing200))
-                // Leaves calmly on its own, but reacts fast to a person.
-                val millis = if (initialState?.timedOut == true) BaseMotion.timing400 else BaseMotion.timing200
-                val easing = if (initialState?.timedOut == true) BaseMotion.easeAccelerate else BaseMotion.easeResponsiveAccelerate
-                val exit = slideOutVertically(tween(millis, easing = easing)) { -it } + fadeOut(linear(millis))
+                // Springs in from above its place, damping 0.8 and stiffness 400; leaves the same way in 175, ease in quad.
+                val enter = slideInVertically(BaseMotionSpecs.bulletinEnter()) { -it }
+                val exit = if (initialState?.swiped == true) fadeOut(snap()) else slideOutVertically(BaseMotionSpecs.bulletinExit()) { -it }
                 enter togetherWith exit using SizeTransform(clip = false)
             }
         },
         contentAlignment = Alignment.TopCenter,
     ) { shown ->
         if (shown != null) {
+            // How far a finger moved it sideways, in pixels.
             val drag = remember { Animatable(0f) }
-            var finger by remember { mutableFloatStateOf(0f) }
+            var width by remember { mutableIntStateOf(0) }
             val scope = rememberCoroutineScope()
-            val density = LocalDensity.current
             SnackbarBody(
                 message = shown.message,
                 onAction = { shown.finish(SnackbarResult.ActionPerformed) },
@@ -247,24 +252,39 @@ public fun SnackbarHost(
                 modifier = Modifier
                     // The room at the bottom is for the shadow.
                     .padding(start = 8.dp, end = 8.dp, bottom = 24.dp)
+                    .onSizeChanged { width = it.width }
                     .onFocusChanged { focused = it.hasFocus }
+                    .pointerInput(shown) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false)
+                            if (shown === entry) held = true
+                            waitForUpOrCancellation()
+                            if (shown === entry) held = false
+                        }
+                    }
                     .draggable(
-                        state = rememberDraggableState {
-                            finger += it
-                            scope.launch { drag.snapTo(finger) }
-                        },
-                        orientation = Orientation.Vertical,
-                        onDragStarted = { finger = drag.value },
+                        state = rememberDraggableState { delta -> scope.launch { drag.snapTo(drag.value + delta) } },
+                        orientation = Orientation.Horizontal,
                         onDragStopped = { velocity ->
-                            // Distances in dp, so the swipe feels the same on every screen. 60 and 800 a second are the library's own.
-                            if (finger < -60 * density.density || velocity < -800 * density.density) {
-                                shown.finish(SnackbarResult.Dismissed)
-                            } else {
-                                drag.animateTo(0f, tween(BaseMotion.timing500, easing = BaseMotion.easeDecelerate))
+                            // Telegram's bulletin: a fling of 2000 px/s throws it away, a release past a third of its
+                            // width lets it slide out, a shorter one brings it back.
+                            val full = width.toFloat().coerceAtLeast(1f)
+                            when {
+                                kotlin.math.abs(velocity) > BaseMotionSpecs.BulletinFlingVelocity -> {
+                                    drag.animateTo(kotlin.math.sign(velocity) * full * 2f, BaseMotionSpecs.bulletinFling(), velocity)
+                                    shown.swiped = true
+                                    shown.finish(SnackbarResult.Dismissed)
+                                }
+                                kotlin.math.abs(drag.value) > full / 3f -> {
+                                    drag.animateTo(kotlin.math.sign(drag.value) * full, BaseMotionSpecs.bulletinSwipeAway())
+                                    shown.swiped = true
+                                    shown.finish(SnackbarResult.Dismissed)
+                                }
+                                else -> drag.animateTo(0f, BaseMotionSpecs.bulletinSwipeBack())
                             }
                         },
                     )
-                    .graphicsLayer { translationY = drag.value.coerceAtMost(0f) }
+                    .graphicsLayer { translationX = drag.value }
                     .semantics {
                         val close = {
                             shown.finish(SnackbarResult.Dismissed)
@@ -328,14 +348,17 @@ private fun SnackbarBody(message: SnackbarMessage, onAction: () -> Unit, onLines
             )
             if (actionText != null) {
                 if (wide) Spacer(Modifier.weight(1f))
+                val actionSource = remember { MutableInteractionSource() }
                 Box(
                     modifier = Modifier
                         .padding(start = 8.dp)
+                        // Telegram's bulletin button: 2% smaller while pressed, back with a tension of 1.5.
+                        .pressBounce(actionSource, tension = BaseMotionSpecs.SnackbarPressTension)
                         .clip(CircleShape)
-                        .clickable(
-                            remember { MutableInteractionSource() },
-                            // 20% white on the dark snackbar of the light theme, 8% black on the light one of the dark theme.
-                            BaseIndication(c.hoverOverlayInverseAlpha, c.pressedOverlayInverseAlpha),
+                        .singleTouch().clickable(
+                            actionSource,
+                            // Telegram's press on a fill: the content's color at 10%.
+                            BaseIndication(c.hoverOverlayInverseAlpha, telegramPress(c.pressedOverlayInverseAlpha, onFill = true)),
                             role = Role.Button,
                             onClick = onAction,
                         )

@@ -12,3 +12,6 @@ internal actual fun screenReaderRuns(): Boolean = false
 internal actual fun KeyboardOptions.autofill(type: ContentType?): KeyboardOptions = this
 
 internal actual fun announce(words: String) {}
+
+@androidx.compose.runtime.Composable
+internal actual fun rememberClickSound(): () -> Unit = {}

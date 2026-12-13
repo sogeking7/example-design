@@ -132,3 +132,9 @@ Background of the bar: `backgroundPrimary`. The tokens switch with the theme.
 - A badge is not an element of its own. Its meaning MUST be part of the item: "Orders, 2 notifications", or "Offers, new
   activity" for a dot. Pass it as `badgeDescription`. Without it, the badge is silent.
 - Do not put "tab" or the position into the label.
+
+
+## Pill, like Telegram
+
+The owner's decision of 2026-12-14, beyond Base: behind the picked tab a pill of 9% of its ink grows from 60% of its size
+in 320, as Telegram's main tabs. See [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram).

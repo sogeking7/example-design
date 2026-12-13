@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.LayoutDirection
@@ -126,8 +127,12 @@ public object BaseTheme {
     public val reducedMotion: Boolean
         @Composable @ReadOnlyComposable get() = LocalReducedMotion.current
 
-    /** Transitions between screens that follow the motion guidelines of Base. */
+    /** Transitions between screens, with the feel of Telegram for navigation (the owner's decision of 2026-12-13). */
     public val transitions: BaseTransitions
         @Composable @ReadOnlyComposable get() =
-            BaseTransitions(LocalReducedMotion.current, LocalLayoutDirection.current == LayoutDirection.Ltr)
+            BaseTransitions(
+                LocalReducedMotion.current,
+                LocalLayoutDirection.current == LayoutDirection.Ltr,
+                with(LocalDensity.current) { BaseMotionSpecs.NavigationShift.roundToPx() },
+            )
 }

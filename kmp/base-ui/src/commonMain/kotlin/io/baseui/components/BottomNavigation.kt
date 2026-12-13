@@ -1,5 +1,15 @@
 package io.baseui.components
 
+import io.baseui.foundation.rememberClickSound
+import io.baseui.foundation.singleTouch
+import io.baseui.theme.telegramPalette
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.animation.core.animateFloatAsState
+import io.baseui.theme.BaseMotionSpecs
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +69,8 @@ public class BottomNavigationItem(
  * Switches between the three to five main areas of an app. Sits at the bottom of the screen.
  *
  * It is at least 64 high and grows with large text. On screens from 600 wide, the labels stand beside the icons.
+ *
+ * @param onReselect a tap on the destination already open, as Telegram's main tabs, which scroll that screen to the top.
  */
 @Composable
 public fun BottomNavigation(
@@ -67,8 +79,10 @@ public fun BottomNavigation(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+    onReselect: ((Int) -> Unit)? = null,
 ) {
     val c = BaseTheme.colors
+    val clickSound = rememberClickSound()
     BoxWithConstraints(modifier.fillMaxWidth().background(c.backgroundPrimary)) {
         val beside = maxWidth >= BaseBreakpoints.medium.minWidth
         Row(
@@ -81,7 +95,20 @@ public fun BottomNavigation(
         ) {
             items.forEachIndexed { index, item ->
                 val active = index == selected
-                val ink = if (active) c.contentPrimary else c.contentTertiary
+                // Telegram's main tabs: the picked one takes its color in 320, decelerating, and the left one gives it back.
+                val ink by animateColorAsState(
+                    if (active) c.contentPrimary else c.contentTertiary,
+                    if (BaseTheme.reducedMotion) snap() else BaseMotionSpecs.tabSelect(),
+                    label = "tab",
+                )
+                // Telegram's glass tabs: a pill of 9% of the picked ink grows behind the picked tab from 60%, and shrinks
+                // away behind the one left.
+                val picked by animateFloatAsState(
+                    if (active) 1f else 0f,
+                    if (BaseTheme.reducedMotion) snap() else BaseMotionSpecs.tabSelect(),
+                    label = "pill",
+                )
+                val pillInk = telegramPalette.tabSelected
                 val source = remember { MutableInteractionSource() }
                 val parts = @Composable {
                     BadgedBox(
@@ -108,8 +135,21 @@ public fun BottomNavigation(
                     .weight(1f)
                     .heightIn(min = 64.dp)
                     .focusRing(source, BaseRadius.medium)
+                    .drawBehind {
+                        if (picked > 0f) {
+                            val s = BaseMotionSpecs.TabPillStartScale + (1f - BaseMotionSpecs.TabPillStartScale) * picked
+                            val r = minOf(size.width, size.height) / 2f
+                            scale(s) {
+                                drawRoundRect(pillInk.copy(alpha = BaseMotionSpecs.TabPillAlpha * picked), cornerRadius = CornerRadius(r))
+                            }
+                        }
+                    }
                     // Base: the trait Tab for VoiceOver, the role Button for TalkBack.
-                    .selectable(active, source, baseIndication(), true, if (isApplePlatform) Role.Tab else Role.Button) { onSelect(index) }
+                    .singleTouch().selectable(active, source, baseIndication(), true, if (isApplePlatform) Role.Tab else Role.Button) {
+                        clickSound()
+                        // Telegram's main tabs: a tap on the tab already open scrolls its screen to the top.
+                        if (active) onReselect?.invoke(index) else onSelect(index)
+                    }
                     .padding(horizontal = 8.dp, vertical = 12.dp)
                 if (beside) {
                     Row(cell, Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { parts() }

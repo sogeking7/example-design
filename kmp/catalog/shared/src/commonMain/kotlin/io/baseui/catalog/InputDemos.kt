@@ -1,5 +1,8 @@
 package io.baseui.catalog
 
+import io.baseui.components.ButtonKind
+import io.baseui.components.Button
+import io.baseui.components.FieldStatus
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -267,6 +270,16 @@ internal val inputDemos = listOf(
         var name by remember { mutableStateOf("") }
         // First on the page: the UI tests of iOS and Android type into "Full name" without scrolling.
         Example("In use") { TextField(name, { name = it }, label = "Full name", placeholder = "Name on your ID", hint = "We never share it") }
+        Example("Shakes on an error") {
+            // As Telegram's login fields: a tap and a short shake when the field turns to an error.
+            var code by remember { mutableStateOf("") }
+            var wrong by remember { mutableStateOf(false) }
+            TextField(
+                code, { code = it; wrong = false }, label = "Promo code", hint = if (wrong) "Try SAVE10" else "Any code but SAVE10 is wrong",
+                status = if (wrong) FieldStatus.Error else FieldStatus.None,
+            )
+            Button("Apply", { wrong = code != "SAVE10" }, kind = ButtonKind.Secondary)
+        }
         FieldSize.entries.forEach { size ->
             VariantGroup("Text field / Size: ${size.name}") { Example("State") { TextFieldStates(size) } }
         }

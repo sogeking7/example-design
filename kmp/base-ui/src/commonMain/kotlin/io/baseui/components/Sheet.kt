@@ -1,14 +1,30 @@
 package io.baseui.components
 
+import kotlinx.coroutines.coroutineScope
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import kotlin.time.TimeSource
+import androidx.compose.animation.splineBasedDecay
+import androidx.compose.animation.core.animateDecay
+import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.animation.core.animate
+import androidx.compose.foundation.gestures.ScrollScope
+import androidx.compose.foundation.gestures.FlingBehavior
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
+import kotlin.math.abs
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.Orientation
@@ -103,7 +119,7 @@ import io.baseui.theme.BaseElevation
 import io.baseui.theme.BaseMotion
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.baseShadow
-import io.baseui.theme.linear
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.orFade
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -161,19 +177,39 @@ public class SheetState internal constructor(initial: SheetDetent) {
     public var detent: SheetDetent by mutableStateOf(initial)
         internal set
 
+    /** The height of the sheet's container, for Telegram's smooth scroll timing. */
+    internal var container: Float by mutableFloatStateOf(0f)
+
+    /**
+     * Lowers the sheet to its lowest height, as Telegram's location sheet does when the map behind it starts to move:
+     * call it when the content behind is dragged. Its timing is RecyclerView's smooth scroll.
+     */
+    public suspend fun lower() {
+        val lowest = lowestOffset() ?: return
+        val now = drag.offset
+        if (now.isNaN() || now >= lowest) return
+        var done = 0f
+        animate(0f, lowest - now, animationSpec = BaseMotionSpecs.sheetToTop(lowest - now, container)) { value, _ ->
+            done += drag.dispatchRawDelta(value - done)
+        }
+    }
+
+    /** Where the sheet rests at its lowest height, closed left out. */
+    internal fun lowestOffset(): Float? {
+        val anchors = drag.anchors
+        var lowest: Float? = null
+        for (i in 0 until anchors.size) {
+            if (anchors.anchorAt(i) is SheetValue.At) lowest = maxOf(lowest ?: anchors.positionAt(i), anchors.positionAt(i))
+        }
+        return lowest
+    }
+
     /** Moves the sheet to another of its detents. */
     public suspend fun moveTo(detent: SheetDetent) {
         this.detent = detent
-        drag.animateTo(SheetValue.At(detent), sheetEnter())
+        drag.animateTo(SheetValue.At(detent), BaseMotionSpecs.sheetEnter())
     }
 }
-
-// Also used by [Drawer], which is the sheet of large screens.
-private val EnterEasing = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
-
-internal fun <T> sheetEnter() = tween<T>(BaseMotion.timing400, easing = EnterEasing)
-
-internal fun <T> sheetExit() = tween<T>(BaseMotion.timing400, easing = BaseMotion.easeInOutQuinticCurve)
 
 internal sealed interface SheetValue {
     data object Hidden : SheetValue
@@ -286,14 +322,27 @@ private fun SheetSurface(
 ) {
     val currentDismiss by rememberUpdatedState(onDismissRequest)
     val currentVisible by rememberUpdatedState(visible)
-    ModalHost(visible, onDismissRequest, dismissOnClickOutside = dismissible, dismissOnBack = dismissible, modal = modal) { transition ->
+    // When a tap inside the sheet, on one of its items, last lifted: Telegram closes such a sheet faster.
+    val tapped = remember { arrayOfNulls<TimeSource.Monotonic.ValueTimeMark>(1) }
+    val tapClosed = remember {
+        { tapped[0]?.let { it.elapsedNow().inWholeMilliseconds < BaseMotionSpecs.SheetTapWindowMillis } ?: false }
+    }
+    ModalHost(
+        visible, onDismissRequest, dismissOnClickOutside = dismissible, dismissOnBack = dismissible, modal = modal,
+        dismissOnDown = true, fastExit = tapClosed,
+    ) { transition ->
         val c = BaseTheme.colors
         val density = LocalDensity.current
         val scope = rememberCoroutineScope()
         val shape = RoundedCornerShape(topStart = corner, topEnd = corner)
         val reduced = BaseTheme.reducedMotion
         val entrance by transition.animateFloat({
-            if (reduced) linear(BaseMotion.timing100) else if (targetState) sheetEnter() else sheetExit()
+            when {
+                reduced -> BaseMotionSpecs.reducedFade()
+                targetState -> BaseMotionSpecs.sheetOpen()
+                tapClosed() -> BaseMotionSpecs.sheetTapExit()
+                else -> BaseMotionSpecs.sheetExit()
+            }
         }) { if (it) 0f else 1f }
 
         BoxWithConstraints(Modifier.fillMaxSize().imePadding(), Alignment.BottomCenter) {
@@ -303,9 +352,19 @@ private fun SheetSurface(
             val top = SheetDetent.Top.height(screen, free, density) ?: free
             val limit = detents.maxOf { it.height(screen, free, density) ?: top }.coerceAtLeast(0f)
             var height by remember { mutableIntStateOf(0) }
+            val navigationBar = WindowInsets.navigationBars.getBottom(density).toFloat()
             fun resting(detent: SheetDetent) = (detent.height(screen, free, density) ?: height.toFloat()).coerceIn(0f, height.toFloat())
 
             val fill = detents.any { it != SheetDetent.Content }
+            // Telegram's sheets with room to grow are lists: they glide and stop anywhere between their lowest height and
+            // the top, and run up the rest only when they stop within a header row of it.
+            val glides = detents.size > 1
+            state.container = constraints.maxHeight.toFloat()
+            val headerRow = with(density) {
+                val w = constraints.maxWidth.toDp()
+                val h = constraints.maxHeight.toDp()
+                (if (minOf(w, h) >= 600.dp) 58.dp else if (w > h) 48.dp else 56.dp).toPx()
+            }
             // The state outlives the sheet: after a swipe closed it, it still rests at Hidden, and anchors equal to those
             // of the last time do not move it. Then only the scrim would show. So each showing starts at its detent.
             var placed by remember { mutableStateOf(false) }
@@ -329,15 +388,28 @@ private fun SheetSurface(
                             scope.launch {
                                 // The app may keep it open, to ask first for example. Then it has to come back.
                                 delay(BaseMotion.timing200.toLong())
-                                if (currentVisible) state.drag.animateTo(SheetValue.At(state.detent), sheetEnter())
+                                if (currentVisible) state.drag.animateTo(SheetValue.At(state.detent), BaseMotionSpecs.sheetEnter())
                             }
                         }
                         is SheetValue.At -> state.detent = value.detent
                     }
                 }
             }
+            // Telegram's sheet, let go toward closed, closes there and then: its 250 ease out runs from where the finger left
+            // it, and the dim fades with it. Settling down first and then closing took two animations.
+            fun hide() {
+                currentDismiss()
+                scope.launch {
+                    // The app may keep it open, to ask first for example. Then it has to come back.
+                    delay(BaseMotion.timing200.toLong())
+                    if (currentVisible) state.drag.animateTo(SheetValue.At(state.detent), BaseMotionSpecs.sheetEnter())
+                }
+            }
+            // Telegram hides the keyboard when its sheet closes.
+            val keyboard = LocalSoftwareKeyboardController.current
+            LaunchedEffect(visible) { if (!visible) keyboard?.hide() }
             // Without overlay the back gesture belongs to the screen behind.
-            if (modal) SheetBack(state, enabled = visible && dismissible, onDismiss = currentDismiss)
+            if (modal) SheetBack(state, enabled = visible && dismissible, onDismiss = ::hide)
             Box(
                 modifier = modifier
                     .widthIn(max = 640.dp)
@@ -346,15 +418,24 @@ private fun SheetSurface(
                     .onSizeChanged { height = it.height }
                     .offset {
                         val rest = state.drag.offset.let { if (it.isNaN()) 0f else it }
-                        IntOffset(0, (if (reduced) rest else rest + (height - rest) * entrance).roundToInt())
+                        // Telegram's sheet goes past its height by 10 and the navigation bar, so its shadow leaves too.
+                        val gone = height + BaseMotionSpecs.SheetExitOvershoot.toPx() + navigationBar
+                        IntOffset(0, (if (reduced) rest else rest + (gone - rest) * entrance).roundToInt())
                     }
                     .graphicsLayer { alpha = if (reduced) 1 - entrance else 1f }
-                    .nestedScroll(remember(state) { sheetScroll(state) })
-                    .anchoredDraggable(
-                        state = state.drag,
-                        orientation = Orientation.Vertical,
-                        flingBehavior = AnchoredDraggableDefaults.flingBehavior(state.drag, animationSpec = sheetEnter()),
+                    .nestedScroll(remember(state, density, glides, headerRow) { sheetScroll(state, density, glides, headerRow, ::hide) })
+                    .then(
+                        if (glides) {
+                            Modifier.anchoredDraggable(
+                                state = state.drag,
+                                orientation = Orientation.Vertical,
+                                flingBehavior = remember(state, density, glides, headerRow) { SheetFling(state, density, glides, headerRow, ::hide) },
+                            )
+                        } else {
+                            Modifier.telegramDrag(state, density, ::hide)
+                        },
                     )
+                    .pointerInput(Unit) { watchTaps { tapped[0] = TimeSource.Monotonic.markNow() } }
                     .baseShadow(BaseElevation.ShallowAbove, shape)
                     .clip(shape)
                     .background(c.backgroundPrimary)
@@ -406,19 +487,23 @@ private fun SheetBack(state: SheetState, enabled: Boolean, onDismiss: () -> Unit
     // Hosts without a dispatcher, such as some previews, keep the back handling of the window.
     if (LocalNavigationEventDispatcherOwner.current == null) return
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
     val back = rememberNavigationEventState(SheetBackInfo)
     // Where the sheet rested when the swipe began. NaN while nobody swipes.
     var from by remember { mutableFloatStateOf(Float.NaN) }
     fun settle(to: SheetValue) {
         from = Float.NaN
-        scope.launch { state.drag.animateTo(to, sheetEnter()) }
+        scope.launch { state.drag.animateTo(to, BaseMotionSpecs.sheetSettle(density)) }
     }
     NavigationBackHandler(
         state = back,
         isBackEnabled = enabled,
         onBackCancelled = { if (!from.isNaN()) settle(SheetValue.At(state.detent)) },
-        // Settling at Hidden calls the dismiss request, and brings the sheet back when the app keeps it open.
-        onBackCompleted = { if (from.isNaN()) onDismiss() else settle(SheetValue.Hidden) },
+        // A finished swipe closes from where it brought the sheet, as a release does.
+        onBackCompleted = {
+            from = Float.NaN
+            onDismiss()
+        },
     )
     LaunchedEffect(back) {
         snapshotFlow { back.transitionState }.collect { transition ->
@@ -442,8 +527,177 @@ private fun Modifier.keepBottomVisible(hidden: () -> Float): Modifier = layout {
     layout(placeable.width, constraints.maxHeight) { placeable.place(0, 0) }
 }
 
+/**
+ * Where a sheet goes when the finger lets go of it, by Telegram's rule for its sheets: a fling of 3500 px/s or more goes
+ * on to the next height in its direction, or closes the sheet; a slower release goes on once the sheet moved 0.8 cm (50)
+ * from the height it rested at, and comes back otherwise. Compose's own rule, 125 dp/s and half the way, closed sheets
+ * on the slightest flick.
+ */
+internal fun releaseTarget(state: SheetState, density: Density, velocity: Float): SheetValue {
+    val drag = state.drag
+    val anchors = drag.anchors
+    val offset = drag.offset
+    val settled = drag.settledValue
+    if (offset.isNaN()) return settled
+    val far = with(density) { BaseMotionSpecs.SheetDismissDistance.toPx() }
+    val rest = anchors.positionOf(settled)
+    return when {
+        // Down is toward larger offsets: lower heights and then closed.
+        velocity >= BaseMotionSpecs.FlingVelocity -> anchors.closestAnchor(offset, searchUpwards = true) ?: anchors.closestAnchor(offset)
+        velocity <= -BaseMotionSpecs.FlingVelocity -> anchors.closestAnchor(offset, searchUpwards = false) ?: anchors.closestAnchor(offset)
+        rest.isNaN() || abs(offset - rest) <= far -> settled
+        else -> {
+            val nearest = anchors.closestAnchor(offset)
+            if (nearest != null && nearest != settled) nearest else anchors.closestAnchor(rest + if (offset > rest) 1f else -1f, searchUpwards = offset > rest)
+        }
+    } ?: settled
+}
+
+/**
+ * How a released sheet moves. Back to the height it rested at: Telegram's 250 for each 0.8 cm, which in Telegram is never
+ * more than 0.8 cm, since a longer drag closes its sheet. To another height, as a sheet over a map does over most of the
+ * screen: the spring Telegram's attach sheet changes its height with, which goes on from the finger's speed. The 400 ease
+ * out quint of opening, tried before, jumped ahead of a slow finger and then crept the last part.
+ */
+private fun moveSpec(state: SheetState, target: SheetValue, density: Density): AnimationSpec<Float> =
+    if (target == state.drag.settledValue) BaseMotionSpecs.sheetSettle(density) else BaseMotionSpecs.sheetHeight()
+
+/**
+ * The release of [Modifier.anchoredDraggable]: [releaseTarget] says where the sheet goes. Closed calls [hide], whose exit
+ * runs from where the sheet is; a height settles by Telegram's 250 for each 0.8 cm.
+ */
+private class SheetFling(
+    private val state: SheetState,
+    private val density: Density,
+    private val free: Boolean,
+    private val headerRow: Float,
+    private val hide: () -> Unit,
+) : FlingBehavior {
+    override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
+        val drag = state.drag
+        val offset = drag.offset
+        if (offset.isNaN()) return 0f
+        if (free && glide(state, density, initialVelocity, headerRow) { scrollBy(it) }) return 0f
+        val target = releaseTarget(state, density, initialVelocity)
+        if (target == SheetValue.Hidden) {
+            hide()
+            return 0f
+        }
+        val delta = drag.anchors.positionOf(target) - offset
+        var done = 0f
+        // The spring goes on at the finger's speed; a tween takes no speed.
+        animate(0f, delta, initialVelocity, moveSpec(state, target, density)) { value, _ ->
+            done += scrollBy(value - done)
+        }
+        return 0f
+    }
+}
+
+/**
+ * The release of a sheet with several heights, as Telegram's attach and location sheets, which are lists: it glides on
+ * with the finger's speed and the list's friction, between its lowest height and the top, and stops where it slows down.
+ * Stopped within a header row of the top, it runs up the rest. Returns false when the sheet was pulled below its lowest
+ * height: then Telegram's rule of a sheet's release decides, back or closed.
+ */
+private suspend fun glide(state: SheetState, density: Density, velocity: Float, headerRow: Float, by: (Float) -> Float): Boolean {
+    val drag = state.drag
+    val lowest = state.lowestOffset() ?: return false
+    val top = drag.anchors.minPosition()
+    if (drag.offset.isNaN() || drag.offset > lowest + 0.5f) return false
+    if (velocity != 0f) {
+        var last = 0f
+        AnimationState(0f, velocity).animateDecay(splineBasedDecay(density)) {
+            val now = drag.offset
+            val wanted = value - last
+            last = value
+            val step = wanted.coerceIn(top - now, lowest - now)
+            by(step)
+            if (abs(step - wanted) > 0.5f) cancelAnimation()
+        }
+    }
+    val gap = drag.offset - top
+    if (gap > 0.5f && gap < headerRow) {
+        var done = 0f
+        animate(0f, -gap, animationSpec = BaseMotionSpecs.sheetToTop(gap, state.container)) { value, _ -> done += by(value - done) }
+    }
+    return true
+}
+
+/**
+ * Telegram's drag of a sheet with one height: it starts only downward, once the finger went the touch slop down and at
+ * least three times as far down as sideways, counted from where it touched; a child that takes the moves first, such as
+ * a list or a pager, keeps them. The sheet then follows the finger, never above where it rests, and the release goes by
+ * Telegram's rule: back, or closed.
+ */
+private fun Modifier.telegramDrag(state: SheetState, density: Density, hide: () -> Unit): Modifier = pointerInput(state) {
+    val slop = viewConfiguration.touchSlop
+    coroutineScope {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            // The sheet moves under the finger: positions are counted on the screen, the sheet's offset added back.
+            fun screenY(change: PointerInputChange): Float = change.position.y + state.drag.offset.let { if (it.isNaN()) 0f else it }
+            val tracker = VelocityTracker()
+            tracker.addPosition(down.uptimeMillis, Offset(down.position.x, screenY(down)))
+            val startX = down.position.x
+            val startY = screenY(down)
+            var lastY = startY
+            var dragging = false
+            while (true) {
+                val event = awaitPointerEvent()
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                val y = screenY(change)
+                tracker.addPosition(change.uptimeMillis, Offset(change.position.x, y))
+                if (!change.pressed) {
+                    if (dragging) {
+                        val velocity = tracker.calculateVelocity().y
+                        launch { release(state, density, velocity, hide) }
+                    }
+                    break
+                }
+                if (!dragging) {
+                    if (change.isConsumed) break
+                    val dx = abs(change.position.x - startX)
+                    val dy = y - startY
+                    if (dy > 0 && dy / 3f > dx && dy >= slop) {
+                        dragging = true
+                        lastY = y
+                        change.consume()
+                    }
+                } else {
+                    state.drag.dispatchRawDelta(y - lastY)
+                    lastY = y
+                    change.consume()
+                }
+            }
+        }
+    }
+}
+
+/** Where a sheet of one height goes when let go: Telegram's rule, then back at 250 for each 0.8 cm, or closed. */
+private suspend fun release(state: SheetState, density: Density, velocity: Float, hide: () -> Unit) {
+    val target = releaseTarget(state, density, velocity)
+    if (target == SheetValue.Hidden) hide() else state.drag.animateTo(target, moveSpec(state, target, density))
+}
+
+/** Calls [onTap] when a finger lifts inside without having moved beyond the touch slop: a tap on an item. */
+private suspend fun PointerInputScope.watchTaps(onTap: () -> Unit) {
+    val slop = viewConfiguration.touchSlop
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val change = event.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+            if ((change.position - down.position).getDistance() > slop) return@awaitEachGesture
+            if (!change.pressed) {
+                onTap()
+                return@awaitEachGesture
+            }
+        }
+    }
+}
+
 /** Lets a drag on the content first expand the sheet, and shrink it once the content is at its top. */
-private fun sheetScroll(state: SheetState) = object : NestedScrollConnection {
+private fun sheetScroll(state: SheetState, density: Density, free: Boolean, headerRow: Float, hide: () -> Unit) = object : NestedScrollConnection {
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
         if (available.y < 0 && source == NestedScrollSource.UserInput) consume(available.y) else Offset.Zero
 
@@ -454,7 +708,9 @@ private fun sheetScroll(state: SheetState) = object : NestedScrollConnection {
         val rest = state.drag.offset
         val moved = !rest.isNaN() && rest > state.drag.anchors.minPosition()
         if (!moved) return Velocity.Zero
-        state.drag.settle(sheetEnter())
+        if (free && glide(state, density, available.y, headerRow) { state.drag.dispatchRawDelta(it) }) return available
+        val target = releaseTarget(state, density, available.y)
+        if (target == SheetValue.Hidden) hide() else state.drag.animateTo(target, moveSpec(state, target, density))
         return available
     }
 
@@ -469,7 +725,7 @@ private fun Grabber(heights: List<SheetDetent>, current: SheetDetent, percent: I
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onSelect(heights[(index + 1) % heights.size]) }
+            .singleTouch().clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = withClickSound { onSelect(heights[(index + 1) % heights.size]) })
             .semantics {
                 contentDescription = strings.sheetHeight
                 stateDescription = if (percent <= 30) strings.minimized else if (percent < 80) strings.halfScreen else strings.fullScreen
@@ -614,8 +870,8 @@ public fun FullScreenModal(
     ModalHost(visible, onDismissRequest, scrim = false, elevated = false, dismissOnBack = dismissible) { transition ->
         transition.AnimatedVisibility(
             visible = { it },
-            enter = slideInVertically(sheetEnter()) { it }.orFade(),
-            exit = slideOutVertically(sheetExit()) { it }.orFade(),
+            enter = slideInVertically(BaseMotionSpecs.sheetEnter()) { it }.orFade(),
+            exit = slideOutVertically(BaseMotionSpecs.sheetExit()) { it }.orFade(),
         ) {
             Column(modifier.fillMaxSize().background(BaseTheme.colors.backgroundPrimary).imePadding().semantics { paneTitle = title }) {
                 header(Modifier.windowInsetsPadding(WindowInsets.statusBars))

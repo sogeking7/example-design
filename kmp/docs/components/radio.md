@@ -137,7 +137,7 @@ Options:
   selected option. The same page asks for exactly one selected option at all times. The library follows that rule.
 - A long label wraps to the next line. The circle lines up with the first line, not with the middle of the block.
 - In right-to-left layouts the circle moves to the right of its label.
-- The dot appears at once. Base defines no motion for selection controls, so the library adds none.
+- The ring closes and opens to the dot in 200, as Telegram's radio button: see [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram). Base defines no motion for selection controls: the library's own, the owner's decision of 2026-12-13.
 
 ## Accessibility
 

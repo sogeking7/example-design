@@ -1,5 +1,12 @@
 package io.baseui.components
 
+import io.baseui.foundation.singleTouch
+import io.baseui.theme.BaseMotionSpecs
+import io.baseui.foundation.rememberBaseHaptics
+import io.baseui.foundation.BaseHaptic
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.foundation.gestures.ScrollScope
+import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.animation.core.tween
@@ -184,11 +191,24 @@ private fun Wheel(column: PinwheelColumn, place: Int, width: Dp, height: Dp, sty
             state.scrollToItem(column.selected)
         }
     }
-    // The throw follows the platform, "like the iOS pinwheel" of Base's page. The wheel comes to rest on a row with Base's
-    // Decelerate curve and its default 500, which the Timing page gives for snapping.
+    // Telegram's picker: a throw is held to an eighth of the system's fastest, and the wheel comes to rest on a row in
+    // 800 with a deceleration of 2.5. Each row it passes ticks.
     val decay = rememberSplineBasedDecay<Float>()
-    val fling = remember(state, decay) {
-        snapFlingBehavior(SnapLayoutInfoProvider(state, SnapPosition.Center), decay, Settle)
+    val fastest = LocalViewConfiguration.current.maximumFlingVelocity * BaseMotionSpecs.WheelFlingShare
+    val fling = remember(state, decay, fastest) {
+        val snap = snapFlingBehavior(SnapLayoutInfoProvider(state, SnapPosition.Center), decay, Settle)
+        object : FlingBehavior {
+            override suspend fun ScrollScope.performFling(initialVelocity: Float): Float =
+                with(snap) { performFling(initialVelocity.coerceIn(-fastest, fastest)) }
+        }
+    }
+    val haptics = rememberBaseHaptics()
+    LaunchedEffect(state) {
+        var last = centered
+        snapshotFlow { centered }.collect {
+            if (it != last && state.isScrollInProgress) haptics.perform(BaseHaptic.Selection)
+            last = it
+        }
     }
     LazyColumn(
         modifier = Modifier
@@ -228,7 +248,7 @@ private fun Wheel(column: PinwheelColumn, place: Int, width: Dp, height: Dp, sty
                     .fillMaxWidth()
                     .height(rowHeight)
                     .focusProperties { canFocus = false }
-                    .clickable(null, null, enabled) {
+                    .singleTouch().clickable(null, null, enabled) {
                         scope.launch {
                             // The tapped row comes to the middle the way a thrown wheel comes to rest.
                             val info = state.layoutInfo
@@ -237,7 +257,7 @@ private fun Wheel(column: PinwheelColumn, place: Int, width: Dp, height: Dp, sty
                                 state.animateScrollToItem(index)
                             } else {
                                 val middle = (info.viewportStartOffset + info.viewportEndOffset) / 2
-                                state.animateScrollBy((row.offset + row.size / 2 - middle).toFloat(), Settle)
+                                state.animateScrollBy((row.offset + row.size / 2 - middle).toFloat(), BaseMotionSpecs.wheelStep())
                             }
                         }
                     },
@@ -295,5 +315,5 @@ private fun columnWidth(items: List<String>, style: TextStyle): Dp {
     }
 }
 
-/** How a wheel comes to rest on a row: Base's Decelerate with its default 500, which its Timing page gives for snapping. */
-private val Settle = tween<Float>(BaseMotion.timing500, easing = BaseMotion.easeDecelerate)
+/** How a wheel comes to rest on a row: Telegram's picker, 800 with a deceleration of 2.5. */
+private val Settle = BaseMotionSpecs.wheelSettle()

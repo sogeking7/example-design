@@ -1,8 +1,9 @@
 package io.baseui.components
 
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
+import io.baseui.foundation.pressBounce
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -44,7 +45,7 @@ import io.baseui.foundation.baseIndication
 import io.baseui.foundation.focusRing
 import io.baseui.foundation.says
 import io.baseui.theme.BaseBreakpoints
-import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import kotlin.math.min
@@ -70,6 +71,9 @@ public class Tab(
  * Up to four tabs share the width of a phone equally when their labels fit. More tabs, longer labels and wide screens get
  * tabs as wide as their label, which scroll sideways when they do not fit.
  *
+ * @param pageOffset how far the pages below have been dragged from [selected], from -1 to 1, read each frame (a pager's
+ *   `currentPageOffsetFraction`). With it the line under the tabs follows the finger between two tabs, as Telegram's
+ *   tabs over its pages do, instead of moving once the page has changed.
  * @param contentPadding space before the first of the scrolling tabs. With the margin of the screen minus 16, the first
  *   label lines up with the content below. The last tab ends at the edge of the screen.
  */
@@ -80,6 +84,7 @@ public fun Tabs(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: Dp = 0.dp,
+    pageOffset: (() -> Float)? = null,
 ) {
     if (tabs.isEmpty()) return
     val c = BaseTheme.colors
@@ -90,7 +95,7 @@ public fun Tabs(
     val position by animateFloatAsState(
         selected.coerceIn(tabs.indices).toFloat(),
         // Base's motion page: a change of position and size takes 500 ms, accelerate/decelerate.
-        if (reduced) snap() else tween(BaseMotion.timing500, easing = BaseMotion.easeAccelerateDecelerate),
+        BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.selectionMove()),
         label = "tab",
     )
     BoxWithConstraints(modifier.fillMaxWidth().background(c.backgroundPrimary)) {
@@ -103,7 +108,7 @@ public fun Tabs(
             val start = lead + widths.take(selected).sum()
             val center = start + widths.getOrElse(selected) { 0 } / 2 - room / 2
             val target = center.coerceIn(0, scroll.maxValue.coerceAtLeast(0))
-            if (reduced) scroll.scrollTo(target) else scroll.animateScrollTo(target, tween(BaseMotion.timing200))
+            if (reduced) scroll.scrollTo(target) else scroll.animateScrollTo(target, BaseMotionSpecs.selectionScroll())
         }
         Layout(
             content = {
@@ -115,9 +120,10 @@ public fun Tabs(
                 .drawWithContent {
                     drawContent()
                     drawRect(c.borderOpaque, Offset(0f, size.height - line), Size(size.width, line))
-                    val from = position.toInt().coerceIn(widths.indices)
+                    val at = pageOffset?.let { (selected + it()).coerceIn(0f, widths.lastIndex.toFloat()) } ?: position
+                    val from = at.toInt().coerceIn(widths.indices)
                     val to = (from + 1).coerceAtMost(widths.lastIndex)
-                    val part = position - from
+                    val part = at - from
                     val start = lead + widths.take(from).sum() + widths[from] * part
                     val width = widths[from] + (widths[to] - widths[from]) * part
                     val left = if (layoutDirection == LayoutDirection.Ltr) start else size.width - start - width
@@ -164,8 +170,9 @@ private fun TabLabel(tab: Tab, selected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .heightIn(min = 57.dp)
+            .pressBounce(source, amount = BaseMotionSpecs.TabPressShrink)
             .focusRing(source, BaseRadius.none)
-            .selectable(selected, source, baseIndication(), tab.enabled, Role.Tab, onClick)
+            .singleTouch().selectable(selected, source, baseIndication(), tab.enabled, Role.Tab, onClick = withClickSound(onClick))
             .padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,

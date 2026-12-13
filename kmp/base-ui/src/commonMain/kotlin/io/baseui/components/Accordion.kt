@@ -5,7 +5,6 @@ import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.border
@@ -28,9 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
@@ -43,6 +42,7 @@ import com.composables.icons.materialsymbols.rounded.Keyboard_arrow_down
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
 import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.linear
@@ -85,7 +85,7 @@ public fun Accordion(
     val gap = if (standard) 2.dp else 0.dp
     val reduced = BaseTheme.reducedMotion
     val grouped = LocalGrouped.current
-    val angle by animateFloatAsState(if (expanded) -180f else 0f, if (reduced) snap() else resize())
+    val angle by animateFloatAsState(if (expanded) -180f else 0f, if (reduced) snap() else BaseMotionSpecs.chevronTurn())
     Column(
         modifier
             .fillMaxWidth()
@@ -130,7 +130,7 @@ public fun Accordion(
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Keyboard_arrow_down,
                     contentDescription = null,
-                    modifier = Modifier.rotate(angle),
+                    modifier = Modifier.graphicsLayer { rotationZ = angle },
                     size = 24.dp,
                     tint = if (enabled) colors.contentTertiary else colors.contentStateDisabled,
                 )
@@ -142,8 +142,8 @@ public fun Accordion(
             exit = shrinkVertically(resize(), Alignment.Top).orFade(),
         ) {
             val time by transition.animateFloat({
-                if (targetState == EnterExitState.Visible && !reduced) linear(BaseMotion.timing500) else snap()
-            }) { if (it == EnterExitState.PreEnter) 0f else BaseMotion.timing500.toFloat() }
+                if (targetState == EnterExitState.Visible && !reduced) linear(BaseMotionSpecs.RevealMillis) else snap()
+            }) { if (it == EnterExitState.PreEnter) 0f else BaseMotionSpecs.RevealMillis.toFloat() }
             CompositionLocalProvider(LocalGrouped provides false) { AccordionContent({ time }, Modifier.padding(contentPadding), content) }
         }
         if (divider && !inset && !grouped) Divider()
@@ -184,9 +184,9 @@ public fun AccordionGroup(modifier: Modifier = Modifier, content: @Composable ()
     }
 }
 
-private fun <T> resize() = tween<T>(BaseMotion.timing500, easing = BaseMotion.easeAccelerateDecelerate)
+private fun <T> resize() = BaseMotionSpecs.revealResize<T>()
 
-/** Stacks the items. Each fades in and moves down 32 over 200 milliseconds, 50 after the one before. */
+/** Stacks the items. They fade in together while the accordion opens, as Telegram's rows come in: 350, ease out quint. */
 @Composable
 private fun AccordionContent(time: () -> Float, modifier: Modifier, content: @Composable () -> Unit) {
     Layout(content, modifier.fillMaxWidth()) { measurables, constraints ->
@@ -195,10 +195,7 @@ private fun AccordionContent(time: () -> Float, modifier: Modifier, content: @Co
             var y = 0
             placeables.forEachIndexed { index, placeable ->
                 placeable.placeRelativeWithLayer(0, y) {
-                    val start = BaseMotion.timing200 + 50f * minOf(index, 2)
-                    val progress = ((time() - start) / BaseMotion.timing200).coerceIn(0f, 1f)
-                    alpha = progress
-                    translationY = -32.dp.toPx() * (1 - BaseMotion.easeDecelerate.transform(progress))
+                    alpha = BaseMotionSpecs.RevealEasing.transform((time() / BaseMotionSpecs.RevealMillis).coerceIn(0f, 1f))
                 }
                 y += placeable.height
             }

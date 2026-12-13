@@ -1,11 +1,9 @@
 package io.baseui.components
 
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.baseui.foundation.says
 import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseTheme
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -114,7 +113,7 @@ public fun ProgressCircle(
     trackColor: Color = BaseTheme.colors.backgroundTertiary,
 ) {
     val strings = BaseTheme.strings
-    val value by animateFloatAsState(progress.coerceIn(0f, 1f), tween(BaseMotion.timing500, easing = BaseMotion.easeDecelerate))
+    val value by animateFloatAsState(progress.coerceIn(0f, 1f), BaseMotionSpecs.progressChange())
     Labeled(
         modifier = modifier.semantics(mergeDescendants = true) {
             if (label == null) says(strings.loading)
@@ -153,7 +152,7 @@ public fun ProgressPill(
     val percent = (progress.coerceIn(0f, 1f) * 100).roundToInt()
     // The state says the percentage already.
     val plain = label == "$percent%"
-    val value by animateFloatAsState(progress.coerceIn(0f, 1f), tween(BaseMotion.timing500, easing = BaseMotion.easeDecelerate))
+    val value by animateFloatAsState(progress.coerceIn(0f, 1f), BaseMotionSpecs.progressChange())
     Box(
         modifier = modifier
             .semantics(mergeDescendants = true) {
@@ -217,15 +216,33 @@ internal fun SpinnerRing(
     stroke: Dp,
     color: Color,
     trackColor: Color,
-    durationMillis: Int = BaseMotion.timing1000,
 ) {
-    val angle by rememberInfiniteTransition(label = "spinner")
-        .animateFloat(0f, 360f, infiniteRepeatable(tween(durationMillis, easing = LinearEasing)), label = "angle")
+    // Telegram's spinner: the arc turns once in 2000 while it grows from 4° to 270° in 500 (accelerate) and shrinks back
+    // from its tail in 500 (decelerate). Each shrink starts 270° further on, so after 4000 all comes back where it began.
+    val time by rememberInfiniteTransition(label = "spinner")
+        .animateFloat(0f, SpinnerLoop, infiniteRepeatable(BaseMotionSpecs.spinnerTurn(SpinnerLoop.toInt())), label = "time")
     Canvas(modifier.size(diameter)) {
         val width = stroke.toPx()
         val arc = Size(size.width - width, size.height - width)
         val topLeft = Offset(width / 2, width / 2)
         drawArc(trackColor, 0f, 360f, false, topLeft, arc, style = Stroke(width))
-        drawArc(color, angle - 90f, 90f, false, topLeft, arc, style = Stroke(width))
+        val t = time
+        val cycle = (t / 1000f).toInt()
+        val inCycle = t - cycle * 1000f
+        val growing = inCycle < 500f
+        val turned = 360f * t / BaseMotionSpecs.SpinnerTurnMillis + 270f * (cycle + if (growing) 0 else 1)
+        val sweep = if (growing) {
+            val u = inCycle / 500f
+            4f + 266f * u * u
+        } else {
+            val u = (inCycle - 500f) / 500f
+            4f - 270f * (1f - u) * (1f - u)
+        }
+        // A negative sweep runs back from its start: draw it forward from its other end.
+        val start = if (sweep < 0f) turned + sweep else turned
+        drawArc(color, start - 90f, kotlin.math.abs(sweep), false, topLeft, arc, style = Stroke(width))
     }
 }
+
+/** The time of one loop of [SpinnerRing], after which it looks as it started: 4 cycles of growth and shrink. */
+private const val SpinnerLoop = 4000f

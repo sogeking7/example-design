@@ -1,5 +1,7 @@
 package io.baseui.components
 
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
@@ -87,7 +89,7 @@ private fun Entry(item: SideNavigationItem, level: Int, selected: String?, onSel
             .fillMaxWidth()
             .focusRing(source, BaseRadius.none)
             .background(if (active) c.backgroundTertiary else Color.Transparent)
-            .selectable(active, source, baseIndication(), item.enabled, Role.Tab) { onSelect(item) }
+            .singleTouch().selectable(active, source, baseIndication(), item.enabled, Role.Tab, onClick = withClickSound { onSelect(item) })
             .heightIn(min = 48.dp)
             .height(IntrinsicSize.Min),
         verticalAlignment = Alignment.CenterVertically,
@@ -125,7 +127,7 @@ private fun CollapsedEntry(item: SideNavigationItem, active: Boolean, onSelect: 
             .fillMaxWidth()
             .focusRing(source, BaseRadius.none)
             .background(if (active) c.backgroundTertiary else Color.Transparent)
-            .selectable(active, source, baseIndication(), item.enabled, Role.Tab) { onSelect(item) }
+            .singleTouch().selectable(active, source, baseIndication(), item.enabled, Role.Tab, onClick = withClickSound { onSelect(item) })
             .height(48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

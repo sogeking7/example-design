@@ -14,13 +14,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.unveilIn
-import androidx.compose.animation.veilOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
 
 /** Whether the person asked the system for less motion. */
@@ -43,28 +40,38 @@ internal val LocalReducedMotion: ProvidableCompositionLocal<Boolean> = compositi
  */
 @OptIn(ExperimentalAnimationApi::class)
 @Immutable
-public class BaseTransitions internal constructor(private val reducedMotion: Boolean, private val ltr: Boolean) {
+public class BaseTransitions internal constructor(
+    private val reducedMotion: Boolean,
+    private val ltr: Boolean,
+    /** [BaseMotionSpecs.NavigationShift] in pixels. */
+    private val shift: Int,
+) {
     /** Between unrelated screens, such as the areas of a bottom navigation. One fades out fully before the other fades in. */
     public fun contextChange(): ContentTransform = transform {
         fadeIn(tween(BaseMotion.timing200, BaseMotion.timing200, LinearEasing)) togetherWith fadeOut(linear(BaseMotion.timing100))
     }
 
-    /** From a parent to its child, such as from a list to one of its items. */
+    /**
+     * From a parent to its child, such as from a list to one of its items: the child comes 48 from the end and fades in,
+     * in 150, over the parent that stays still. Telegram's feel, the owner's decision of 2026-12-13; Base slides the
+     * whole width in 500. [MotionNavHost][io.baseui.navigation.MotionNavHost] moves the same way and adds the swipe back.
+     */
     public fun drillForward(): ContentTransform = transform {
-        val move = inView(BaseMotion.timing500)
         ContentTransform(
-            targetContentEnter = slideInHorizontally(move) { end(it) },
-            initialContentExit = slideOutHorizontally(move) { -end(it) / 2 } + veilOut(linear(BaseMotion.timing250), Veil),
+            targetContentEnter = slideInHorizontally(BaseMotionSpecs.navigationPush()) { end(shift) } +
+                fadeIn(BaseMotionSpecs.navigationPush()),
+            // Stays fully in view under the child until the child is in place, then goes at once.
+            initialContentExit = fadeOut(tween(1, BaseMotion.timing150)),
             targetContentZIndex = 1f,
         )
     }
 
-    /** From a child back to its parent. */
+    /** From a child back to its parent: the way back of [drillForward], in 150. */
     public fun drillBack(): ContentTransform = transform {
-        val move = inView(BaseMotion.timing400)
         ContentTransform(
-            targetContentEnter = slideInHorizontally(move) { -end(it) / 2 } + unveilIn(linear(BaseMotion.timing250), Veil),
-            initialContentExit = slideOutHorizontally(move) { end(it) },
+            targetContentEnter = EnterTransition.None,
+            initialContentExit = slideOutHorizontally(BaseMotionSpecs.navigationPop()) { end(shift) } +
+                fadeOut(BaseMotionSpecs.navigationPop()),
             targetContentZIndex = -1f,
         )
     }
@@ -85,7 +92,7 @@ public class BaseTransitions internal constructor(private val reducedMotion: Boo
      * How a page that people drag sideways comes to rest. For a pager:
      * `PagerDefaults.flingBehavior(state, snapAnimationSpec = transitions.dragRelease)`.
      */
-    public val dragRelease: AnimationSpec<Float> = tween(BaseMotion.timing400, easing = BaseMotion.easeDecelerate)
+    public val dragRelease: AnimationSpec<Float> = BaseMotionSpecs.pageSettle()
 
     /** To the next screen on the same level, such as the next step of a flow. */
     public fun slideForward(): ContentTransform = transform { slide(1) }
@@ -103,22 +110,16 @@ public class BaseTransitions internal constructor(private val reducedMotion: Boo
     }
 
     private fun slide(direction: Int): ContentTransform {
-        val move = inView(BaseMotion.timing500)
-        val fade = tween<Float>(BaseMotion.timing150, BaseMotion.timing150, LinearEasing)
+        val move = BaseMotionSpecs.pageSlide<IntOffset>()
+        val fade = linear<Float>(BaseMotion.timing150)
         return slideInHorizontally(move) { direction * end(it) } + fadeIn(fade) togetherWith
             slideOutHorizontally(move) { -direction * end(it) } + fadeOut(fade)
     }
 
     private fun end(width: Int) = if (ltr) width else -width
 
-    private fun inView(millis: Int) = tween<IntOffset>(millis, easing = BaseMotion.easeAccelerateDecelerate)
-
     private inline fun transform(full: () -> ContentTransform): ContentTransform =
         if (reducedMotion) fadeIn(linear(BaseMotion.timing100)) togetherWith fadeOut(linear(BaseMotion.timing100)) else full()
-
-    private companion object {
-        val Veil = Color.Black.copy(alpha = 0.12f)
-    }
 }
 
 /** Opacity and color always change at a constant speed in Base. */

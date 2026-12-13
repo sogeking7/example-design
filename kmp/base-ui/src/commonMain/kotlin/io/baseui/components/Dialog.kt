@@ -1,14 +1,12 @@
 package io.baseui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -41,7 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
@@ -52,7 +49,6 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.composables.icons.materialsymbols.MaterialSymbols
@@ -61,11 +57,10 @@ import io.baseui.foundation.ModalHost
 import io.baseui.foundation.baseClickable
 import io.baseui.theme.BaseBreakpoints
 import io.baseui.theme.BaseElevation
-import io.baseui.theme.BaseMotion
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.baseShadow
-import io.baseui.theme.linear
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.orFade
 
 /** Width of a [Dialog] on screens from 600 wide. On phones it is as wide as the screen minus 32. */
@@ -149,18 +144,18 @@ public fun Dialog(
         visible = visible,
         onDismissRequest = onDismissRequest,
         dismissOnClickOutside = dismissOnClickOutside,
-        scrimFadeInMillis = BaseMotion.timing100,
+        dialogDim = true,
         modal = modal,
     ) { transition ->
-        val rise = with(LocalDensity.current) { 16.dp.roundToPx() }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth >= BaseBreakpoints.medium.minWidth
             val widest = minOf(size.width, maxWidth - 80.dp)
             transition.AnimatedVisibility(
                 visible = { it },
                 modifier = Modifier.align(if (wide) alignment else Alignment.BottomCenter),
-                enter = (fadeIn(linear(BaseMotion.timing100)) + slideInVertically(tween(BaseMotion.timing400, easing = BaseMotion.easeDecelerate)) { rise }).orFade(),
-                exit = fadeOut(linear(BaseMotion.timing100)),
+                // Telegram's alert: grows from 0.9 over 220 while it fades in over 150, and goes the same way back.
+                enter = (fadeIn(BaseMotionSpecs.dialogFade()) + scaleIn(BaseMotionSpecs.dialogScale(), BaseMotionSpecs.DialogScale)).orFade(),
+                exit = (fadeOut(BaseMotionSpecs.dialogFade()) + scaleOut(BaseMotionSpecs.dialogScale(), BaseMotionSpecs.DialogScale)).orFade(),
             ) {
                 val shake = rememberShake(shakeCount)
                 Box(
@@ -176,8 +171,7 @@ public fun Dialog(
                         .semantics {
                             paneTitle = title
                             isTraversalGroup = true
-                        }
-                        .then(if (BaseTheme.reducedMotion) Modifier else Modifier.animateContentSize(resize)),
+                        },
                 ) {
                     val scroll = rememberScrollState()
                     Column {
@@ -251,8 +245,6 @@ public fun Dialog(
     }
 }
 
-private val resize = tween<IntSize>(BaseMotion.timing500, easing = BaseMotion.easeAccelerateDecelerate)
-
 /** Pushes the dialog aside and lets it spring back each time [count] changes. */
 @Composable
 private fun rememberShake(count: Int): Animatable<Float, AnimationVector1D> {
@@ -261,9 +253,9 @@ private fun rememberShake(count: Int): Animatable<Float, AnimationVector1D> {
     val reduced = BaseTheme.reducedMotion
     LaunchedEffect(count) {
         if (count == initial || reduced) return@LaunchedEffect
-        offset.animateTo(9f, linear(50))
-        // Stiffness 475, damping 6 and mass 0.4, as Compose counts them: for a mass of 1.
-        offset.animateTo(0f, spring(dampingRatio = 0.218f, stiffness = 1187.5f, visibilityThreshold = 0.1f))
+        // Telegram's refusal: a kick to the start that springs back through its place a few times.
+        offset.snapTo(0f)
+        offset.animateTo(0f, BaseMotionSpecs.errorShake(), initialVelocity = -BaseMotionSpecs.DialogShakeShift * 100f)
     }
     return offset
 }

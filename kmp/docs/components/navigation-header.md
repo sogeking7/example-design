@@ -197,8 +197,16 @@ fill of their own.
 
 - Expanded header: as the content scrolls up, the large title leaves and the small one appears in the bar. The bar stays at the
   top. The large title comes back when the content is at its top again.
-- The large title fades out over the first 60% of the collapse, the small one fades in over the rest. The split is the
-  library's own: Base only says that the header collapses and expands.
+- The large title moves and shrinks into the place of the small one, in step with the scroll: from the heading size under
+  the bar to the label size in the bar. When it lands, the bar's own title takes its place in one step, in the font of the
+  bar (`labelLarge`); the two never fade into each other (the owner, 2026-12-13, after two titles showed on top of each
+  other). Over the last 15% of the collapse a line of `borderOpaque`
+  shows under the bar. Base only says that the header collapses and expands; the motion follows
+  the settings screen of the Uber app on Android (a screen recording of the owner, 2026-12-13), and the 15% is the
+  library's own.
+- A drag or fling that ends with the header part way settles it open or shut in 250 ms (`easeOutCurve`): a fling faster
+  than 600 px/s goes its way, a slower release to the nearer end. The speed and the timing are the library's own.
+- The catalog page "Collapsing header" shows it on a settings list.
 - `state.collapsedFraction` goes from 0 (expanded) to 1 (collapsed). Use it to move your own elements with the header.
 - Between two screens, Base moves title and icons smoothly into those of the next header. Not in the library: that motion. Move
   the whole screen with `BaseTheme.transitions`, see [Transitions](../foundations/transitions.md).
@@ -214,3 +222,9 @@ fill of their own.
 - Label of the back icon: "Back" on iOS, "Navigate up" on Android. On Android "Back" means the system button, which can leave
   the app.
 - VoiceOver: "Back, Button". "Share, Button". "Saved places, Heading". TalkBack adds "Double-tap to activate" to buttons.
+
+
+## Title change, like Telegram
+
+The owner's decision of 2026-12-14, beyond Base: a new title comes up from 20 below while the old one leaves 20 up, both
+fading, in 350, ease out quint. See [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram).

@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -37,7 +36,6 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Close
@@ -46,10 +44,10 @@ import io.baseui.foundation.baseClickable
 import io.baseui.foundation.screenReaderRuns
 import io.baseui.theme.BaseElevation
 import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.baseShadow
-import io.baseui.theme.linear
 import kotlinx.coroutines.delay
 
 /**
@@ -108,16 +106,10 @@ public fun ToastHost(state: ToastState, modifier: Modifier = Modifier, closeLabe
     val accessibility = LocalAccessibilityManager.current
     val reader = screenReaderRuns()
     val reduced = BaseTheme.reducedMotion
-    // The toasts below one that comes or goes move to their new place instead of jumping there. One that goes fades out
-    // first, so that the others never slide under it.
-    val resize = tween<IntSize>(BaseMotion.timing500, easing = BaseMotion.easeAccelerateDecelerate)
-    val open = if (reduced) EnterTransition.None else expandVertically(resize, Alignment.Top, clip = false)
-    val close =
-        if (reduced) {
-            ExitTransition.None
-        } else {
-            shrinkVertically(tween(BaseMotion.timing500, BaseMotion.timing100, BaseMotion.easeAccelerateDecelerate), Alignment.Top, clip = false)
-        }
+    // As Telegram's bulletins: one that comes springs open, damping 0.8 and stiffness 400, and one that goes closes in
+    // 175, ease in quad. The toasts below move with it to their new place.
+    val open = if (reduced) EnterTransition.None else expandVertically(BaseMotionSpecs.bulletinEnter(), Alignment.Top, clip = false)
+    val close = if (reduced) ExitTransition.None else shrinkVertically(BaseMotionSpecs.bulletinExit(), Alignment.Top, clip = false)
     Column(modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         state.toasts.forEach { entry ->
             val message = entry.message
@@ -139,8 +131,8 @@ public fun ToastHost(state: ToastState, modifier: Modifier = Modifier, closeLabe
                 LaunchedEffect(gone) { if (gone) state.toasts.remove(entry) }
                 AnimatedVisibility(
                     visibleState = entry.shown,
-                    enter = fadeIn(linear(BaseMotion.timing200)) + open,
-                    exit = fadeOut(linear(BaseMotion.timing100)) + close,
+                    enter = fadeIn(BaseMotionSpecs.bulletinEnter()) + open,
+                    exit = fadeOut(BaseMotionSpecs.bulletinExit()) + close,
                 ) {
                     Toast(
                         text = message.text,

@@ -1,5 +1,7 @@
 package io.baseui.components
 
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -55,7 +57,7 @@ public fun Breadcrumbs(items: List<Breadcrumb>, modifier: Modifier = Modifier) {
                         } else {
                             Modifier
                                 .focusRing(source, BaseRadius.small, 2.dp)
-                                .clickable(source, indication = null, onClick = click)
+                                .singleTouch().clickable(source, indication = null, onClick = withClickSound(click))
                                 .padding(vertical = 8.dp)
                         },
                     ),

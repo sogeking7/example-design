@@ -1,5 +1,13 @@
 package io.baseui.components
 
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
+import io.baseui.theme.BaseMotionSpecs
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
@@ -19,7 +27,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -32,9 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -43,6 +50,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.onClick
@@ -50,15 +58,18 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.baseIndication
-import io.baseui.foundation.inverseLayerFor
 import io.baseui.foundation.focusRing
+import io.baseui.foundation.inverseLayerFor
 import io.baseui.foundation.isApplePlatform
 import io.baseui.foundation.roomyLines
 import io.baseui.theme.BaseElevation
+import io.baseui.theme.BaseMotion
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.LocalContentColor
 import io.baseui.theme.baseShadow
@@ -74,11 +85,23 @@ public class NavigationHeaderState internal constructor() {
     internal var height by mutableFloatStateOf(0f)
     internal var offset by mutableFloatStateOf(0f)
 
+    // Where the title of the bar sits, from the start and top of the header, in pixels. The bar writes them while it
+    // measures, and the header reads them right after in the same pass, so they need no state.
+    internal var barTitleStart = 0
+    internal var barTitleTop = 0
+    internal var barTitleHeight = 0
+
+    // The large title has reached the bar, and the bar's own title shows in its place.
+    internal val landed: Boolean get() = height > 0f && offset <= -height
+
     /** 0 when fully expanded, 1 when fully collapsed. */
     public val collapsedFraction: Float
         get() = if (height == 0f) 0f else (-offset / height).coerceIn(0f, 1f)
 
-    /** Collapses the header before the content scrolls up, and expands it once the content is back at its top. */
+    /**
+     * Collapses the header before the content scrolls up, and expands it once the content is back at its top. When a
+     * drag or fling ends with the header part way, it settles open or shut.
+     */
     public val connection: NestedScrollConnection = object : NestedScrollConnection {
         override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
             if (available.y < 0) consume(available.y) else Offset.Zero
@@ -86,11 +109,34 @@ public class NavigationHeaderState internal constructor() {
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
             if (available.y > 0) consume(available.y) else Offset.Zero
 
+        override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+            settle(available.y)
+            return Velocity.Zero
+        }
+
         private fun consume(delta: Float): Offset {
             val before = offset
             offset = (offset + delta).coerceIn(-height, 0f)
             return Offset(0f, offset - before)
         }
+    }
+
+    // A fast fling decides the way; a slow release goes to the nearer end. The new touch of a drag cancels it.
+    private suspend fun settle(velocity: Float) {
+        val fraction = collapsedFraction
+        if (fraction <= 0f || fraction >= 1f) return
+        val open = when {
+            velocity > SETTLE_VELOCITY -> true
+            velocity < -SETTLE_VELOCITY -> false
+            else -> fraction < 0.5f
+        }
+        animate(offset, if (open) 0f else -height, animationSpec = tween(BaseMotion.timing250, easing = BaseMotion.easeOutCurve)) { value, _ ->
+            offset = value
+        }
+    }
+
+    private companion object {
+        const val SETTLE_VELOCITY = 600f
     }
 }
 
@@ -101,7 +147,8 @@ public fun rememberNavigationHeaderState(): NavigationHeaderState = remember { N
 /**
  * The bar at the top of a screen with its title, the way back and up to two actions.
  *
- * With a [state], the large title moves into the bar as the content scrolls. Without one, the title sits in the bar.
+ * With a [state], the large title shrinks and moves into the bar as the content scrolls, a line shows under the bar once
+ * it is collapsed, and a header left part way settles open or shut. Without a state, the title sits in the bar.
  * The bar is 44 high with a centered title on iOS, and 48 high with the title at the start on Android. It grows with large
  * text.
  *
@@ -122,35 +169,43 @@ public fun NavigationHeader(
     navigation: (@Composable () -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    val bar = if (isApplePlatform) 44.dp else 48.dp
+    val barHeight = if (isApplePlatform) 44.dp else 48.dp
     // One of the two titles is a heading at any time: the one that people see.
     val inBar by remember(state) { derivedStateOf { state == null || state.collapsedFraction > 0.6f } }
-    Column(modifier.fillMaxWidth().background(containerColor).windowInsetsPadding(windowInsets)) {
+    val bar = @Composable {
         Layout(
             content = {
                 CompositionLocalProvider(LocalContentColor provides contentColor) { Box { navigation?.invoke() } }
                 // Grows with the text size, and the bar with it. Base cuts the title after one line; large text wraps
-                // first.
-                Heading(
-                    text = title,
-                    modifier = Modifier
-                        .graphicsLayer {
-                            val fraction = state?.collapsedFraction ?: 1f
-                            alpha = ((fraction - 0.6f) / 0.4f).coerceIn(0f, 1f)
-                        }
-                        .then(if (inBar) Modifier else Modifier.clearAndSetSemantics {}),
-                    color = contentColor,
-                    style = BaseTheme.typography.labelLarge,
-                    maxLines = roomyLines(),
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // first. With a state it shows only once the large title has landed in its place, and takes over from it
+                // in one step, in the bar's own font, so two never show at once. Before that it gives the place and the
+                // heading.
+                // Telegram's action bar: a new title comes up from 20 below while the old one leaves 20 up, both fading,
+                // in 350, ease out quint.
+                TitleSwap(title) { shown, titleModifier, current ->
+                    val text = @Composable { m: Modifier ->
+                        Heading(
+                            text = shown,
+                            modifier = m,
+                            color = contentColor,
+                            style = BaseTheme.typography.labelLarge,
+                            maxLines = roomyLines(),
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    text(
+                        titleModifier
+                            .graphicsLayer { alpha = if (state == null || state.landed) 1f else 0f }
+                            .then(if (inBar && current) Modifier else Modifier.clearAndSetSemantics {}),
+                    )
+                }
                 CompositionLocalProvider(LocalContentColor provides contentColor) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         actions?.invoke(this)
                     }
                 }
             },
-            modifier = Modifier.fillMaxWidth().heightIn(min = bar).padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = barHeight).padding(horizontal = 8.dp),
         ) { (start, label, end), constraints ->
             val loose = constraints.copy(minWidth = 0, minHeight = 0)
             val startItem = start.measure(loose)
@@ -162,37 +217,75 @@ public fun NavigationHeader(
             val room = if (isApplePlatform) width - 2 * side else width - startItem.width - endItem.width - 2 * gap
             val text = label.measure(loose.copy(maxWidth = room.coerceAtLeast(0)))
             val height = maxOf(constraints.minHeight, startItem.height, endItem.height, text.height)
+            val x = if (isApplePlatform) (width - text.width) / 2 else startItem.width + gap
+            if (state != null) {
+                state.barTitleStart = x + 8.dp.roundToPx()
+                state.barTitleTop = (height - text.height) / 2
+                state.barTitleHeight = text.height
+            }
             layout(width, height) {
                 startItem.placeRelative(0, (height - startItem.height) / 2)
                 endItem.placeRelative(width - endItem.width, (height - endItem.height) / 2)
-                val x = if (isApplePlatform) (width - text.width) / 2 else startItem.width + gap
                 text.placeRelative(x, (height - text.height) / 2)
             }
         }
-        if (state != null) {
+    }
+    if (state == null) {
+        Column(modifier.fillMaxWidth().background(containerColor).windowInsetsPadding(windowInsets)) { bar() }
+        return
+    }
+    val large = BaseTheme.typography.headingLarge
+    val scale = BaseTheme.typography.labelLarge.fontSize.value / large.fontSize.value
+    val divider = BaseTheme.colors.borderOpaque
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Layout(
+        content = {
+            bar()
             Heading(
                 text = title,
-                modifier = Modifier
-                    .clipToBounds()
-                    .layout { measurable, constraints ->
-                        val placeable = measurable.measure(constraints)
-                        state.height = placeable.height.toFloat()
-                        val visible = (placeable.height + state.offset).roundToInt().coerceAtLeast(0)
-                        layout(placeable.width, visible) { placeable.placeRelative(0, visible - placeable.height) }
-                    }
-                    .graphicsLayer { alpha = (1 - state.collapsedFraction / 0.6f).coerceIn(0f, 1f) }
-                    .heightIn(min = 44.dp)
-                    .wrapContentHeight(Alignment.CenterVertically)
-                    .padding(horizontal = 16.dp)
-                    .then(if (inBar) Modifier.clearAndSetSemantics {} else Modifier),
+                modifier = Modifier.then(if (inBar) Modifier.clearAndSetSemantics {} else Modifier),
                 color = contentColor,
-                style = BaseTheme.typography.headingLarge,
+                style = large,
                 maxLines = roomyLines(),
                 overflow = TextOverflow.Ellipsis,
             )
+            Box(Modifier.fillMaxWidth().height(1.dp).graphicsLayer { alpha = handover(state.collapsedFraction) }.background(divider))
+        },
+        modifier = modifier.fillMaxWidth().background(containerColor).windowInsetsPadding(windowInsets),
+    ) { (barItem, titleItem, line), constraints ->
+        val margin = 16.dp.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val barPlaced = barItem.measure(loose)
+        val text = titleItem.measure(loose.copy(maxWidth = (constraints.maxWidth - 2 * margin).coerceAtLeast(0)))
+        val row = maxOf(44.dp.roundToPx(), text.height)
+        state.height = row.toFloat()
+        val fraction = state.collapsedFraction
+        val visible = (row + state.offset).roundToInt().coerceIn(0, row)
+        val linePlaced = line.measure(loose)
+        val height = barPlaced.height + visible
+        layout(constraints.maxWidth, height) {
+            barPlaced.placeRelative(0, 0)
+            // From its place under the bar to the place of the bar's title, shrinking from heading to label size.
+            val fromTop = barPlaced.height + (row - text.height) / 2f
+            val toTop = state.barTitleTop + state.barTitleHeight / 2f - scale * text.height / 2f
+            val x = lerp(margin.toFloat(), state.barTitleStart.toFloat(), fraction)
+            val y = lerp(fromTop, toTop, fraction)
+            val size = lerp(1f, scale, fraction)
+            text.placeRelativeWithLayer(x.roundToInt(), y.roundToInt()) {
+                transformOrigin = TransformOrigin(if (rtl) 1f else 0f, 0f)
+                scaleX = size
+                scaleY = size
+                alpha = if (state.landed) 0f else 1f
+            }
+            linePlaced.placeRelative(0, height - linePlaced.height)
         }
     }
 }
+
+// The line under the bar shows in the last steps of collapsing.
+private fun handover(fraction: Float): Float = ((fraction - 0.85f) / 0.15f).coerceIn(0f, 1f)
+
+private fun lerp(from: Float, to: Float, fraction: Float): Float = from + (to - from) * fraction
 
 /**
  * A header without a bar, whose buttons float over a map or photo.
@@ -237,7 +330,7 @@ internal fun IconTarget(
     tint: Color = LocalContentColor.current,
 ) {
     val source = remember { MutableInteractionSource() }
-    Box(modifier.width(48.dp).height(height).clickable(source, null, role = Role.Button, onClick = onClick), Alignment.Center) {
+    Box(modifier.width(48.dp).height(height).singleTouch().clickable(source, null, role = Role.Button, onClick = withClickSound(onClick)), Alignment.Center) {
         Box(
             modifier = Modifier
                 .size(highlight)
@@ -312,3 +405,31 @@ public fun FloatingHeaderTextAction(text: String, onClick: () -> Unit, modifier:
         contentAlignment = Alignment.Center,
     ) { Text(text, color = c.contentPrimary, style = BaseTheme.typography.labelMedium, maxLines = 1) }
 }
+
+/** Keeps the title that leaves while it moves out, and moves the new one in, as Telegram's `setTitleAnimated`. */
+@Composable
+private fun TitleSwap(title: String, piece: @Composable (text: String, modifier: Modifier, current: Boolean) -> Unit) {
+    val reduced = BaseTheme.reducedMotion
+    val memo = remember { TitleMemo(title, title) }
+    if (memo.current != title) {
+        memo.previous = memo.current
+        memo.current = title
+    }
+    val progress = remember(title) { Animatable(if (memo.previous == title || reduced) 1f else 0f) }
+    LaunchedEffect(progress) { progress.animateTo(1f, BaseMotionSpecs.titleChange()) }
+    val travel = with(LocalDensity.current) { BaseMotionSpecs.TitleTravel.toPx() }
+    Box {
+        if (progress.value < 1f && memo.previous != title) {
+            piece(memo.previous, Modifier.graphicsLayer {
+                translationY = -travel * progress.value
+                alpha = 1f - progress.value
+            }, false)
+        }
+        piece(title, Modifier.graphicsLayer {
+            translationY = travel * (1f - progress.value)
+            alpha = progress.value
+        }, true)
+    }
+}
+
+private class TitleMemo(var current: String, var previous: String)

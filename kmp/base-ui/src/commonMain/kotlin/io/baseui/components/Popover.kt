@@ -110,7 +110,7 @@ public fun Popover(
             shape = BaseRadius.large,
             elevation = BaseElevation.ShallowBelow,
             pointer = true,
-            rises = true,
+            grows = true,
         ) {
             val align = if (centered) TextAlign.Center else TextAlign.Start
             val scroll = rememberScrollState()

@@ -1,5 +1,9 @@
 package io.baseui.catalog
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
@@ -223,11 +227,19 @@ internal val surfaceDemos = listOf(
     },
     Demo("Sheet over a map", GROUP, scrolls = false) {
         var taps by remember { mutableStateOf(0) }
-        Box(Modifier.fillMaxSize().background(BaseTheme.colors.backgroundTertiary)) {
+        val nearby = rememberSheetState(SheetDetent.Collapsed)
+        val scope = rememberCoroutineScope()
+        // Moving the map lowers the sheet, as Telegram's location sheet does.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(BaseTheme.colors.backgroundTertiary)
+                .pointerInput(Unit) { detectDragGestures(onDragStart = { scope.launch { nearby.lower() } }) { _, _ -> } },
+        ) {
             Button("Map button", { taps++ }, Modifier.padding(16.dp), kind = ButtonKind.Secondary)
             Text("Taps: $taps", Modifier.align(Alignment.TopEnd).padding(16.dp))
             Sheet(
-                true, {}, state = rememberSheetState(SheetDetent.Collapsed), modal = false, dismissible = false, title = "Nearby",
+                true, {}, state = nearby, modal = false, dismissible = false, title = "Nearby",
                 detents = setOf(SheetDetent.Collapsed, SheetDetent.Middle, SheetDetent.Top),
             ) { repeat(20) { ListItem("Place ${it + 1}", onClick = {}) } }
         }

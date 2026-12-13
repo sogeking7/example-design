@@ -93,7 +93,15 @@ fun App() {
 - MUST open every window of the library with `animateTransition = false` (`FullScreenWindow` in `skikoMain`). Compose
   otherwise scales and fades the whole window on iOS, the overlay included, over the library's own motion.
   `PressFeedbackRuleTest` guards it.
-- MUST NOT add movement, shadows or colors that the guides do not name.
+- MUST NOT add movement, shadows or colors that the guides do not name. The one exception is motion: navigation, surfaces
+  and gestures move with the feel of Telegram, the owner's decision of 2026-12-13. Take their values from
+  [The feel of Telegram](foundations/motion.md#the-feel-of-telegram), not from Base's motion page.
+- When you change the library: a component MUST take its motion from `BaseMotionSpecs`, read a value that changes every
+  frame in the layer or draw phase, and read callbacks of a handler that outlives a recomposition through
+  `rememberUpdatedState`. See [Motion](foundations/motion.md#specs-of-the-library) and
+  [Measuring motion and speed](performance.md). `MotionSpecRuleTest` and `ModalHostTest` guard them.
+- For a stack of screens with the back swipe use `MotionNavHost`, see [Transitions](foundations/transitions.md). For a
+  vibration use `rememberBaseHaptics()`, see [Haptics](foundations/haptics.md).
 - MUST NOT use Compose's `Modifier.dropShadow` or `Modifier.innerShadow`: take shadows from `baseShadow`. The Compose ones
   blur again on every frame on iOS, and on both phones while the element changes size. See
   [Performance on iOS](ios-performance.md).
@@ -117,7 +125,7 @@ leaves the page.
 
 | Topic | Guides |
 |---|---|
-| Performance | [Performance on iOS](ios-performance.md) |
+| Performance | [Measuring motion and speed](performance.md), [Performance on iOS](ios-performance.md) |
 | Foundations | [Layout](foundations/layout.md), [Typography](foundations/typography.md), [Color](foundations/color.md), [Corner radius](foundations/corner-radius.md), [Elevation](foundations/elevation.md), [Material](foundations/material.md), [Icons](foundations/icons.md), [Motion](foundations/motion.md), [Transitions](foundations/transitions.md), [Haptics](foundations/haptics.md), [Maps](foundations/maps.md) |
 | Actions | [Button](components/button.md), [Button dock](components/button-dock.md), [Button group](components/button-group.md), [Link](components/link.md), [Sliding button](components/sliding-button.md), [Timed button](components/timed-button.md), [Tile](components/tile.md), [Floating action button](components/floating-action-button.md) |
 | Input | [Text field](components/text-field.md), [PIN code](components/pin-code.md), [Phone and card fields](components/phone-and-card-fields.md), [Field group](components/field-group.md), [Select](components/select.md), [Calendar and date picker](components/calendar-and-date-picker.md), [Time picker](components/time-picker.md), [File upload](components/file-upload.md), [Checkbox](components/checkbox.md), [Radio](components/radio.md), [Switch](components/switch.md), [Segmented control](components/segmented-control.md), [Slider](components/slider.md), [Stepper](components/stepper.md), [Stepper field](components/stepper-field.md), [Star rating](components/star-rating.md) |

@@ -52,3 +52,9 @@ internal actual fun announce(words: String) {}
 
 // Android keeps a drawn bitmap on the GPU until its pixels change.
 internal actual fun ImageBitmap.freeze() {}
+
+@Composable
+internal actual fun rememberClickSound(): () -> Unit {
+    val view = LocalView.current
+    return androidx.compose.runtime.remember(view) { { view.playSoundEffect(android.view.SoundEffectConstants.CLICK) } }
+}

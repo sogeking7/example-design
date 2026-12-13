@@ -1,5 +1,7 @@
 package io.baseui.components
 
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -165,7 +167,7 @@ public fun MessageCard(
                 .then(if (dark) Modifier else Modifier.border(2.dp, c.borderOpaque, shape))
                 .then(
                     if (onClick != null && !loading) {
-                        Modifier.clickable(source, indication, role = Role.Button, onClick = onClick)
+                        Modifier.singleTouch().clickable(source, indication, role = Role.Button, onClick = withClickSound(onClick))
                     } else {
                         Modifier.semantics(mergeDescendants = true) {}
                     },
@@ -200,7 +202,7 @@ public fun MessageCard(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .then(if (isApplePlatform) Modifier.clearAndSetSemantics {} else Modifier)
-                    .clickable(null, null, role = Role.Button, onClick = onDismiss)
+                    .singleTouch().clickable(null, null, role = Role.Button, onClick = withClickSound(onDismiss))
                     .padding(6.dp)
                     .size(36.dp)
                     .clip(CircleShape)

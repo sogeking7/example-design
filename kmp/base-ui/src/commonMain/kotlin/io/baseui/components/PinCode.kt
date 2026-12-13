@@ -1,5 +1,15 @@
 package io.baseui.components
 
+import androidx.compose.animation.core.keyframes
+import io.baseui.theme.BaseMotionSpecs
+import io.baseui.foundation.rememberBaseHaptics
+import io.baseui.foundation.BaseHaptic
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -100,6 +110,20 @@ public fun PinCode(
     val dimension = size.height
     val contentType = if (masked) ContentType.Password else ContentType.SmsOtpCode
     val verdict = loading || status == FieldStatus.Incomplete || status == FieldStatus.Complete
+    // Telegram's passcode: a tap of haptics for each character typed or erased, and on a wrong code a buzz and a spring
+    // shake of 12 that goes the other way each time.
+    val haptics = rememberBaseHaptics()
+    val reduced = BaseTheme.reducedMotion
+    val shake = remember { Animatable(0f) }
+    var shakeSide by remember { mutableFloatStateOf(1f) }
+    LaunchedEffect(status) {
+        if (status != FieldStatus.Error) return@LaunchedEffect
+        haptics.perform(BaseHaptic.Reject)
+        if (reduced) return@LaunchedEffect
+        shakeSide = -shakeSide
+        shake.snapTo(0f)
+        shake.animateTo(0f, BaseMotionSpecs.errorShake(), initialVelocity = -shakeSide * BaseMotionSpecs.CodeShakeShift * 100f)
+    }
     FieldFrame(
         label = label,
         modifier = modifier,
@@ -119,6 +143,7 @@ public fun PinCode(
                 val typed = field.text.map { char -> char.digitToIntOrNull()?.digitToChar() ?: char }
                 val next = typed.filter(accept).take(length).joinToString("")
                 if (next != value) {
+                    haptics.perform(BaseHaptic.Touch)
                     onValueChange(next)
                     if (next.length == length) onComplete?.invoke(next)
                 }
@@ -145,7 +170,7 @@ public fun PinCode(
                 // A code reads from left to right in every language.
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(
-                        modifier = Modifier.clearAndSetSemantics {
+                        modifier = Modifier.graphicsLayer { translationX = shake.value.dp.toPx() }.clearAndSetSemantics {
                             contentDescription = spokenName(label ?: strings.pinCode, hint, status, strings, loading, readOnly)
                         },
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -197,27 +222,63 @@ private fun Slot(
     val ink = if (!enabled) c.contentStateDisabled else if (char != null) c.contentPrimary else c.contentTertiary
     Box(
         modifier = modifier
-            .background(fill)
-            .then(if (outline != null) Modifier.border(3.dp, outline, BaseRadius.medium) else Modifier),
+            .clip(BaseRadius.medium)
+            .fieldSurface(fill, outline, BaseRadius.medium),
         contentAlignment = Alignment.Center,
     ) {
+        // Telegram's code: a character grows from nothing while it rises 20, and shrinks and fades when erased, in 150.
+        val last = remember { mutableStateOf(char) }
+        if (char != null) last.value = char
+        val shown by animateFloatAsState(
+            if (char != null) 1f else 0f,
+            BaseMotionSpecs.orSnap(BaseTheme.reducedMotion, BaseMotionSpecs.codeCharacter()),
+            label = "character",
+        )
+        val empty = if (!enabled) c.contentStateDisabled else c.contentTertiary
+        val full = if (!enabled) c.contentStateDisabled else c.contentPrimary
         when {
             active -> Cursor(Modifier.align(Alignment.CenterStart).padding(start = 12.dp))
-            masked -> Canvas(Modifier.size(size.icon / 2)) {
+            shown < 1f && masked -> Canvas(Modifier.size(size.icon / 2)) {
                 val line = 1.dp.toPx()
-                if (char != null) drawCircle(ink) else drawCircle(ink, (this.size.width - line) / 2, style = Stroke(line))
+                drawCircle(empty, (this.size.width - line) / 2, style = Stroke(line))
             }
-            else -> Text((char ?: placeholder).toString(), color = ink, style = if (char != null) size.label else size.text, maxLines = 1)
+            shown < 1f -> Text(placeholder.toString(), color = empty, style = size.text, maxLines = 1)
+        }
+        val typed = last.value
+        if (shown > 0f && typed != null) {
+            val coming = char != null
+            Box(
+                Modifier.graphicsLayer {
+                    scaleX = shown
+                    scaleY = shown
+                    if (coming) translationY = BaseMotionSpecs.CodeCharacterRise.toPx() * (1f - shown) else alpha = shown
+                },
+            ) {
+                if (masked) {
+                    Canvas(Modifier.size(size.icon / 2)) { drawCircle(full) }
+                } else {
+                    Text(typed.toString(), color = full, style = size.label, maxLines = 1)
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun Cursor(modifier: Modifier) {
+    // Telegram's cursor: shown 500, hidden 500, without a fade.
     val blink by rememberInfiniteTransition(label = "cursor").animateFloat(
         initialValue = 1f,
         targetValue = 0f,
-        animationSpec = infiniteRepeatable(tween(BaseMotion.timing500, BaseMotion.timing500, LinearEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(
+            keyframes {
+                durationMillis = 2 * BaseMotionSpecs.CursorBlinkMillis
+                1f at 0
+                1f at BaseMotionSpecs.CursorBlinkMillis - 1
+                0f at BaseMotionSpecs.CursorBlinkMillis
+                0f at 2 * BaseMotionSpecs.CursorBlinkMillis
+            },
+        ),
         label = "alpha",
     )
     Spacer(modifier.size(2.dp, 24.dp).graphicsLayer { alpha = blink }.background(BaseTheme.colors.contentPrimary))

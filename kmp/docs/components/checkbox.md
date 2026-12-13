@@ -177,7 +177,7 @@ Colors are the same for selected, indeterminate and preselected, unless the tabl
 - Parent unselected or indeterminate, tapped: selects all children. Parent selected, tapped: clears all children.
 - A long label wraps to the next line. The box and the first line share the same top edge; the box is not centered on the block.
 - In right-to-left layouts the box moves to the right of its label.
-- The box changes at once. Base defines no motion for checking and asks not to invent any.
+- The box fills in the first half of 300 and then grows its mark, as Telegram's square checkbox: see [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram). Base defines no motion for checking: the library's own, the owner's decision of 2026-12-13.
 
 ## Accessibility
 
