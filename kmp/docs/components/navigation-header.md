@@ -222,3 +222,9 @@ fill of their own.
 - Label of the back icon: "Back" on iOS, "Navigate up" on Android. On Android "Back" means the system button, which can leave
   the app.
 - VoiceOver: "Back, Button". "Share, Button". "Saved places, Heading". TalkBack adds "Double-tap to activate" to buttons.
+
+
+## Title change, like Telegram
+
+The owner's decision of 2026-12-14, beyond Base: a new title comes up from 20 below while the old one leaves 20 up, both
+fading, in 350, ease out quint. See [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram).

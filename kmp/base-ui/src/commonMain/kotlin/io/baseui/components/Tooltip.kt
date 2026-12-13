@@ -99,6 +99,7 @@ public fun Tooltip(
             shape = BaseRadius.medium,
             elevation = BaseElevation.DeepBelow,
             pointer = true,
+            grows = true,
             focusable = false,
             dismissOnClickOutside = false,
         ) {

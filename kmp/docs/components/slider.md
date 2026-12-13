@@ -187,3 +187,5 @@ RangeSlider(
 - One swipe up or down, or one press of a volume key, moves to the next stop. Without stops it moves by a tenth of the range: 0%,
   10%, 20%. The library does this; add nothing.
 - Icons at the ends are decoration: `contentDescription = null`.
+
+- The knob grows while held and, with steps, slides to each step and ticks, as Telegram's slider: see [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram). The library's own, the owner's decision of 2026-12-13.

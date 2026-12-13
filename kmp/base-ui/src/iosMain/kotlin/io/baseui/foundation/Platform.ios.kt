@@ -69,3 +69,6 @@ internal actual fun KeyboardOptions.autofill(type: ContentType?): KeyboardOption
         },
     )
 }
+
+@androidx.compose.runtime.Composable
+internal actual fun rememberClickSound(): () -> Unit = {}

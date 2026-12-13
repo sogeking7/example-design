@@ -1,5 +1,11 @@
 package io.baseui.components
 
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
+import io.baseui.theme.BaseMotionSpecs
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -174,16 +180,25 @@ public fun NavigationHeader(
                 // first. With a state it shows only once the large title has landed in its place, and takes over from it
                 // in one step, in the bar's own font, so two never show at once. Before that it gives the place and the
                 // heading.
-                Heading(
-                    text = title,
-                    modifier = Modifier
-                        .graphicsLayer { alpha = if (state == null || state.landed) 1f else 0f }
-                        .then(if (inBar) Modifier else Modifier.clearAndSetSemantics {}),
-                    color = contentColor,
-                    style = BaseTheme.typography.labelLarge,
-                    maxLines = roomyLines(),
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // Telegram's action bar: a new title comes up from 20 below while the old one leaves 20 up, both fading,
+                // in 350, ease out quint.
+                TitleSwap(title) { shown, titleModifier, current ->
+                    val text = @Composable { m: Modifier ->
+                        Heading(
+                            text = shown,
+                            modifier = m,
+                            color = contentColor,
+                            style = BaseTheme.typography.labelLarge,
+                            maxLines = roomyLines(),
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    text(
+                        titleModifier
+                            .graphicsLayer { alpha = if (state == null || state.landed) 1f else 0f }
+                            .then(if (inBar && current) Modifier else Modifier.clearAndSetSemantics {}),
+                    )
+                }
                 CompositionLocalProvider(LocalContentColor provides contentColor) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         actions?.invoke(this)
@@ -315,7 +330,7 @@ internal fun IconTarget(
     tint: Color = LocalContentColor.current,
 ) {
     val source = remember { MutableInteractionSource() }
-    Box(modifier.width(48.dp).height(height).clickable(source, null, role = Role.Button, onClick = onClick), Alignment.Center) {
+    Box(modifier.width(48.dp).height(height).singleTouch().clickable(source, null, role = Role.Button, onClick = withClickSound(onClick)), Alignment.Center) {
         Box(
             modifier = Modifier
                 .size(highlight)
@@ -390,3 +405,31 @@ public fun FloatingHeaderTextAction(text: String, onClick: () -> Unit, modifier:
         contentAlignment = Alignment.Center,
     ) { Text(text, color = c.contentPrimary, style = BaseTheme.typography.labelMedium, maxLines = 1) }
 }
+
+/** Keeps the title that leaves while it moves out, and moves the new one in, as Telegram's `setTitleAnimated`. */
+@Composable
+private fun TitleSwap(title: String, piece: @Composable (text: String, modifier: Modifier, current: Boolean) -> Unit) {
+    val reduced = BaseTheme.reducedMotion
+    val memo = remember { TitleMemo(title, title) }
+    if (memo.current != title) {
+        memo.previous = memo.current
+        memo.current = title
+    }
+    val progress = remember(title) { Animatable(if (memo.previous == title || reduced) 1f else 0f) }
+    LaunchedEffect(progress) { progress.animateTo(1f, BaseMotionSpecs.titleChange()) }
+    val travel = with(LocalDensity.current) { BaseMotionSpecs.TitleTravel.toPx() }
+    Box {
+        if (progress.value < 1f && memo.previous != title) {
+            piece(memo.previous, Modifier.graphicsLayer {
+                translationY = -travel * progress.value
+                alpha = 1f - progress.value
+            }, false)
+        }
+        piece(title, Modifier.graphicsLayer {
+            translationY = travel * (1f - progress.value)
+            alpha = progress.value
+        }, true)
+    }
+}
+
+private class TitleMemo(var current: String, var previous: String)

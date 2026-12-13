@@ -1,5 +1,26 @@
 package io.baseui.catalog
 
+import com.composables.icons.materialsymbols.roundedfilled.Grocery
+import com.composables.icons.materialsymbols.roundedfilled.Person
+import com.composables.icons.materialsymbols.roundedfilled.Shopping_cart
+import com.composables.icons.materialsymbols.roundedfilled.Search
+import com.composables.icons.materialsymbols.roundedfilled.Home
+import io.baseui.components.ButtonKind
+import io.baseui.components.Button
+import io.baseui.components.ListItem
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyColumn
+import io.baseui.components.FloatingNavigationItem
+import io.baseui.components.FloatingNavigation
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.background
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -45,20 +66,20 @@ private const val GROUP = "Navigation"
 private val WIDE = 600.dp
 
 private val destinations = listOf(
-    BottomNavigationItem("Home", MaterialSymbols.Rounded.Home),
-    BottomNavigationItem("Grocery", MaterialSymbols.Rounded.Grocery),
-    BottomNavigationItem("Browse", MaterialSymbols.Rounded.Search),
-    BottomNavigationItem("Baskets", MaterialSymbols.Rounded.Shopping_cart),
-    BottomNavigationItem("Account", MaterialSymbols.Rounded.Person),
+    BottomNavigationItem("Home", MaterialSymbols.Rounded.Home, MaterialSymbols.RoundedFilled.Home),
+    BottomNavigationItem("Grocery", MaterialSymbols.Rounded.Grocery, MaterialSymbols.RoundedFilled.Grocery),
+    BottomNavigationItem("Browse", MaterialSymbols.Rounded.Search, MaterialSymbols.RoundedFilled.Search),
+    BottomNavigationItem("Baskets", MaterialSymbols.Rounded.Shopping_cart, MaterialSymbols.RoundedFilled.Shopping_cart),
+    BottomNavigationItem("Account", MaterialSymbols.Rounded.Person, MaterialSymbols.RoundedFilled.Person),
 )
 
 /** A dot on Browse and a number on Baskets. */
 private val badgedDestinations = listOf(
-    BottomNavigationItem("Home", MaterialSymbols.Rounded.Home),
-    BottomNavigationItem("Grocery", MaterialSymbols.Rounded.Grocery),
+    BottomNavigationItem("Home", MaterialSymbols.Rounded.Home, MaterialSymbols.RoundedFilled.Home),
+    BottomNavigationItem("Grocery", MaterialSymbols.Rounded.Grocery, MaterialSymbols.RoundedFilled.Grocery),
     BottomNavigationItem("Browse", MaterialSymbols.Rounded.Search, badgeCount = 0, badgeDescription = "New offers"),
     BottomNavigationItem("Baskets", MaterialSymbols.Rounded.Shopping_cart, badgeCount = 2, badgeDescription = "2 baskets"),
-    BottomNavigationItem("Account", MaterialSymbols.Rounded.Person),
+    BottomNavigationItem("Account", MaterialSymbols.Rounded.Person, MaterialSymbols.RoundedFilled.Person),
 )
 
 /** Four fixed tabs fit a phone 360 wide only with labels of about four letters next to their icons. */
@@ -153,11 +174,25 @@ internal val navigationDemos = listOf(
         VariantGroup("Intrinsic width") {
             Example("Selected index", inset = false) { menuTabs.indices.forEach { TabsAt(menuTabs, it) } }
         }
+        Example("Over pages", inset = false) {
+            // As Telegram's tabs over its pages: the line follows the finger, a tap moves the pages.
+            val pager = rememberPagerState { transportTabs.size }
+            val scope = rememberCoroutineScope()
+            Tabs(transportTabs, pager.currentPage, { scope.launch { pager.animateScrollToPage(it) } }, pageOffset = { pager.currentPageOffsetFraction })
+            HorizontalPager(pager, Modifier.fillMaxWidth().height(120.dp)) { n ->
+                Box(Modifier.fillMaxSize().background(if (n % 2 == 0) BaseTheme.colors.backgroundSecondary else BaseTheme.colors.backgroundTertiary), Alignment.Center) {
+                    Text(transportTabs[n].label, color = BaseTheme.colors.contentPrimary)
+                }
+            }
+        }
         Example("Badge and disabled", inset = false) {
             Tabs(
                 listOf(Tab("Search", MaterialSymbols.Rounded.Search), Tab("Inbox", badge = { NotificationBadge(3) }), Tab("Off", enabled = false)), extra, { extra = it },
             )
         }
+    },
+    Demo("Floating navigation", GROUP) {
+        Example("Telegram's main tabs", inset = false) { FloatingTabsScreen() }
     },
     Demo("Page control", GROUP) {
         var page by remember { mutableStateOf(3) }
@@ -187,6 +222,16 @@ internal val navigationDemos = listOf(
                     Flow { positions(count).forEach { Variant("Page ${it + 1}") { PageControl(count, it, Modifier.padding(spaceAround), enabled = false) } } }
                 }
             }
+        }
+        Example("Follows a swipe") {
+            // The dots move with the finger: pageOffset is read while drawing.
+            val pager = rememberPagerState { 5 }
+            HorizontalPager(pager, Modifier.fillMaxWidth().height(120.dp)) { n ->
+                Box(Modifier.fillMaxSize().background(if (n % 2 == 0) BaseTheme.colors.backgroundSecondary else BaseTheme.colors.backgroundTertiary), Alignment.Center) {
+                    Text("Page ${n + 1}", color = BaseTheme.colors.contentPrimary)
+                }
+            }
+            PageControl(5, pager.currentPage, pageOffset = { pager.currentPageOffsetFraction })
         }
         Example("Pill and colors") {
             PageControl(5, page % 5, onPageChange = { page = it })
@@ -523,4 +568,43 @@ private fun MenuButton(
         size = size,
         content = content,
     )
+}
+
+/**
+ * The floating tabs over a list, as Telegram's main screen:
+ * - tap a tab, or tap the open one again to scroll its list to the top;
+ * - press and hold the bar, then slide across the tabs;
+ * - hold Chats for its own menu; Inbox has a count, Account an error count. "Add one" changes the count.
+ */
+@Composable
+private fun FloatingTabsScreen() {
+    var tab by remember { mutableStateOf(0) }
+    var unread by remember { mutableStateOf(3) }
+    var menu by remember { mutableStateOf(0) }
+    val lists = remember { List(4) { LazyListState() } }
+    val scope = rememberCoroutineScope()
+    val items = listOf(
+        FloatingNavigationItem("Chats", MaterialSymbols.Rounded.Home, MaterialSymbols.RoundedFilled.Home, onLongClick = { menu++ }),
+        FloatingNavigationItem("Inbox", MaterialSymbols.Rounded.Search, MaterialSymbols.RoundedFilled.Search, counter = if (unread > 0) "$unread" else null, counterDescription = "$unread new"),
+        FloatingNavigationItem("Baskets", MaterialSymbols.Rounded.Shopping_cart, MaterialSymbols.RoundedFilled.Shopping_cart),
+        FloatingNavigationItem("Account", MaterialSymbols.Rounded.Person, MaterialSymbols.RoundedFilled.Person, counter = "!", counterError = true, counterDescription = "needs attention"),
+    )
+    Box(Modifier.fillMaxWidth().height(520.dp).background(BaseTheme.colors.backgroundSecondary)) {
+        LazyColumn(state = lists[tab], modifier = Modifier.fillMaxSize()) {
+            item {
+                Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button("Add one", { unread++ }, kind = ButtonKind.Secondary)
+                    Button("Clear", { unread = 0 }, kind = ButtonKind.Tertiary)
+                }
+                if (menu > 0) Text("Chats menu opened $menu times", Modifier.padding(horizontal = 16.dp), color = BaseTheme.colors.contentSecondary)
+            }
+            items(40) { n -> ListItem("${items[tab].label} ${n + 1}") }
+        }
+        FloatingNavigation(
+            items, tab, { tab = it },
+            Modifier.align(Alignment.BottomCenter),
+            onReselect = { scope.launch { lists[it].animateScrollToItem(0) } },
+            windowInsets = WindowInsets(0),
+        )
+    }
 }

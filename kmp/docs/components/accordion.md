@@ -162,10 +162,11 @@ Web only: hover is 4% black. Enter or Space toggles, Tab moves into the open con
 
 ## Behavior
 
-- Opening and closing take 500 ms with `cubic-bezier(0.83, 0, 0.17, 1)` for the panel, the chevron and everything below.
+- Opening and closing take 350 ms with Telegram's curve `cubic-bezier(0.23, 1, 0.32, 1)`, as its list rows come and go.
+  The chevron turns in 340 ms on the same curve, as Telegram's collapse arrow. Base gives 500 ms: the owner's decision of
+  2026-12-13 replaces it, see [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram).
 - The chevron turns 180 degrees counter-clockwise when opening, clockwise when closing.
-- While opening, the first item starts at 200 ms: it fades in (linear) and moves down 32, in 200 ms. Each next item
-  starts 50 ms later. When closing, the items are just covered.
+- While opening, the items fade in together over the 350 ms. When closing, the items are just covered.
 - All this is built in. Do not add your own animation. When people ask the system for less motion, the panel only fades.
 
 ## Accessibility

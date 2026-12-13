@@ -1,5 +1,6 @@
 package io.baseui.foundation
 
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
@@ -8,7 +9,6 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -87,8 +87,8 @@ private val ScreenMargin = 16.dp
  * @param alignStart lines up the start edges instead of the centers.
  * @param matchAnchorWidth makes the popup as wide as the anchor.
  * @param dismissOnClickOutside whether a tap elsewhere closes it.
- * @param rises fades in fast and moves by 8 toward the anchor at the same time, as popovers do. With reduced motion it only
- *   fades in, in 100 ms.
+ * @param grows grows out of its pointer from half its size while it fades in, and shrinks back when it leaves, as
+ *   Telegram's hints do: 350 in, curve 0.23, 1, 0.32, 1, and 150 out. With reduced motion it only fades.
  * @param unfolds opens as Telegram's popup menus: the box unfolds from the side of the anchor while it fades in, over 150
  *   and 16 more for each of [options], and the options inside come in one after another (see [LocalPopupReveal]). It
  *   closes in 150, moving 5 back toward the anchor while it fades out. With reduced motion it only fades.
@@ -108,7 +108,7 @@ internal fun AnchoredPopup(
     matchAnchorWidth: Boolean = false,
     focusable: Boolean = true,
     dismissOnClickOutside: Boolean = true,
-    rises: Boolean = false,
+    grows: Boolean = false,
     unfolds: Boolean = false,
     options: Int = 5,
     content: @Composable () -> Unit,
@@ -134,29 +134,23 @@ internal fun AnchoredPopup(
         onDismissRequest = onDismissRequest,
         properties = PopupProperties(focusable = focusable, dismissOnClickOutside = dismissOnClickOutside, clippingEnabled = false),
     ) {
-        val step = with(density) { 8.dp.roundToPx() }
-        val right = if (LocalLayoutDirection.current == LayoutDirection.Ltr) step else -step
-        val approach = when (state.side) {
-            PopupSide.Top -> IntOffset(0, -step)
-            PopupSide.Bottom -> IntOffset(0, step)
-            PopupSide.Start -> IntOffset(-right, 0)
-            PopupSide.End -> IntOffset(right, 0)
-        }
         val reduced = BaseTheme.reducedMotion
         AnimatedVisibility(
             visibleState = transition,
             enter = when {
                 // The reveal is drawn by the box itself, from the progress below.
                 unfolds && !reduced -> EnterTransition.None
-                // Base's popover: opacity in 100 ms, linear, with 8 of movement in 400 ms, decelerating.
-                rises && !BaseTheme.reducedMotion ->
-                    fadeIn(linear(BaseMotion.timing100)) +
-                        slideIn(tween(BaseMotion.timing400, easing = BaseMotion.easeDecelerate)) { approach }
+                // Telegram's hint: fades in while it grows, below.
+                grows && !reduced -> fadeIn(BaseMotionSpecs.hintShow())
                 // Reduced motion replaces the movement with a crossfade of 100 ms.
-                rises -> fadeIn(linear(BaseMotion.timing100))
+                grows -> fadeIn(linear(BaseMotion.timing100))
                 else -> fadeIn(linear(BaseMotion.timing200))
             },
-            exit = if (unfolds && !reduced) fadeOut(tween(1, BaseMotion.timing150)) else fadeOut(linear(BaseMotion.timing100)),
+            exit = when {
+                unfolds && !reduced -> fadeOut(tween(1, BaseMotion.timing150))
+                grows && !reduced -> fadeOut(BaseMotionSpecs.hintHide())
+                else -> fadeOut(linear(BaseMotion.timing100))
+            },
         ) {
             // How far a Telegram menu is open, 0 to 1: the box unfolds with it, the options take their part of it.
             val reveal = if (unfolds && !reduced) {
@@ -169,6 +163,16 @@ internal fun AnchoredPopup(
             } else {
                 null
             }
+            val grown = if (grows && !reduced) {
+                this.transition.animateFloat(
+                    transitionSpec = {
+                        if (targetState == EnterExitState.Visible) BaseMotionSpecs.hintShow() else BaseMotionSpecs.hintHide()
+                    },
+                    label = "grown",
+                ) { if (it == EnterExitState.Visible) 1f else BaseMotionSpecs.HintStartScale }
+            } else {
+                null
+            }
             val closing = { this.transition.targetState == EnterExitState.PostExit }
             val fromBelow = state.side == PopupSide.Top
             val width = with(density) { state.anchorWidth.toDp() }
@@ -178,6 +182,27 @@ internal fun AnchoredPopup(
                         .then(if (isApplePlatform) Modifier else Modifier.softEdges())
                         .padding(horizontal = SideBleed, vertical = Bleed)
                         .then(if (matchAnchorWidth && state.anchorWidth > 0) Modifier.width(width) else Modifier)
+                        .then(
+                            if (grown == null) {
+                                Modifier
+                            } else {
+                                Modifier.graphicsLayer {
+                                    scaleX = grown.value
+                                    scaleY = grown.value
+                                    // It grows out of its pointer, which sits on the side facing the anchor.
+                                    val along = Offset(
+                                        (state.anchorCenter.x / size.width).coerceIn(0f, 1f),
+                                        (state.anchorCenter.y / size.height).coerceIn(0f, 1f),
+                                    )
+                                    transformOrigin = when (state.side) {
+                                        PopupSide.Top -> TransformOrigin(along.x, 1f)
+                                        PopupSide.Bottom -> TransformOrigin(along.x, 0f)
+                                        PopupSide.Start -> TransformOrigin(1f, along.y)
+                                        PopupSide.End -> TransformOrigin(0f, along.y)
+                                    }
+                                }
+                            },
+                        )
                         .then(
                             if (reveal == null) {
                                 Modifier

@@ -1,5 +1,8 @@
 package io.baseui.components
 
+import io.baseui.foundation.singleTouch
+import io.baseui.foundation.telegramPress
+import io.baseui.foundation.pressBounce
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
@@ -345,14 +348,17 @@ private fun SnackbarBody(message: SnackbarMessage, onAction: () -> Unit, onLines
             )
             if (actionText != null) {
                 if (wide) Spacer(Modifier.weight(1f))
+                val actionSource = remember { MutableInteractionSource() }
                 Box(
                     modifier = Modifier
                         .padding(start = 8.dp)
+                        // Telegram's bulletin button: 2% smaller while pressed, back with a tension of 1.5.
+                        .pressBounce(actionSource, tension = BaseMotionSpecs.SnackbarPressTension)
                         .clip(CircleShape)
-                        .clickable(
-                            remember { MutableInteractionSource() },
-                            // 20% white on the dark snackbar of the light theme, 8% black on the light one of the dark theme.
-                            BaseIndication(c.hoverOverlayInverseAlpha, c.pressedOverlayInverseAlpha),
+                        .singleTouch().clickable(
+                            actionSource,
+                            // Telegram's press on a fill: the content's color at 10%.
+                            BaseIndication(c.hoverOverlayInverseAlpha, telegramPress(c.pressedOverlayInverseAlpha, onFill = true)),
                             role = Role.Button,
                             onClick = onAction,
                         )

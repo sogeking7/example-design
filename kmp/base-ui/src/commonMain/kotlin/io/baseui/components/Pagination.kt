@@ -1,5 +1,7 @@
 package io.baseui.components
 
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -185,7 +187,7 @@ private fun PageNumber(number: Int, label: String, active: Boolean, enabled: Boo
     Box(
         modifier = modifier
             .size(size.cell)
-            .clickable(source, null, enabled, role = Role.Button, onClick = onClick)
+            .singleTouch().clickable(source, null, enabled, role = Role.Button, onClick = withClickSound(onClick))
             .semantics {
                 contentDescription = label
                 if (active) selected = true

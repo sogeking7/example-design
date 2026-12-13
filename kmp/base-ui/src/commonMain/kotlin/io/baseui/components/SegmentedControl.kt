@@ -1,5 +1,8 @@
 package io.baseui.components
 
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
+import io.baseui.foundation.pressBounce
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -130,9 +133,10 @@ public fun SegmentedControl(
                     .then(if (fillWidth) Modifier.weight(1f) else Modifier)
                     .fillMaxHeight()
                     .onPlaced { places[index] = it.boundsInParent() }
+                    .pressBounce(source, enabled = usable, amount = BaseMotionSpecs.TabPressShrink)
                     .focusRing(source, shape)
                     .clip(shape)
-                    .selectable(active, source, baseIndication(), usable, Role.RadioButton) { onSelect(index) }
+                    .singleTouch().selectable(active, source, baseIndication(), usable, Role.RadioButton, onClick = withClickSound { onSelect(index) })
                     .then(if (segment.iconPosition == SegmentIconPosition.Only) Modifier.semantics { contentDescription = segment.label } else Modifier)
                     // With the icon on top Base's picture is 58 high: 9 + icon 16 + label 16 + 9 in a segment of 50.
                     .padding(horizontal = 12.dp, vertical = if (segment.iconPosition == SegmentIconPosition.Top) 9.dp else 8.dp),

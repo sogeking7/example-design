@@ -1,5 +1,25 @@
 package io.baseui.catalog
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
+import io.baseui.navigation.LocalNavigationSlide
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.composables.icons.materialsymbols.rounded.Notifications_off
+import com.composables.icons.materialsymbols.rounded.Notifications
+import com.composables.icons.materialsymbols.rounded.Archive
+import com.composables.icons.materialsymbols.MaterialSymbols
+import kotlinx.coroutines.launch
+import io.baseui.components.ListItemTrailingText
+import io.baseui.components.ListItemSwipeAction
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
@@ -35,6 +55,7 @@ internal val motionLabDemos = listOf(
         }
     },
     Demo("Order list", "Foundations", scrolls = false) { OrderList() },
+    Demo("Swipe rows", "Foundations", scrolls = false) { SwipeRows() },
 )
 
 private sealed interface LabScreen {
@@ -50,6 +71,19 @@ private fun NavigationExample() {
         MotionNavHost(nav, Modifier.fillMaxWidth().height(360.dp)) { screen ->
             when (screen) {
                 LabScreen.Orders -> Column {
+                    // The screen below follows the swipe back, as Telegram's: it grows from 96% as it is uncovered.
+                    val slide = LocalNavigationSlide.current
+                    Text(
+                        "Orders",
+                        Modifier.padding(16.dp).graphicsLayer {
+                            val p = slide.progress()
+                            scaleX = 0.96f + 0.04f * p
+                            scaleY = scaleX
+                            alpha = 0.5f + 0.5f * p
+                        },
+                        color = BaseTheme.colors.contentPrimary,
+                        style = BaseTheme.typography.headingSmall,
+                    )
                     (1..5).forEach { n ->
                         ListItem("Order $n", description = "2 items", trailing = { ListItemChevron() }, onClick = { nav.push(LabScreen.Order(n)) })
                     }
@@ -158,6 +192,123 @@ private fun OrderList() {
                     )
                 },
             )
+        }
+    }
+}
+
+/**
+ * Rows as in Telegram's lists, every feature on one page:
+ * - The main switch at the top fills the row with its new color from the touch; while off, the chats fade to half.
+ * - Swipe a chat toward the start to mute or unmute it (the row comes back), or archive it (the row leaves).
+ * - Two fingers at once press nothing: one finger at a time, as in Telegram.
+ * - Long press a chat to start selecting: round checks grow on the avatars, the title rolls to the count, a tap adds or
+ *   takes away a chat. "Done" ends it.
+ * - "Find Chat 15" scrolls to it and flashes the row. "Language" loads for a second, then rolls in its new value.
+ * - A double tap on a chat pins it to the top. The link at the end shows Telegram's link press.
+ */
+@Composable
+private fun SwipeRows() {
+    val chats = remember { mutableStateListOf(*Array(20) { it }) }
+    val muted = remember { mutableStateListOf<Int>() }
+    val picked = remember { mutableStateListOf<Int>() }
+    var selecting by remember { mutableStateOf(false) }
+    var chatsOn by remember { mutableStateOf(true) }
+    val languages = listOf("English", "Русский", "Қазақша")
+    var language by remember { mutableIntStateOf(0) }
+    var loading by remember { mutableStateOf(false) }
+    var found by remember { mutableStateOf<Int?>(null) }
+    var linkTaps by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+    Column(Modifier.fillMaxSize()) {
+        NavigationHeader(
+            title = if (selecting) "${picked.size} selected" else "Chats",
+            actions = {
+                if (selecting) {
+                    Button("Done", {
+                        selecting = false
+                        picked.clear()
+                    }, kind = ButtonKind.Tertiary, size = ButtonSize.Small)
+                }
+            },
+        )
+        LazyColumn(Modifier.fillMaxSize(), listState) {
+            item(key = "main") {
+                ListItemMainSwitch("Show chats", chatsOn, { chatsOn = it })
+            }
+            item(key = "find") {
+                // As a search result in Telegram: the list scrolls to the chat and the row flashes.
+                ListItem(
+                    "Find Chat 15",
+                    onClick = {
+                        scope.launch {
+                            found = null
+                            val index = chats.indexOf(14)
+                            if (index >= 0) {
+                                listState.animateScrollToItem(index + 3)
+                                found = 14
+                            }
+                        }
+                    },
+                )
+            }
+            item(key = "language") {
+                ListItem(
+                    "Language",
+                    trailing = { ListItemTrailingText(languages[language], valueLoading = loading) },
+                    onClick = {
+                        scope.launch {
+                            loading = true
+                            delay(1000)
+                            language = (language + 1) % languages.size
+                            loading = false
+                        }
+                    },
+                )
+            }
+            items(chats, key = { it }) { chat ->
+                val quiet = chat in muted
+                ListItem(
+                    "Chat ${chat + 1}",
+                    modifier = Modifier.animateItem(placementSpec = tween(350, easing = CubicBezierEasing(0.23f, 1f, 0.32f, 1f))),
+                    description = if (quiet) "Muted" else "Swipe left to ${if (chat % 3 == 2) "archive" else "mute"}",
+                    enabled = chatsOn,
+                    highlighted = found == chat,
+                    checked = if (selecting) chat in picked else null,
+                    leading = { Avatar("Chat ${chat + 1}", size = AvatarSize.Small) },
+                    swipeAction = when {
+                        selecting -> null
+                        // As archiving in Telegram: the row slides out and the list closes the gap.
+                        chat % 3 == 2 -> ListItemSwipeAction(MaterialSymbols.Rounded.Archive, "Archive", leaves = true) { chats.remove(chat) }
+                        else -> ListItemSwipeAction(
+                            if (quiet) MaterialSymbols.Rounded.Notifications else MaterialSymbols.Rounded.Notifications_off,
+                            if (quiet) "Unmute" else "Mute",
+                        ) { if (quiet) muted.remove(chat) else muted.add(chat) }
+                    },
+                    // Long press starts selecting, as on Telegram's chats.
+                    onLongClick = {
+                        selecting = true
+                        if (chat !in picked) picked.add(chat)
+                    },
+                    // A double tap pins the chat to the top.
+                    onDoubleClick = if (selecting) null else ({
+                        chats.remove(chat)
+                        chats.add(0, chat)
+                    }),
+                    onClick = {
+                        if (selecting) {
+                            if (chat in picked) picked.remove(chat) else picked.add(chat)
+                            if (picked.isEmpty()) selecting = false
+                        }
+                    },
+                )
+            }
+            item(key = "link") {
+                Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+                    Link("Press this link", { linkTaps++ })
+                    Text("Link taps: $linkTaps", color = BaseTheme.colors.contentSecondary, style = BaseTheme.typography.paragraphSmall)
+                }
+            }
         }
     }
 }

@@ -1,5 +1,7 @@
 package io.baseui.components
 
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -698,7 +700,7 @@ private fun Day(
                 .background(if (picked) c.backgroundInversePrimary else if (pressed) c.backgroundTertiary else Color.Transparent)
                 .then(if (!picked && (pressed || hovered)) Modifier.border(2.dp, c.borderSelected, CircleShape) else Modifier)
                 // Days show a touch with a line around them, and only a picked one with the overlay of other controls.
-                .clickable(source, if (picked) baseIndication(inverse = true) else null, enabled, role = Role.Button, onClick = onClick)
+                .singleTouch().clickable(source, if (picked) baseIndication(inverse = true) else null, enabled, role = Role.Button, onClick = withClickSound(onClick))
                 .semantics {
                     contentDescription = description
                     // Only the picked days say so. "Not selected" before every other day would take forever.

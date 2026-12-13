@@ -294,3 +294,27 @@ Loading follows Figma's List / Core, State=Loading. All blocks are 16 high with 
   follows this: rows with `onClick` are buttons for VoiceOver only.
 - Artwork next to text with the same meaning MUST have `contentDescription = null`, also an [Avatar](avatar.md). Otherwise VoiceOver reads
   only the description of the artwork and drops the texts of the row.
+
+## Like Telegram's rows
+
+The owner's decision of 2026-12-13, beyond Base, see [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram):
+
+- `swipeAction` swipes the row toward the start to run one action, as a chat in Telegram: mute, archive, delete. It arms
+  at 45% of the width with a tick and Telegram's gray circle, and screen readers offer it by its label. Telegram's
+  colors: blue, or its red with `destructive = true`. With `leaves = true` the row slides out before the action, as
+  archiving; otherwise the action runs on release and the row comes back, as mute. MUST NOT hide the only way to an action in a swipe: keep it in the row's
+  screen or menu too.
+- `ListItemTrailingText` rolls a changed value in, and `valueLoading` shows a breathing bar while the value loads.
+- The press shows at once, also in a scrolling list, and a scroll takes it back. It uses Telegram's list color (black
+  at 15/255, white at 13/255 in dark themes) in place of Base's 8% layer, and the action runs 64 after the finger lifts,
+  so the press is seen before the screen changes.
+- `onLongClick` runs on a long press, with the phone's long-press tick, and no tap follows; screen readers offer it as
+  the long-press action. `onDoubleClick` runs on a double tap; a single tap then waits until no second one can come.
+- A button or switch inside the row presses only itself, not the row.
+- A touch that stops a flinging list only stops it; the row under the finger neither presses nor runs.
+- `highlighted = true` flashes the row's press for 700, as Telegram shows a row that a search or a link led to.
+- `checked` puts the row in selection, as Telegram's chats after a long press: a round check grows on the corner of the
+  leading artwork. Null outside selection.
+- A row that is turned off keeps its colors and fades to half, and back, in 300, as Telegram's rows.
+- `ListItemMainSwitch` is Telegram's filled main switch row: its new color spreads from the touch in a circle, in 240.
+- One finger at a time: while a finger holds a row (or any element of the library), a second finger presses nothing.

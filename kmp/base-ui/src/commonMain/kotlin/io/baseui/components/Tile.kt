@@ -1,5 +1,6 @@
 package io.baseui.components
 
+import io.baseui.foundation.pressBounce
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -101,6 +102,8 @@ public fun Tile(
     val toggles = role == Role.Checkbox || role == Role.Switch
     Column(
         modifier = modifier
+            // Telegram's tappable cells shrink a little while pressed, as buttons do.
+            .pressBounce(interactionSource, enabled = enabled && !loading)
             .focusRing(interactionSource, shape)
             .clip(shape)
             .background(fill)

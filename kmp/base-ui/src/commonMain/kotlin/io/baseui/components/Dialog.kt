@@ -253,8 +253,9 @@ private fun rememberShake(count: Int): Animatable<Float, AnimationVector1D> {
     val reduced = BaseTheme.reducedMotion
     LaunchedEffect(count) {
         if (count == initial || reduced) return@LaunchedEffect
-        offset.animateTo(9f, BaseMotionSpecs.dialogShakeOut)
-        offset.animateTo(0f, BaseMotionSpecs.dialogShakeBack)
+        // Telegram's refusal: a kick to the start that springs back through its place a few times.
+        offset.snapTo(0f)
+        offset.animateTo(0f, BaseMotionSpecs.errorShake(), initialVelocity = -BaseMotionSpecs.DialogShakeShift * 100f)
     }
     return offset
 }

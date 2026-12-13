@@ -1,5 +1,10 @@
 package io.baseui.components
 
+import io.baseui.theme.BaseMotionSpecs
+import io.baseui.foundation.rememberBaseHaptics
+import io.baseui.foundation.BaseHaptic
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -187,6 +192,8 @@ private fun SliderTrack(
     val currentChange by rememberUpdatedState(onValueChange)
     val currentFinished by rememberUpdatedState(onFinished)
     val currentSources by rememberUpdatedState(sources)
+    // Telegram's slider ticks once for every step the knob passes while it is dragged.
+    val haptics = rememberBaseHaptics()
     fun valueAt(x: Float): Float {
         val along = ((x - knob / 2) / (width - knob).coerceAtLeast(1f)).coerceIn(0f, 1f)
         return snap(valueRange.start + (if (rtl) 1 - along else along) * span)
@@ -248,7 +255,9 @@ private fun SliderTrack(
                     ) { change, amount ->
                         change.consume()
                         x += amount
-                        currentChange(active, valueAt(x))
+                        val next = valueAt(x)
+                        if (steps > 0 && next != currentValues.getOrNull(active)) haptics.perform(BaseHaptic.Selection)
+                        currentChange(active, next)
                     }
                 }
                 .drawBehind { drawTrack(values.map(::fraction), steps, knob, enabled, c) },
@@ -265,10 +274,26 @@ private fun SliderTrack(
                     currentFinished?.invoke()
                 }
                 fun move(by: Float) = set(currentValues[index] + by)
+                // Telegram's knob: it grows while held, and with steps it slides to the next one in 60 instead of jumping.
+                val reduced = BaseTheme.reducedMotion
+                val grown by animateFloatAsState(
+                    if (inUse) BaseMotionSpecs.KnobHeldScale else 1f,
+                    BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.knobGrow()),
+                    label = "knob",
+                )
+                val at by animateFloatAsState(
+                    fraction(value),
+                    if (steps > 0 && !reduced) BaseMotionSpecs.knobStep() else androidx.compose.animation.core.snap(),
+                    label = "position",
+                )
                 Box(
                     Modifier
                         .align(Alignment.CenterStart)
-                        .offset { IntOffset(((width - knob) * fraction(value)).roundToInt().coerceAtLeast(0), 0) }
+                        .offset { IntOffset(((width - knob) * at).roundToInt().coerceAtLeast(0), 0) }
+                        .graphicsLayer {
+                            scaleX = grown
+                            scaleY = grown
+                        }
                         .size(Knob)
                         .focusRing(source, CircleShape)
                         .then(if (enabled) Modifier.knobShadow() else Modifier)

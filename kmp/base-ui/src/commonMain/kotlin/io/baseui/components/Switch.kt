@@ -1,5 +1,7 @@
 package io.baseui.components
 
+import io.baseui.foundation.rememberClickSound
+import io.baseui.foundation.singleTouch
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -65,6 +67,7 @@ public fun Switch(
     enabled: Boolean = true,
     style: SwitchStyle = if (isApplePlatform) SwitchStyle.Ios else SwitchStyle.Android,
 ) {
+    val clickSound = rememberClickSound()
     val c = BaseTheme.colors
     val strings = BaseTheme.strings
     val source = remember { MutableInteractionSource() }
@@ -83,7 +86,7 @@ public fun Switch(
         modifier = if (silent) modifier else modifier
             .then(
                 if (onCheckedChange != null) {
-                    Modifier.toggleable(checked, source, null, enabled, Role.Switch, onCheckedChange)
+                    Modifier.singleTouch().toggleable(checked, source, null, enabled, Role.Switch) { clickSound(); onCheckedChange(it) }
                 } else {
                     Modifier.semantics {
                         toggleableState = ToggleableState(checked)

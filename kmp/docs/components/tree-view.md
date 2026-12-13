@@ -68,7 +68,7 @@ Values of the library.
 | Text | `paragraphMedium`, `contentPrimary`. Long names wrap |
 | Indent | 16 per level. Many levels leave little room for the text on a phone |
 | `indentGuides` | line of 1 along the children, `borderOpaque` |
-| Motion | the chevron turns 90 degrees in 200 ms, the children grow in |
+| Motion | the chevron turns 90 degrees in 340 ms, curve 0.23, 1, 0.32, 1, as Telegram's collapse arrow; the children grow in |
 
 Not in the library: icons, checkboxes or other content in rows, and a selected state.
 

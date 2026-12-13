@@ -23,19 +23,23 @@ import kotlinx.coroutines.launch
  * lifts, as Telegram's buttons do. A quick tap springs back from wherever the press got to. Drawn in the layer: nothing
  * is measured or recomposed again. Off with reduced motion and when [enabled] is false.
  *
- * @param amount how much smaller it gets, as a part of its size: Telegram's 0.02 for its large buttons.
+ * @param amount how much smaller it gets, as a part of its size: Telegram's 0.02 for its large buttons, 0.1 for small ones.
+ * @param tension the overshoot of the spring back: Telegram's 1.2 for large buttons, 1.5 for small ones.
  */
 internal fun Modifier.pressBounce(
     source: InteractionSource,
     enabled: Boolean = true,
     amount: Float = BaseMotionSpecs.ButtonPressShrink,
-): Modifier = if (enabled) this then PressBounceElement(source, amount) else this
+    tension: Float = BaseMotionSpecs.ButtonPressTension,
+): Modifier = if (enabled) this then PressBounceElement(source, amount, tension) else this
 
-private class PressBounceElement(val source: InteractionSource, val amount: Float) : ModifierNodeElement<PressBounceNode>() {
-    override fun create() = PressBounceNode(source, amount)
+private class PressBounceElement(val source: InteractionSource, val amount: Float, val tension: Float) :
+    ModifierNodeElement<PressBounceNode>() {
+    override fun create() = PressBounceNode(source, amount, tension)
 
     override fun update(node: PressBounceNode) {
         node.amount = amount
+        node.tension = tension
         if (node.source !== source) {
             node.source = source
             node.restart()
@@ -47,12 +51,12 @@ private class PressBounceElement(val source: InteractionSource, val amount: Floa
         properties["amount"] = amount
     }
 
-    override fun equals(other: Any?) = other is PressBounceElement && other.source === source && other.amount == amount
+    override fun equals(other: Any?) = other is PressBounceElement && other.source === source && other.amount == amount && other.tension == tension
 
-    override fun hashCode() = source.hashCode() * 31 + amount.hashCode()
+    override fun hashCode() = (source.hashCode() * 31 + amount.hashCode()) * 31 + tension.hashCode()
 }
 
-private class PressBounceNode(var source: InteractionSource, var amount: Float) :
+private class PressBounceNode(var source: InteractionSource, var amount: Float, var tension: Float) :
     Modifier.Node(), LayoutModifierNode, CompositionLocalConsumerModifierNode {
     /** 0 at rest, 1 fully pressed. Goes past 0 while it springs back. */
     private val pressed = Animatable(0f)
@@ -78,7 +82,7 @@ private class PressBounceNode(var source: InteractionSource, var amount: Float) 
         if (currentValueOf(LocalReducedMotion)) return
         motion?.cancel()
         motion = coroutineScope.launch {
-            pressed.animateTo(if (press) 1f else 0f, if (press) BaseMotionSpecs.pressIn() else BaseMotionSpecs.pressOut())
+            pressed.animateTo(if (press) 1f else 0f, if (press) BaseMotionSpecs.pressIn() else BaseMotionSpecs.pressOut(tension))
         }
     }
 

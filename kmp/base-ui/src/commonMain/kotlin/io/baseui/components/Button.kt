@@ -1,5 +1,6 @@
 package io.baseui.components
 
+import io.baseui.theme.BaseMotionSpecs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -317,8 +318,14 @@ internal fun ButtonSurface(
 
     Box(
         modifier = modifier
-            // Telegram's buttons shrink by 2% while pressed and spring back. Icon buttons only ripple, as its toolbar icons.
-            .pressBounce(interactionSource, enabled = enabled && !loading && !iconOnly)
+            // Telegram's buttons shrink while pressed and spring back: 2% with a tension of 1.2 for its large buttons, 10%
+            // with 1.5 for its icon buttons (close, back, send, mute in its sheets and screens).
+            .pressBounce(
+                interactionSource,
+                enabled = enabled && !loading,
+                amount = if (iconOnly) BaseMotionSpecs.SmallPressShrink else BaseMotionSpecs.ButtonPressShrink,
+                tension = if (iconOnly) BaseMotionSpecs.SmallPressTension else BaseMotionSpecs.ButtonPressTension,
+            )
             .focusRing(interactionSource, shape)
             .then(if (backgroundSafe) Modifier.baseShadow(BaseElevation.ShallowBelow, shape) else Modifier)
             .clip(shape)

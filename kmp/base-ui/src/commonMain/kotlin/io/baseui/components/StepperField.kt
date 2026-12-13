@@ -1,5 +1,7 @@
 package io.baseui.components
 
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
@@ -260,7 +262,7 @@ private fun ColumnScope.StepperFieldButton(
             .weight(1f)
             .fillMaxWidth()
             .focusProperties { canFocus = false }
-            .clickable(source, null, enabled, role = Role.Button, onClick = onClick)
+            .singleTouch().clickable(source, null, enabled, role = Role.Button, onClick = withClickSound(onClick))
             .semantics { contentDescription = label },
     ) {
         Box(

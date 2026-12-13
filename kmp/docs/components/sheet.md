@@ -243,3 +243,34 @@ Motion: 400 ms along the vertical axis. In with cubic-bezier(0.23, 1, 0.32, 1), 
 - Translate these words once with `BaseTheme(strings = BaseStrings(sheetHeight = …, minimized = …, halfScreen = …,
   fullScreen = …, expand = …, collapse = …, loading = …, percentComplete = …))`.
 - The content scrolls with the three-finger gesture of VoiceOver.
+
+## Like Telegram's sheet
+
+The owner's decision of 2026-12-14: the sheet behaves as Telegram for Android's `BottomSheet`. The behavior is rebuilt
+from reading its source; none of its code is copied (it is GPL).
+
+- **Open:** 400, ease out quint, 20 after it is asked for; the dim (black at 20%) comes with it.
+- **Close:** 250, ease out, to 10 below its own height plus the navigation bar; the dim fades with it. The keyboard
+  hides as it starts.
+- **Let go:** a fling of 3500 px/s or more goes on in its direction; a slower release goes on once the sheet moved
+  0.8 cm, otherwise it comes back in 250 for each 0.8 cm, curve 0.25, 0.1, 0.25, 1.
+- **Let go toward closed:** the sheet closes there and then. Its 250 starts from where the finger left it, as Telegram's
+  does; it does not first settle down and then close.
+- **Back swipe:** moves the sheet with the swipe; finishing it closes from there.
+- **Outside:** a finger touching down outside closes it at once, not when it lifts.
+- **Drag of a sheet with one height:** starts only downward, once the finger went the touch slop down and three times
+  as far down as sideways, counted from where it touched, as Telegram's. A child that takes the moves first (a list,
+  a pager) keeps them. Sheets with several heights scroll as a list does, in both directions.
+- **Closed by a tap on one of its items:** 180, ease out, the dim with it, as Telegram's `dismissWithButtonClick`. A
+  close within 300 of a tap inside the sheet counts.
+- **Left out, as Telegram leaves them off by default:** its swipe-right-to-close (`canSwipeToBack`) and its sheets that
+  open from the right (`transitionFromRight`).
+- **A sheet with several heights** (such as one over a map) behaves as Telegram's attach and location sheets, which
+  are lists: let go, it glides on with the finger's speed and Android's list friction, between its lowest height and
+  the top, and stops where it slows down. Stopped within a header row of the top (56, 48 in landscape, 58 on tablets),
+  it runs up the rest in RecyclerView's smooth scroll: 300 plus 300 for each screen height covered, at most 2000,
+  quintic ease out. Pulled below its lowest height, the release rule above decides: back, or closed.
+- **`SheetState.lower()`** lowers it to its lowest height in the same smooth scroll, as Telegram's location sheet
+  does when the map starts to move. The catalog calls it when the map is dragged.
+- **Grabber and `moveTo`** still go to the named heights.
+- **Coming back** after the app refused to close: the opening motion, 400 ease out quint.

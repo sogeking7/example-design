@@ -1,5 +1,9 @@
 package io.baseui.components
 
+import io.baseui.foundation.withClickSound
+import io.baseui.foundation.singleTouch
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -71,6 +75,9 @@ public enum class PageControlColor {
  * @param maxDots how many dots show at once, at least 5. People count 5 at a glance.
  * @param label what screen readers say before the position: "Page, 1 of 3".
  * @param interactionSource the presses of the dots. Pass one to hold the pressed look still, as a catalog does.
+ * @param pageOffset how far the pager is between [currentPage] and the next page, from -1 to 1, such as a pager state's
+ *   `currentPageOffsetFraction`. With it the color of the current dot moves to the next one with the finger, as in
+ *   Telegram. It is read while drawing.
  */
 @Composable
 public fun PageControl(
@@ -84,6 +91,7 @@ public fun PageControl(
     maxDots: Int = 5,
     label: String = BaseTheme.strings.pageControl,
     interactionSource: MutableInteractionSource? = null,
+    pageOffset: (() -> Float)? = null,
 ) {
     require(maxDots >= 5) { "maxDots must be at least 5" }
     if (pageCount <= 0) return
@@ -162,12 +170,18 @@ public fun PageControl(
                     BaseMotionSpecs.orSnap(BaseTheme.reducedMotion, BaseMotionSpecs.selectionMove()),
                 )
                 val fill by animateColorAsState(if (page == currentPage) active else inactive, BaseMotionSpecs.colorChange())
+                // Telegram's dots follow the pager while it moves: how much of the current color this dot has now.
+                fun shade(): Color {
+                    val offset = pageOffset?.invoke() ?: return fill
+                    val share = (1f - kotlin.math.abs(page - (currentPage + offset))).coerceIn(0f, 1f)
+                    return lerp(inactive, active, share)
+                }
                 Box(
                     modifier = Modifier
                         .height(8.dp)
-                        .then(if (onPageChange != null) Modifier.clickable(source, null, enabled) { onPageChange(page) } else Modifier),
+                        .then(if (onPageChange != null) Modifier.singleTouch().clickable(source, null, enabled, onClick = withClickSound { onPageChange(page) }) else Modifier),
                     contentAlignment = Alignment.Center,
-                ) { Spacer(Modifier.size(size).drawBehind { drawCircle(fill) }) }
+                ) { Spacer(Modifier.size(size).drawBehind { drawCircle(shade()) }) }
             }
         }
     }

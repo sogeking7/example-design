@@ -1,5 +1,8 @@
 package io.baseui.components
 
+import io.baseui.theme.BaseMotionSpecs
+import io.baseui.foundation.pressBounce
+import io.baseui.foundation.RollingText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -80,15 +83,19 @@ public fun Stepper(
         valueText = valueText,
         modifier = modifier,
     ) {
-        Text(
-            text = it,
-            modifier = Modifier.widthIn(min = 24.dp),
-            color = if (enabled) BaseTheme.colors.contentPrimary else BaseTheme.colors.contentStateDisabled,
-            style = BaseTheme.typography.labelLarge,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // The value rolls up or down to the next one, as Telegram's counters.
+        val ink = if (enabled) BaseTheme.colors.contentPrimary else BaseTheme.colors.contentStateDisabled
+        RollingText(it, value, Modifier.widthIn(min = 24.dp)) { part, partModifier ->
+            Text(
+                text = part,
+                modifier = partModifier,
+                color = ink,
+                style = BaseTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -164,14 +171,16 @@ internal fun StepperRow(
 @Composable
 private fun StepperButton(icon: ImageVector, size: ButtonSize, enabled: Boolean, onClick: () -> Unit) {
     val c = BaseTheme.colors
+    val source = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .focusProperties { canFocus = false }
             .trailingCenter()
             .size(size.height)
+            .pressBounce(source, enabled, BaseMotionSpecs.SmallPressShrink, BaseMotionSpecs.SmallPressTension)
             .clip(CircleShape)
             .background(if (enabled) c.backgroundTertiary else c.backgroundStateDisabled)
-            .baseClickable(null, enabled, Role.Button, onClick = onClick),
+            .baseClickable(source, enabled, Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, null, size = size.artwork, tint = if (enabled) c.contentPrimary else c.contentStateDisabled) }
 }

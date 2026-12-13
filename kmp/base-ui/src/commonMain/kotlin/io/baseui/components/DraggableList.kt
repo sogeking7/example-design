@@ -1,7 +1,7 @@
 package io.baseui.components
 
+import io.baseui.theme.BaseMotionSpecs
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -130,8 +130,12 @@ public fun <T> DraggableList(
                 LaunchedEffect(place) {
                     val glide = landing
                     when {
-                        // No drag: the list changed by itself, or this is the row that was let go, which lands on its own.
-                        !dragging && (glide == null || glide.id == id) -> top.snapTo(place.toFloat())
+                        // The row that was let go lands on its own.
+                        !dragging && glide != null && glide.id == id -> top.snapTo(place.toFloat())
+                        // No drag: the list changed by itself, a row came or went. The rest slide to their places as
+                        // Telegram's list rows do, in 350, ease out quint.
+                        !dragging && glide == null && !reduced -> top.animateTo(place.toFloat(), BaseMotionSpecs.reorderMove())
+                        !dragging && glide == null -> top.snapTo(place.toFloat())
                         // Less motion: the row fades out at its old place and in at the new one.
                         reduced -> {
                             left = top.value - place
@@ -139,8 +143,8 @@ public fun <T> DraggableList(
                             fade.snapTo(0f)
                             fade.animateTo(1f, linear(BaseMotion.timing100))
                         }
-                        // Base's curve and time for elements that move and stay in view: Quintic EaseInOut, 500 ms.
-                        else -> top.animateTo(place.toFloat(), tween(BaseMotion.timing500, easing = BaseMotion.easeAccelerateDecelerate))
+                        // Telegram's rows that make room: 350, ease out quint.
+                        else -> top.animateTo(place.toFloat(), BaseMotionSpecs.reorderMove())
                     }
                 }
                 Box(
@@ -205,8 +209,8 @@ public fun <T> DraggableList(
                                             if (still) {
                                                 glide.fade.animateTo(1f, linear(BaseMotion.timing100))
                                             } else {
-                                                // Base's curve and time for snapping into place after a drag: Quintic EaseOut, 500 ms.
-                                                glide.shift.animateTo(0f, tween(BaseMotion.timing500, easing = BaseMotion.easeDecelerate))
+                                                // As the rows around it: Telegram's 350, ease out quint.
+                                                glide.shift.animateTo(0f, BaseMotionSpecs.reorderMove())
                                             }
                                             if (landing === glide) landing = null
                                         }

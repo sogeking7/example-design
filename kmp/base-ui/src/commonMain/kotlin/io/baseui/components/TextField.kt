@@ -1,5 +1,18 @@
 package io.baseui.components
 
+import io.baseui.foundation.rememberBaseHaptics
+import io.baseui.foundation.BaseHaptic
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
+import io.baseui.foundation.singleTouch
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloatAsState
+import io.baseui.theme.BaseMotionSpecs
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -151,9 +164,25 @@ public fun TextField(
     val text = if (contentType in Numbers) size.text.leftToRight() else size.text
     // The dots of a hidden text would touch each other.
     val spacing = if (visualTransformation is PasswordVisualTransformation) 0.25.em else text.letterSpacing
+    // Telegram's field error (its login and sign-up fields): a keyboard tap and a spring shake of 3.5 when the field
+    // turns to an error.
+    val haptics = rememberBaseHaptics()
+    val reduced = BaseTheme.reducedMotion
+    val shake = remember { Animatable(0f) }
+    var wasError by remember { mutableStateOf(status == FieldStatus.Error) }
+    LaunchedEffect(status) {
+        val now = status == FieldStatus.Error
+        val turned = now && !wasError
+        wasError = now
+        if (!turned) return@LaunchedEffect
+        haptics.perform(BaseHaptic.Touch)
+        if (reduced) return@LaunchedEffect
+        shake.snapTo(0f)
+        shake.animateTo(0f, BaseMotionSpecs.errorShake(), initialVelocity = -BaseMotionSpecs.FieldShakeShift * 100f)
+    }
     FieldFrame(
         label = label,
-        modifier = modifier,
+        modifier = modifier.graphicsLayer { translationX = shake.value.dp.toPx() },
         hint = hint,
         status = status,
         size = size,
@@ -204,9 +233,25 @@ public fun TextField(
                     },
                     leading = leading,
                     trailing = {
-                        if (clearable && focused && value.isNotEmpty() && enabled && !readOnly) {
-                            Box(Modifier.clip(CircleShape).baseClickable(null, role = Role.Button) { onValueChange("") }) {
-                                Icon(MaterialSymbols.RoundedFilled.Cancel, contentDescription = strings.clear)
+                        // Telegram's clear button: it widens from nothing while it turns from 45°, in 180, and back.
+                        val clear = clearable && focused && value.isNotEmpty() && enabled && !readOnly
+                        val shown by animateFloatAsState(
+                            if (clear) 1f else 0f,
+                            if (BaseTheme.reducedMotion) snap() else BaseMotionSpecs.clearButton(),
+                            label = "clear",
+                        )
+                        if (clear || shown > 0f) {
+                            Box(
+                                Modifier
+                                    .graphicsLayer {
+                                        alpha = shown
+                                        scaleX = shown
+                                        rotationZ = 45f * (1f - shown)
+                                    }
+                                    .clip(CircleShape)
+                                    .then(if (clear) Modifier.baseClickable(null, role = Role.Button) { onValueChange("") } else Modifier),
+                            ) {
+                                Icon(MaterialSymbols.RoundedFilled.Cancel, contentDescription = if (clear) strings.clear else null)
                             }
                         }
                         trailing?.invoke()
@@ -415,9 +460,8 @@ internal fun FieldContainer(
                 modifier = modifier
                     .fillMaxWidth()
                     .clip(shape)
-                    .background(fill)
+                    .fieldSurface(fill, outline, shape)
                     .then(if (enabled && !readOnly && !focused) Modifier.indication(interactionSource, baseIndication()) else Modifier)
-                    .then(if (outline != null) Modifier.border(3.dp, outline, shape) else Modifier)
                     .padding(horizontal = 16.dp, vertical = vertical),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically,
@@ -496,7 +540,7 @@ internal fun PickerField(
                         if (readOnly) {
                             Modifier
                         } else {
-                            Modifier.clickable(source, null, enabled, role = DropdownRole) {
+                            Modifier.singleTouch().clickable(source, null, enabled, role = DropdownRole) {
                                 // Or else the keyboard of the text field that people leave comes back after they picked.
                                 focus.clearFocus()
                                 onClick()
@@ -554,6 +598,34 @@ internal fun fieldLook(status: FieldStatus, focused: Boolean, enabled: Boolean, 
         else -> c.backgroundPrimary
     }
     return fill to outline
+}
+
+/**
+ * Draws the [fill] and the outline of 3 of a field, inside [shape]. Put it after a clip to [shape].
+ *
+ * Changes of both follow Telegram's outlined field: a spring of stiffness 500 without a bounce. They are read while
+ * drawing, so a change redraws the field and recomposes nothing. Base changes them at once.
+ */
+@Composable
+internal fun Modifier.fieldSurface(fill: Color, outline: Color?, shape: Shape): Modifier {
+    val reduced = BaseTheme.reducedMotion
+    val fillState = animateColorAsState(fill, if (reduced) snap() else BaseMotionSpecs.fieldChange(), label = "fill")
+    // A field without an outline fades its last outline out.
+    val last = remember { mutableStateOf(outline ?: Color.Transparent) }
+    if (outline != null) last.value = outline
+    val lineState = animateColorAsState(
+        outline ?: last.value.copy(alpha = 0f),
+        if (reduced) snap() else BaseMotionSpecs.fieldChange(),
+        label = "outline",
+    )
+    return drawBehind {
+        drawRect(fillState.value)
+        val line = lineState.value
+        if (line.alpha > 0f) {
+            // A line of 6 on the edge, half of it cut by the clip: the 3 inside that Base draws.
+            drawOutline(shape.createOutline(size, layoutDirection, this), line, style = Stroke(6.dp.toPx()))
+        }
+    }
 }
 
 /**

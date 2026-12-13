@@ -85,7 +85,7 @@ public fun Accordion(
     val gap = if (standard) 2.dp else 0.dp
     val reduced = BaseTheme.reducedMotion
     val grouped = LocalGrouped.current
-    val angle by animateFloatAsState(if (expanded) -180f else 0f, if (reduced) snap() else resize())
+    val angle by animateFloatAsState(if (expanded) -180f else 0f, if (reduced) snap() else BaseMotionSpecs.chevronTurn())
     Column(
         modifier
             .fillMaxWidth()
@@ -142,8 +142,8 @@ public fun Accordion(
             exit = shrinkVertically(resize(), Alignment.Top).orFade(),
         ) {
             val time by transition.animateFloat({
-                if (targetState == EnterExitState.Visible && !reduced) linear(BaseMotion.timing500) else snap()
-            }) { if (it == EnterExitState.PreEnter) 0f else BaseMotion.timing500.toFloat() }
+                if (targetState == EnterExitState.Visible && !reduced) linear(BaseMotionSpecs.RevealMillis) else snap()
+            }) { if (it == EnterExitState.PreEnter) 0f else BaseMotionSpecs.RevealMillis.toFloat() }
             CompositionLocalProvider(LocalGrouped provides false) { AccordionContent({ time }, Modifier.padding(contentPadding), content) }
         }
         if (divider && !inset && !grouped) Divider()
@@ -186,7 +186,7 @@ public fun AccordionGroup(modifier: Modifier = Modifier, content: @Composable ()
 
 private fun <T> resize() = BaseMotionSpecs.revealResize<T>()
 
-/** Stacks the items. Each fades in and moves down 32 over 200 milliseconds, 50 after the one before. */
+/** Stacks the items. They fade in together while the accordion opens, as Telegram's rows come in: 350, ease out quint. */
 @Composable
 private fun AccordionContent(time: () -> Float, modifier: Modifier, content: @Composable () -> Unit) {
     Layout(content, modifier.fillMaxWidth()) { measurables, constraints ->
@@ -195,10 +195,7 @@ private fun AccordionContent(time: () -> Float, modifier: Modifier, content: @Co
             var y = 0
             placeables.forEachIndexed { index, placeable ->
                 placeable.placeRelativeWithLayer(0, y) {
-                    val start = BaseMotion.timing200 + 50f * minOf(index, 2)
-                    val progress = ((time() - start) / BaseMotion.timing200).coerceIn(0f, 1f)
-                    alpha = progress
-                    translationY = -32.dp.toPx() * (1 - BaseMotion.easeDecelerate.transform(progress))
+                    alpha = BaseMotionSpecs.RevealEasing.transform((time() / BaseMotionSpecs.RevealMillis).coerceIn(0f, 1f))
                 }
                 y += placeable.height
             }

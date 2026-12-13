@@ -16,6 +16,8 @@ kotlin {
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }
+        // Telegram's Roboto files, in res/font.
+        androidResources { enable = true }
     }
     iosArm64()
     iosSimulatorArm64()

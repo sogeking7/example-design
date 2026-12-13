@@ -1,5 +1,6 @@
 package io.baseui.components
 
+import io.baseui.foundation.pressBounce
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.snapping.SnapPosition
@@ -100,6 +101,8 @@ public fun Card(
     val position = LocalCarouselPosition.current
     val frame = modifier
         .fillMaxWidth()
+        // Telegram's tappable cells shrink a little while pressed, as buttons do.
+        .pressBounce(source, enabled = onClick != null)
         .focusRing(source, shape)
         .clip(shape)
         .background(c.backgroundPrimary)

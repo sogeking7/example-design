@@ -162,3 +162,5 @@ The same as a [text field](text-field.md), drawn on every slot:
   `pinCode`, `slotOf`, `characters` and those of the [text field](text-field.md).
 - The message of an error or success is announced when it appears. The library does this on Android and iOS.
 - TalkBack: the site has no spec yet. In the library it reads the name, the code and the position of the slot.
+
+- Characters grow in and shrink out, and an error shakes the code and buzzes, as Telegram's passcode: see [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram). The library's own, the owner's decision of 2026-12-13.

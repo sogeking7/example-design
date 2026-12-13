@@ -38,6 +38,8 @@ Column(horizontalAlignment = Alignment.CenterHorizontally) {
         currentPage = pager.currentPage, // starts at 0
         modifier = Modifier.padding(top = 16.dp),
         onPageChange = { scope.launch { pager.animateScrollToPage(it) } },
+        // The current color moves with the finger, as in Telegram.
+        pageOffset = { pager.currentPageOffsetFraction },
     )
 }
 ```

@@ -1,5 +1,11 @@
 package io.baseui.components
 
+import io.baseui.foundation.rememberClickSound
+import io.baseui.foundation.singleTouch
+import io.baseui.theme.BaseMotionSpecs
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -39,20 +45,31 @@ public fun Radio(
     enabled: Boolean = true,
     error: Boolean = false,
 ) {
+    val clickSound = rememberClickSound()
     val c = BaseTheme.colors
     val source = remember { MutableInteractionSource() }
-    val color = when {
+    val idle = when {
         !enabled -> c.contentStateDisabled
         error -> c.contentNegative
-        selected -> c.contentPrimary
         else -> c.contentTertiary
     }
-    // Base defines no motion for selection controls: the dot appears at once, as on the checkbox.
-    val inner = if (selected) 3.dp else 8.dp
+    val chosen = when {
+        !enabled -> c.contentStateDisabled
+        error -> c.contentNegative
+        else -> c.contentPrimary
+    }
+    // Telegram's radio: in the first half of 200 the ring fills in to a disc while its color changes, in the second half
+    // the hole opens again to its new size. Here that is Base's look: a hole of 8 when clear, 3 when selected. The
+    // owner's decision of 2026-12-13; Base gives no motion.
+    val progress by animateFloatAsState(
+        if (selected) 1f else 0f,
+        BaseMotionSpecs.orSnap(BaseTheme.reducedMotion, BaseMotionSpecs.radioToggle()),
+        label = "radio",
+    )
     SelectionControl(
         modifier = modifier.then(
             if (onClick != null) {
-                Modifier.selectable(selected, source, null, enabled, Role.RadioButton, onClick)
+                Modifier.singleTouch().selectable(selected, source, null, enabled, Role.RadioButton) { clickSound(); onClick() }
             } else if (LocalStateSpoken.current) {
                 Modifier
             } else {
@@ -69,10 +86,13 @@ public fun Radio(
         focusRing = { focusRing(source, if (label == null) CircleShape else BaseRadius.none) },
     ) {
         Canvas(Modifier.size(24.dp).padding(1.dp).clip(CircleShape).indication(source, baseIndication(selected))) {
-            // A ring whose hole shrinks to a dot when selected.
+            // A ring whose hole closes and opens again.
+            val p = progress
+            val closed = if (p <= 0.5f) p / 0.5f else 2f - p / 0.5f
             val outer = size.width / 2
-            val hole = inner.toPx()
-            drawCircle(color, (outer + hole) / 2, style = Stroke(outer - hole))
+            val hole = (if (p <= 0.5f) 8.dp.toPx() else 3.dp.toPx()) * (1f - closed)
+            val color = lerp(idle, chosen, p)
+            if (hole <= 0f) drawCircle(color, outer) else drawCircle(color, (outer + hole) / 2, style = Stroke(outer - hole))
         }
     }
 }
