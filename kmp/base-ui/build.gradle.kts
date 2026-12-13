@@ -38,6 +38,8 @@ kotlin {
             api(libs.compose.animation)
             // The back gesture with its progress, on Android and iOS alike.
             implementation(libs.navigationevent.compose)
+            // LocalLifecycleOwner, to pause the hidden pages of FloatingTabsPager.
+            implementation(libs.lifecycle.runtime.compose)
             // Every Material Symbol, for the icons that Base does not ship.
             api(libs.material.symbols.rounded)
             api(libs.material.symbols.rounded.filled)

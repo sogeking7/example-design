@@ -58,20 +58,29 @@ disappear (70% scale with a fade).
 
 ## Pages behind the tabs: FloatingTabsPager
 
-- **A tap on a tab** slides straight to its page, as Telegram's main tabs (`MainTabsActivity` on `ViewPagerFixed`): the
-  old page out and the new one in across the full width, 320, quintic ease out. The pages between are never shown. A tap
-  while the pages still move ends that move on its page and slides on from there. With reduced motion the page shows at
-  once.
-- **No swipe:** a finger does not move the pages, the owner's decision of 2026-12-14. Telegram's pages follow the finger.
-- **Each page keeps its state**, its scroll for example, while another one is shown.
+A tap on a tab shows its page at once, with no slide and no swipe between pages (the owner's decision of 2026-12-14).
 
 ```kotlin no-check
 var tab by remember { mutableIntStateOf(0) }
 FloatingTabsPager(selected = tab, onSelect = { tab = it }, pageCount = 4) { page -> Page(page) }
 ```
 
-The tab bar still animates its pick (see above); only the pages switch at once. A tap is never held back by a running
-animation: the next tab can be picked while the last pick still animates.
+Pages are kept built, as UIKit's tab bar controller keeps each tab once it made it, so a switch never builds a page on
+the frame that shows it. Measured in the ushu app on a 120 Hz Android phone, building the order list on each switch took
+1 to 6 frames of 14 to 44 ms; kept built, switches after the first dropped none.
+
+- **Kept:** a page stays composed once built, for as long as the pager is. Off screen it is measured but not placed: it
+  draws nothing and takes no touches. Its state, its scroll for example, stays as it was.
+- **Paused:** a hidden page gets its own `LocalLifecycleOwner`, stopped at CREATED, so `LifecycleResumeEffect`,
+  `collectAsStateWithLifecycle` and polling in it stop until it shows again. On screen it follows the pager's lifecycle.
+  It is destroyed when it leaves the composition.
+- **Prebuilt:** with `prebuild = true` (the default), once the pager has rested 1.5 s, the pages not built yet are built
+  one at a time, two frames apart, so even a first visit costs nothing. Pass `false` for pages too heavy to keep before
+  they are visited.
+- **A page not built yet** is built while the page before it still shows, and shows two frames later, so its build never
+  shares a frame with its first look.
+
+The 1.5 s and the two frames are the library's own: neither Base nor Telegram gives them.
 
 ## Shadow (the owner, 2026-12-14)
 

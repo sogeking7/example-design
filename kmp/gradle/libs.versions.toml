@@ -4,6 +4,7 @@ compose = "1.11.1"
 agp = "9.2.1"
 datetime = "0.7.1"
 navigationevent = "1.1.0"
+lifecycle = "2.9.6"
 activityCompose = "1.12.2"
 publish = "0.36.0"
 androidxTest = "1.7.0"
@@ -24,6 +25,7 @@ compose-material-ripple = { module = "org.jetbrains.compose.material:material-ri
 compose-ui-backhandler = { module = "org.jetbrains.compose.ui:ui-backhandler", version.ref = "compose" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
+lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent" }
 material-symbols-rounded = { module = "com.composables:icons-material-symbols-rounded-cmp", version.ref = "materialSymbols" }
 material-symbols-rounded-filled = { module = "com.composables:icons-material-symbols-rounded-filled-cmp", version.ref = "materialSymbols" }
