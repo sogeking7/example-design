@@ -14,11 +14,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -155,14 +158,33 @@ private fun IndeterminateBar(size: ProgressBarSize, fill: Color, track: Color) {
     // Quintic ease in and out of Base's Timing page.
     val phase by rememberInfiniteTransition(label = "progress")
         .animateFloat(0f, 2f, infiniteRepeatable(pulseSpec(BaseMotion.easeAccelerateDecelerate)), label = "phase")
+    // The two ramps of [pulseAlpha], made once: a frame only moves and stretches them, so the bar allocates nothing
+    // while it runs. A new gradient each frame (and a new shader under it) kept the garbage collector busy.
+    val rise = remember(fill) { Brush.horizontalGradient(listOf(fill.copy(alpha = 0f), fill)) }
+    val fall = remember(fill) { Brush.horizontalGradient(listOf(fill, fill.copy(alpha = 0f))) }
     Canvas(Modifier.fillMaxWidth().height(size.height)) {
         drawRect(track)
-        val colors = List(PulseStops) { fill.copy(alpha = fill.alpha * pulseAlpha(it / (PulseStops - 1f), phase)) }
-        drawRect(Brush.horizontalGradient(colors))
+        val width = this.size.width
+        if (width <= 0f) return@Canvas
+        // [pulseAlpha] drawn exactly: a straight ramp at each side and a flat middle, opaque while it spreads (phase up to
+        // 1) and clear while it clears.
+        val spreading = phase <= 1f
+        val ramp = width * if (spreading) 0.5f * (1f - phase) else 0.5f * (2f - phase)
+        if (spreading) drawRect(fill, Offset(ramp, 0f), Size(width - 2 * ramp, this.size.height))
+        if (ramp > 0f) {
+            drawRamp(if (spreading) rise else fall, 0f, ramp)
+            drawRamp(if (spreading) fall else rise, width - ramp, ramp)
+        }
     }
 }
 
-private const val PulseStops = 33
+/** Draws [brush], a gradient across the whole bar, squeezed into [width] from [x]: its shader is made once for the bar's size. */
+private fun DrawScope.drawRamp(brush: Brush, x: Float, width: Float) {
+    withTransform({
+        translate(left = x)
+        scale(width / size.width, 1f, pivot = Offset.Zero)
+    }) { drawRect(brush) }
+}
 
 /**
  * Opacity of the pulse at [x] from 0 to 1, a gradient as Base's table gives it. [phase] runs from 0 to 1 while the opaque

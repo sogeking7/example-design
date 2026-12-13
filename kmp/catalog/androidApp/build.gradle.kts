@@ -39,6 +39,8 @@ android {
 dependencies {
     implementation(project(":catalog:shared"))
     implementation(libs.androidx.activity.compose)
+    // Installs src/main/baseline-prof.txt where the store does not (sideloads, adb), so the profile is used on every phone.
+    implementation(libs.androidx.profileinstaller)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.uiautomator)

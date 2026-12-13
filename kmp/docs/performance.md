@@ -38,6 +38,36 @@ Results and Perfetto traces land in `catalog/benchmark/build/outputs/connected_a
 trace in Android Studio's profiler or at ui.perfetto.dev to split the time into the UI thread, the RenderThread and the
 GPU.
 
+## Android: baseline profile
+
+The catalog's baseline profile belongs in `catalog/androidApp/src/main/baseline-prof.txt`, and `profileinstaller`
+installs it also where the store does not (sideloads, `adb install`). It is not written yet: until it is, the benchmarks
+below have no profile to compile with. Without it, the first open of each screen and the first
+scroll run in the interpreter and the JIT, and drop frames, above all on a 60 Hz phone. Write it again when the journeys
+or the library change much, on a physical phone with Android 13 or later:
+
+```bash
+./gradlew :catalog:benchmark:connectedBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.baseui.catalog.benchmark.BaselineProfileGenerator
+```
+
+Then copy `BaselineProfileGenerator_generate-baseline-prof.txt` from
+`catalog/benchmark/build/outputs/connected_android_test_additional_output/` to
+`catalog/androidApp/src/main/baseline-prof.txt`. The benchmarks above compile with `CompilationMode.Partial()`, which
+uses that profile, so measure again after you change it.
+
+## Battery: frames asked for nothing
+
+Every frame that something asks for wakes the UI thread and the RenderThread, at 60 to 120 a second. On a screen that
+otherwise rests, that is most of what it costs in battery.
+
+- MUST change a value that changes in steps on a timer (`delay` in a `LaunchedEffect`), not with an infinite transition:
+  `PinCode`'s cursor blinks twice a second and asked for every frame to do it.
+- MUST share one frame loop between parts that animate together. Each standalone `Placeholder` ran its own clock: ten on a
+  screen were ten frame loops. They now share the clock of `BaseTheme`, which runs only while one of them is shown.
+- MUST NOT allocate while drawing a frame: the indeterminate `ProgressBar` built 33 colors and a new gradient each frame.
+  Make brushes once with `remember` and move or stretch them with `withTransform`.
+- `FrameLoopRuleTest` allows an infinite transition and a frame loop only in the files that need one each frame.
+
 To feel the motion yourself, install the same release build: `./gradlew :catalog:androidApp:installRelease`, then open
 "Motion lab" and "Order list" in Foundations.
 

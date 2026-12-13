@@ -1,6 +1,5 @@
 package io.baseui.components
 
-import androidx.compose.animation.core.keyframes
 import io.baseui.theme.BaseMotionSpecs
 import io.baseui.foundation.rememberBaseHaptics
 import io.baseui.foundation.BaseHaptic
@@ -12,9 +11,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -34,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
@@ -266,20 +263,14 @@ private fun Slot(
 
 @Composable
 private fun Cursor(modifier: Modifier) {
-    // Telegram's cursor: shown 500, hidden 500, without a fade.
-    val blink by rememberInfiniteTransition(label = "cursor").animateFloat(
-        initialValue = 1f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            keyframes {
-                durationMillis = 2 * BaseMotionSpecs.CursorBlinkMillis
-                1f at 0
-                1f at BaseMotionSpecs.CursorBlinkMillis - 1
-                0f at BaseMotionSpecs.CursorBlinkMillis
-                0f at 2 * BaseMotionSpecs.CursorBlinkMillis
-            },
-        ),
-        label = "alpha",
-    )
-    Spacer(modifier.size(2.dp, 24.dp).graphicsLayer { alpha = blink }.background(BaseTheme.colors.contentPrimary))
+    // Telegram's cursor: shown 500, hidden 500, without a fade. A step, not an animation: a timer flips it twice a second,
+    // where an infinite transition would ask for a frame at the display's rate for a value that changes twice a second.
+    var shown by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(BaseMotionSpecs.CursorBlinkMillis.toLong())
+            shown = !shown
+        }
+    }
+    Spacer(modifier.size(2.dp, 24.dp).graphicsLayer { alpha = if (shown) 1f else 0f }.background(BaseTheme.colors.contentPrimary))
 }

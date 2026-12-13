@@ -106,6 +106,10 @@ fun App() {
   blur again on every frame on iOS, and on both phones while the element changes size. See
   [Performance on iOS](ios-performance.md).
 - MUST judge whether a screen is smooth with a Release build on a phone, never on the iOS simulator or in a Debug build.
+- When you change the library: a value that changes in steps (a blinking cursor) MUST change on a timer, never through
+  an infinite transition, which asks for every frame. Something that does move every frame MUST share one frame loop, as
+  standalone placeholders share the clock of `BaseTheme`, and MUST NOT allocate colors, lists or brushes while it draws.
+  `FrameLoopRuleTest` guards the first two. See [Measuring motion and speed](performance.md#battery-frames-asked-for-nothing).
 
 ## Both phones
 
