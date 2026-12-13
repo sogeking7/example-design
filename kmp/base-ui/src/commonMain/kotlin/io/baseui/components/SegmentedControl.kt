@@ -1,8 +1,6 @@
 package io.baseui.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import io.baseui.foundation.baseIndication
 import io.baseui.foundation.focusRing
 import io.baseui.foundation.roomyLines
-import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import kotlin.math.ceil
@@ -99,7 +97,7 @@ public fun SegmentedControl(
     val c = BaseTheme.colors
     val position by animateFloatAsState(
         selected.toFloat(),
-        if (BaseTheme.reducedMotion) snap() else tween(BaseMotion.timing200, easing = BaseMotion.easeOutQuinticCurve),
+        BaseMotionSpecs.orSnap(BaseTheme.reducedMotion, BaseMotionSpecs.segmentMove()),
     )
     val shape = BaseRadius.medium
     val places = remember(segments.size) { mutableStateListOf(*Array(segments.size) { Rect.Zero }) }

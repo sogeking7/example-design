@@ -35,6 +35,26 @@ Button(
 )
 ```
 
+### Semantic events
+
+The library's own: Base names no vibration types. `rememberBaseHaptics()` plays a `BaseHaptic` by its meaning, and Compose
+picks the phone's pattern: `HapticFeedbackConstants` on Android, UIKit's feedback generators on iOS.
+
+| `BaseHaptic` | When | `HapticFeedbackType` |
+|---|---|---|
+| `Touch` | a finger touches a control that then follows it | `VirtualKey` |
+| `Selection` | a value steps to the next under the finger | `SegmentTick` |
+| `Confirm` | a request went through | `Confirm` |
+| `Reject` | a request failed, once the control is ready again | `Reject` |
+| `Threshold` | a drag passed the point where letting go acts | `GestureThresholdActivate` |
+
+```kotlin
+val haptics = rememberBaseHaptics()
+Button("Confirm pickup", onClick = { haptics.perform(BaseHaptic.Confirm) }, kind = ButtonKind.Primary)
+```
+
+MUST NOT play one per frame of an animation or per pixel of a drag: once per change of state.
+
 ## Specs
 
 | Moment in `SlidingButton` | The site, for iOS | `HapticFeedbackType` in the library |

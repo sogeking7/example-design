@@ -35,7 +35,6 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -43,7 +42,6 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -57,6 +55,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Arrow_forward
+import io.baseui.foundation.BaseHaptic
+import io.baseui.foundation.rememberBaseHaptics
 import io.baseui.foundation.focusRing
 import io.baseui.theme.BaseMotion
 import io.baseui.theme.BaseRadius
@@ -117,7 +117,7 @@ public fun SlidingButton(
     actionLabel: String = text,
     color: SlidingButtonColor = SlidingButtonColor.Primary,
 ) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberBaseHaptics()
     val loadingText = BaseTheme.strings.loading
     val c = BaseTheme.colors
     val shape = BaseRadius.medium
@@ -158,7 +158,7 @@ public fun SlidingButton(
     LaunchedEffect(finished, loading, failed, slideBackAfterMillis) {
         if (!finished || loading) return@LaunchedEffect
         if (!failed) {
-            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            haptics.perform(BaseHaptic.Confirm)
             delay(slideBackAfterMillis ?: return@LaunchedEffect)
         }
         // While the app holds it completed, it stays.
@@ -166,7 +166,7 @@ public fun SlidingButton(
         scope.launch {
             finished = false
             offset.animateTo(0f, slide())
-            if (failed) haptics.performHapticFeedback(HapticFeedbackType.Reject)
+            if (failed) haptics.perform(BaseHaptic.Reject)
         }
     }
     // The app lets go of a completed button: the handle slides back, without a vibration.
@@ -260,7 +260,7 @@ public fun SlidingButton(
                             if (interactive) {
                                 awaitEachGesture {
                                     awaitFirstDown(requireUnconsumed = false)
-                                    haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                    haptics.perform(BaseHaptic.Touch)
                                     // Moves a little under the finger, to show the way.
                                     if (!reduced) scope.launch { offset.animateTo(minOf(hint, travel), tween(BaseMotion.timing200, easing = BaseMotion.easeOutCurve)) }
                                     waitForUpOrCancellation()

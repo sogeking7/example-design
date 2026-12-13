@@ -99,6 +99,39 @@ AnimatedContent(price, transitionSpec = { transitions.loaded() }) { loaded ->
 }
 ```
 
+### A stack with the back swipe: `MotionNavHost`
+
+The library's own: Base gives the drill transition, not a navigation stack. `MotionNavHost` keeps a stack and plays
+`drillForward` and `drillBack` from one progress value, so the back swipe of Android and the edge swipe of iOS can drive
+it with the finger: the screen on top follows the swipe, the one below comes back under its veil, and lifting the finger
+completes or cancels the pop. A pop during a push, or a push of the same screen during its pop, turns back from where the
+screens are, at their speed. Both screens get the opaque background of the theme. Screens below keep their saved state.
+
+```kotlin
+sealed interface Screen {
+    data object Trips : Screen
+    data class Trip(val id: String) : Screen
+}
+
+@Composable
+fun TripsFlow() {
+    val nav = rememberMotionNavigationState<Screen>(Screen.Trips)
+    MotionNavHost(nav) { screen ->
+        when (screen) {
+            Screen.Trips -> TripList(onOpen = { nav.push(Screen.Trip(it)) })
+            is Screen.Trip -> TripDetails(screen.id, onBack = { nav.pop() })
+        }
+    }
+}
+```
+
+- Push 500 and pop 400, accelerate/decelerate, as `drillForward` and `drillBack`. A released swipe and a move that turns
+  back settle with `navigationSettle`, a spring without bounce that keeps the finger's speed (the library's own).
+- With reduced motion the screen on top fades over 100, also while the finger drives it.
+- `nav.transition` and `nav.transitionProgress` let a header follow the move. Read the progress in a draw or layer lambda.
+- The stack lives in memory: it does not survive the process being killed. Keep the route in your own saved state if it
+  must.
+
 ## Specs
 
 Accelerate/decelerate is the curve 0.83, 0, 0.17, 1. Times are in milliseconds. Directions are for left-to-right languages and turn around in right-to-left ones. That turn is the library's own: the transition and motion pages of Base do not mention right-to-left.

@@ -4,7 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
@@ -24,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -43,7 +43,7 @@ import io.baseui.foundation.baseIndication
 import io.baseui.foundation.collectIsShownPressedAsState
 import io.baseui.foundation.isApplePlatform
 import io.baseui.theme.BaseElevation
-import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.baseShadow
 import io.baseui.theme.linear
@@ -112,7 +112,7 @@ public fun PageControl(
         // are drawn outside the row, so that the layout stays as without a pill. Like every pressed layer it lies on top,
         // so the light dots stay apart from it.
         val pressed by source.collectIsShownPressedAsState()
-        val strength by animateFloatAsState(if (pressed && enabled) 1f else 0f, if (pressed) snap() else linear(BaseMotion.timing100))
+        val strength by animateFloatAsState(if (pressed && enabled) 1f else 0f, if (pressed) snap() else BaseMotionSpecs.pressRelease())
         // A light overlay over dark backgrounds, where the current dot is light: the library's own.
         val overlays = listOf(c.pressedOverlayAlpha, c.pressedOverlayInverseAlpha)
         val overlay = if (active.luminance() > 0.5f) overlays.maxBy { it.luminance() } else overlays.minBy { it.luminance() }
@@ -159,15 +159,15 @@ public fun PageControl(
                 // linear.
                 val size by animateDpAsState(
                     if (edge >= 2) 8.dp else if (edge == 1) 6.dp else 4.dp,
-                    tween(BaseMotion.timing500, easing = BaseMotion.easeAccelerateDecelerate),
+                    BaseMotionSpecs.orSnap(BaseTheme.reducedMotion, BaseMotionSpecs.selectionMove()),
                 )
-                val fill by animateColorAsState(if (page == currentPage) active else inactive, linear(BaseMotion.timing200))
+                val fill by animateColorAsState(if (page == currentPage) active else inactive, BaseMotionSpecs.colorChange())
                 Box(
                     modifier = Modifier
                         .height(8.dp)
                         .then(if (onPageChange != null) Modifier.clickable(source, null, enabled) { onPageChange(page) } else Modifier),
                     contentAlignment = Alignment.Center,
-                ) { Spacer(Modifier.size(size).background(fill, CircleShape)) }
+                ) { Spacer(Modifier.size(size).drawBehind { drawCircle(fill) }) }
             }
         }
     }

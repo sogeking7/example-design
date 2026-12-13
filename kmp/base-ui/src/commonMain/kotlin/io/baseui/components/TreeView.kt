@@ -2,8 +2,6 @@ package io.baseui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -24,8 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
@@ -38,7 +36,7 @@ import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Chevron_right
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
-import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import kotlin.math.min
@@ -105,9 +103,10 @@ private fun Node(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (parent) {
-            val turn by animateFloatAsState(if (open) 90f else 0f, if (BaseTheme.reducedMotion) snap() else tween(BaseMotion.timing200))
-            val down = if (LocalLayoutDirection.current == LayoutDirection.Ltr) turn else -turn
-            Icon(MaterialSymbols.Rounded.Chevron_right, null, Modifier.rotate(down), 16.dp, c.contentPrimary)
+            val turn by animateFloatAsState(if (open) 90f else 0f, BaseMotionSpecs.orSnap(BaseTheme.reducedMotion, BaseMotionSpecs.chevronTurn()))
+            val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
+            // The angle is read in the layer, so the turn does not recompose the row.
+            Icon(MaterialSymbols.Rounded.Chevron_right, null, Modifier.graphicsLayer { rotationZ = if (ltr) turn else -turn }, 16.dp, c.contentPrimary)
         } else {
             Spacer(Modifier.width(16.dp))
         }

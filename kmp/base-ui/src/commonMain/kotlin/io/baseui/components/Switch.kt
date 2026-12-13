@@ -1,10 +1,7 @@
 package io.baseui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -18,6 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.semantics.Role
@@ -33,14 +32,12 @@ import androidx.compose.ui.unit.dp
 import io.baseui.foundation.LocalStateSpoken
 import io.baseui.foundation.focusRing
 import io.baseui.foundation.isApplePlatform
-import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.cachedDropShadow
-import io.baseui.theme.linear
 
 /** What browsers call `ease`. */
-private val CssEase = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
 
 /** The two looks of a [Switch]. Every platform gets its own unless you choose one. */
 public enum class SwitchStyle(internal val track: DpSize, internal val knob: Dp, internal val overhang: Dp) {
@@ -72,14 +69,14 @@ public fun Switch(
     val strings = BaseTheme.strings
     val source = remember { MutableInteractionSource() }
     val wide = style == SwitchStyle.Ios
-    val position by animateFloatAsState(if (checked) 1f else 0f, if (BaseTheme.reducedMotion) snap() else tween(BaseMotion.timing200, easing = CssEase))
+    val position by animateFloatAsState(if (checked) 1f else 0f, BaseMotionSpecs.orSnap(BaseTheme.reducedMotion, BaseMotionSpecs.switchToggle()))
     val track by animateColorAsState(
         if (!enabled) c.backgroundStateDisabled else if (checked && wide) c.backgroundInversePrimary else c.backgroundTertiary,
-        linear(BaseMotion.timing200),
+        BaseMotionSpecs.colorChange(),
     )
     val knob by animateColorAsState(
         if (!enabled) c.contentStateDisabled else if (checked && !wide) c.contentPrimary else c.contentInversePrimary,
-        linear(BaseMotion.timing200),
+        BaseMotionSpecs.colorChange(),
     )
     val silent = onCheckedChange == null && LocalStateSpoken.current
     SelectionControl(
@@ -104,7 +101,8 @@ public fun Switch(
     ) {
         val width = style.track.width + (style.overhang * 2).coerceAtLeast(0.dp)
         Box(Modifier.size(width, maxOf(style.track.height, style.knob)), Alignment.CenterStart) {
-            Spacer(Modifier.align(Alignment.Center).size(style.track).background(track, CircleShape))
+            // Colors are read while drawing: their fade redraws the switch and does not recompose it.
+            Spacer(Modifier.align(Alignment.Center).size(style.track).drawBehind { drawRoundRect(track, cornerRadius = CornerRadius(size.height / 2)) })
             val inset = (-style.overhang).coerceAtLeast(0.dp)
             val shadow = if (!enabled) Modifier else if (!wide) Modifier.flatKnobShadow() else if (checked) Modifier else Modifier.knobShadow()
             Spacer(
@@ -112,7 +110,7 @@ public fun Switch(
                     .offset { IntOffset((inset + (width - style.knob - inset * 2) * position).roundToPx(), 0) }
                     .size(style.knob)
                     .then(shadow)
-                    .background(knob, CircleShape),
+                    .drawBehind { drawCircle(knob) },
             )
         }
     }

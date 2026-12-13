@@ -5,7 +5,6 @@ import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.border
@@ -28,9 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
@@ -43,6 +42,7 @@ import com.composables.icons.materialsymbols.rounded.Keyboard_arrow_down
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
 import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.linear
@@ -130,7 +130,7 @@ public fun Accordion(
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Keyboard_arrow_down,
                     contentDescription = null,
-                    modifier = Modifier.rotate(angle),
+                    modifier = Modifier.graphicsLayer { rotationZ = angle },
                     size = 24.dp,
                     tint = if (enabled) colors.contentTertiary else colors.contentStateDisabled,
                 )
@@ -184,7 +184,7 @@ public fun AccordionGroup(modifier: Modifier = Modifier, content: @Composable ()
     }
 }
 
-private fun <T> resize() = tween<T>(BaseMotion.timing500, easing = BaseMotion.easeAccelerateDecelerate)
+private fun <T> resize() = BaseMotionSpecs.revealResize<T>()
 
 /** Stacks the items. Each fades in and moves down 32 over 200 milliseconds, 50 after the one before. */
 @Composable

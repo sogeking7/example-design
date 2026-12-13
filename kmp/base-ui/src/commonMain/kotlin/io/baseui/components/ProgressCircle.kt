@@ -1,11 +1,9 @@
 package io.baseui.components
 
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.baseui.foundation.says
 import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseTheme
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -114,7 +113,7 @@ public fun ProgressCircle(
     trackColor: Color = BaseTheme.colors.backgroundTertiary,
 ) {
     val strings = BaseTheme.strings
-    val value by animateFloatAsState(progress.coerceIn(0f, 1f), tween(BaseMotion.timing500, easing = BaseMotion.easeDecelerate))
+    val value by animateFloatAsState(progress.coerceIn(0f, 1f), BaseMotionSpecs.progressChange())
     Labeled(
         modifier = modifier.semantics(mergeDescendants = true) {
             if (label == null) says(strings.loading)
@@ -153,7 +152,7 @@ public fun ProgressPill(
     val percent = (progress.coerceIn(0f, 1f) * 100).roundToInt()
     // The state says the percentage already.
     val plain = label == "$percent%"
-    val value by animateFloatAsState(progress.coerceIn(0f, 1f), tween(BaseMotion.timing500, easing = BaseMotion.easeDecelerate))
+    val value by animateFloatAsState(progress.coerceIn(0f, 1f), BaseMotionSpecs.progressChange())
     Box(
         modifier = modifier
             .semantics(mergeDescendants = true) {
@@ -220,7 +219,7 @@ internal fun SpinnerRing(
     durationMillis: Int = BaseMotion.timing1000,
 ) {
     val angle by rememberInfiniteTransition(label = "spinner")
-        .animateFloat(0f, 360f, infiniteRepeatable(tween(durationMillis, easing = LinearEasing)), label = "angle")
+        .animateFloat(0f, 360f, infiniteRepeatable(BaseMotionSpecs.spinnerTurn(durationMillis)), label = "angle")
     Canvas(modifier.size(diameter)) {
         val width = stroke.toPx()
         val arc = Size(size.width - width, size.height - width)

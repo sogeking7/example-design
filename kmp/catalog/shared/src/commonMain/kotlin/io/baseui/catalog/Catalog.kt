@@ -53,7 +53,7 @@ class Demo(
 /** Leaves the open page, for a [Demo] without the catalog's header. */
 internal val LocalDemoBack = staticCompositionLocalOf<() -> Unit> { {} }
 
-val demos: List<Demo> = actionDemos + inputDemos + displayDemos + feedbackDemos + navigationDemos + headerMotionDemos + surfaceDemos + colorDemos + foundationDemos + logoDemos + motionDemos + labDemos
+val demos: List<Demo> = actionDemos + inputDemos + displayDemos + feedbackDemos + navigationDemos + headerMotionDemos + surfaceDemos + colorDemos + foundationDemos + logoDemos + motionDemos + motionLabDemos + labDemos
 
 /**
  * The app: a list of all components and a page for each.

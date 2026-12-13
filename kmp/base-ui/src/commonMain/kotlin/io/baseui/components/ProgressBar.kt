@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.baseui.foundation.says
 import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseTheme
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -112,7 +112,7 @@ public fun ProgressBar(
 private fun DeterminateBar(progress: Float, size: ProgressBarSize, segments: Int, pulse: Boolean, countdown: Boolean, fill: Color, track: Color) {
     val value by animateFloatAsState(
         progress.coerceIn(0f, 1f),
-        tween(BaseMotion.timing500, easing = BaseMotion.easeDecelerate),
+        BaseMotionSpecs.progressChange(),
     )
     // 0 to 1 fills the active step, 1 to 2 fades it.
     val phase = if (pulse && segments > 1 && progress < 1f) {

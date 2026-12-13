@@ -22,6 +22,13 @@ android {
             // The debug key of this computer, so that the demo app installs on any phone. A store needs a key of its own.
             signingConfig = signingConfigs.getByName("debug")
         }
+        // Release code, profileable and not debuggable, for the frame measurements of :catalog:benchmark.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            isDebuggable = false
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

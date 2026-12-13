@@ -143,16 +143,33 @@ Values of the site. The library has them built in, except where the last column 
 
 ## Specs of the library
 
-The library's own: Base gives the values in the table above, not a way to organize them in code.
+The library's own: Base gives the values in the tables above, not a way to organize them in code.
 
 - `BaseMotion` holds the raw durations and curves. `tools/generate_tokens.py` writes it from Base's tokens: MUST NOT edit it by hand.
-- `BaseMotionSpecs` (internal, `theme/BaseMotionSpecs.kt`) names the motion of the surfaces by role: `sheetEnter`, `sheetExit`,
-  `sheetSettle`, `scrimIn`, `scrimOut`, `dialogFade`, `dialogRise`, `dialogResize`, `dialogShakeOut`, `dialogShakeBack` and
-  `reducedFade`. Sheet, full screen modal, drawer, dialog and the overlay under them MUST take their motion from it, never build
-  a `tween` or `spring` of their own. `MotionSpecRuleTest` guards this. Moving them changed no value.
-- A sheet comes to rest after a drag, a fling or a back swipe with `sheetSettle`, which is the same 400 tween as `sheetEnter`.
-  The library's own choice, kept from before: a tween does not carry the speed of the finger into the rest. A spring that
-  does is a candidate once it has been measured on a phone against the tween.
+- `BaseMotionSpecs` (internal, `theme/BaseMotionSpecs.kt`) names each motion by its role. Components MUST take their motion
+  from it, never build a `tween` or `spring` of their own. `MotionSpecRuleTest` guards the surfaces, the navigation host and
+  the selection, reveal and progress components.
+
+| Category | Roles | Animates | Reduced motion |
+|---|---|---|---|
+| Feedback | `pressRelease`, `colorChange` | alpha, color | unchanged: no movement |
+| Selection | `switchToggle`, `segmentMove`, `selectionMove`, `selectionScroll` | translation of the mark, its width | jumps (`orSnap`) |
+| Content reveal | `revealResize`, `chevronTurn` | height, rotation of the chevron | fade, or a jump for the chevron |
+| Navigation | `navigationPush`, `navigationPop`, `navigationSettle` | translation, the veil's alpha | `reducedFade` |
+| Modal | `sheetEnter`, `sheetExit`, `scrimIn`, `scrimOut`, `dialogFade`, `dialogRise`, `dialogResize`, `dialogShakeOut`, `dialogShakeBack` | translation, alpha, the dialog's height | `reducedFade`; no rise, resize or shake |
+| Gesture settle | `sheetSettle`, `navigationSettle` | translation | unchanged: the finger moves it |
+| Loading | `progressChange`, `spinnerTurn` | the fill, rotation | unchanged: they carry information |
+
+- Size and layout animate only where the size itself is the change: an accordion that opens, a dialog whose content
+  grows, the dots of a page control. Everything else moves by translation, alpha, rotation or color, read in the layer or
+  draw phase, so a frame of it recomposes and measures nothing.
+- A sheet, drawer or navigation move that the finger let go of settles with a critically damped spring of stiffness 300
+  (`sheetSettle`), which starts at the finger's speed and never overshoots. It replaces the 400 tween that the sheet used
+  for this before. The library's own: Base gives no motion for a release. Tune it on a phone with the "Motion lab" page.
+- A release closes a sheet or drawer when it is a fling faster than 125 per second toward the edge, or when the surface
+  moved past half of its size (`closesOnRelease`, the rule of Compose's anchored drag). The library's own.
+- Sheet anchors follow the window, the keyboard, the content height and the detents: each change moves them, and the
+  sheet keeps its detent. A drag that turns around halfway keeps following the finger.
 
 ### Callbacks of long-lived handlers
 

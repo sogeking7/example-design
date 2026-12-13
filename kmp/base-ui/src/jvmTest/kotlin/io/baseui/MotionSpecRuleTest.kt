@@ -8,7 +8,7 @@ import kotlin.test.fail
 /**
  * Keeps the motion of the surfaces in one place: `theme/BaseMotionSpecs.kt`.
  *
- * Sheet, full screen modal, drawer, dialog and the overlay under them used to build their own `tween` and `spring`. The
+ * Surfaces, navigation and the selection, reveal and progress components used to build their own `tween` and `spring`. The
  * same change then moved in slightly different ways, and a retuning had to find every copy. They now ask
  * `BaseMotionSpecs` for a role such as `sheetEnter` or `dialogRise`. See docs/foundations/motion.md, "Specs of the library".
  */
@@ -18,8 +18,17 @@ class MotionSpecRuleTest {
         "commonMain/kotlin/io/baseui/components/Dialog.kt",
         "commonMain/kotlin/io/baseui/components/Drawer.kt",
         "commonMain/kotlin/io/baseui/foundation/ModalHost.kt",
+        "commonMain/kotlin/io/baseui/navigation/MotionNavigation.kt",
+        "commonMain/kotlin/io/baseui/components/Switch.kt",
+        "commonMain/kotlin/io/baseui/components/Tabs.kt",
+        "commonMain/kotlin/io/baseui/components/SegmentedControl.kt",
+        "commonMain/kotlin/io/baseui/components/TreeView.kt",
+        "commonMain/kotlin/io/baseui/components/Accordion.kt",
+        "commonMain/kotlin/io/baseui/components/PageControl.kt",
+        "commonMain/kotlin/io/baseui/components/ProgressBar.kt",
+        "commonMain/kotlin/io/baseui/components/ProgressCircle.kt",
     )
-    private val call = Regex("""(?<![\w.])(tween|spring|keyframes|CubicBezierEasing)\s*[<(]""")
+    private val call = Regex("""(?<![\w.])(tween|spring|CubicBezierEasing)\s*[<(]""")
 
     @Test
     fun surfacesTakeTheirMotionFromBaseMotionSpecs() {

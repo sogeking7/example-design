@@ -1,8 +1,6 @@
 package io.baseui.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -44,7 +42,7 @@ import io.baseui.foundation.baseIndication
 import io.baseui.foundation.focusRing
 import io.baseui.foundation.says
 import io.baseui.theme.BaseBreakpoints
-import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import kotlin.math.min
@@ -90,7 +88,7 @@ public fun Tabs(
     val position by animateFloatAsState(
         selected.coerceIn(tabs.indices).toFloat(),
         // Base's motion page: a change of position and size takes 500 ms, accelerate/decelerate.
-        if (reduced) snap() else tween(BaseMotion.timing500, easing = BaseMotion.easeAccelerateDecelerate),
+        BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.selectionMove()),
         label = "tab",
     )
     BoxWithConstraints(modifier.fillMaxWidth().background(c.backgroundPrimary)) {
@@ -103,7 +101,7 @@ public fun Tabs(
             val start = lead + widths.take(selected).sum()
             val center = start + widths.getOrElse(selected) { 0 } / 2 - room / 2
             val target = center.coerceIn(0, scroll.maxValue.coerceAtLeast(0))
-            if (reduced) scroll.scrollTo(target) else scroll.animateScrollTo(target, tween(BaseMotion.timing200))
+            if (reduced) scroll.scrollTo(target) else scroll.animateScrollTo(target, BaseMotionSpecs.selectionScroll())
         }
         Layout(
             content = {
