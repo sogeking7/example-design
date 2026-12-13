@@ -202,7 +202,9 @@ Motion: 400 ms along the vertical axis. In with cubic-bezier(0.23, 1, 0.32, 1), 
 ## Behavior
 
 - Drag the sheet or tap the grabber to change its height. A tap goes to the next height and starts again at the lowest.
-- After a drag it rests at the closest height. A long drag from collapsed can skip the middle.
+- After a drag it goes as Telegram's sheets: a fling of 3500 px/s or more goes on to the next height in its direction,
+  or closes it; a slower release goes on to the closest height once it moved 0.8 cm (50) from where it rested, and comes
+  back otherwise. A long drag from collapsed can skip the middle.
 - While the sheet can still grow, a swipe up on the content makes it higher. After that the content scrolls and the header
   stays in place.
 - A swipe down on content that is at its top makes the sheet lower.

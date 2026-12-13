@@ -47,13 +47,14 @@ class GestureMotionTest {
     }
 
     @Test
-    fun aReleaseClosesByFlingOrPastHalf() {
-        val threshold = 300f
-        assertTrue(closesOnRelease(moved = 10f, size = 400f, velocity = 500f, velocityThreshold = threshold))
-        assertFalse(closesOnRelease(moved = 390f, size = 400f, velocity = -500f, velocityThreshold = threshold))
-        assertTrue(closesOnRelease(moved = 201f, size = 400f, velocity = 0f, velocityThreshold = threshold))
-        assertFalse(closesOnRelease(moved = 199f, size = 400f, velocity = 0f, velocityThreshold = threshold))
-        assertFalse(closesOnRelease(moved = 0f, size = 0f, velocity = 10_000f, velocityThreshold = threshold))
+    fun aReleaseCompletesPastAThirdOrByAFastFling() {
+        // Telegram's rule: past a third of the way, or a fling of 3500 px/s that goes mostly toward the edge.
+        assertTrue(closesOnRelease(moved = 10f, size = 400f, velocity = 3600f))
+        assertFalse(closesOnRelease(moved = 10f, size = 400f, velocity = 3000f))
+        assertFalse(closesOnRelease(moved = 10f, size = 400f, velocity = 3600f, crossVelocity = 5000f))
+        assertTrue(closesOnRelease(moved = 134f, size = 400f, velocity = -2000f))
+        assertFalse(closesOnRelease(moved = 132f, size = 400f, velocity = 0f))
+        assertFalse(closesOnRelease(moved = 0f, size = 0f, velocity = 10_000f))
     }
 
     @Test
@@ -119,18 +120,20 @@ class GestureMotionTest {
     }
 
     @Test
-    fun pushPopPushTurnsBackWithoutAStuckMove() = runComposeUiTest {
+    fun aPushOrPopWhileScreensMoveIsIgnored() = runComposeUiTest {
+        // Telegram: a second tap during a transition opens nothing, and back waits for the move to end.
         lateinit var nav: MotionNavigationState<String>
         setBackContent {
             nav = rememberMotionNavigationState("List")
             Host(nav)
         }
         mainClock.autoAdvance = false
-        runOnIdle { nav.push("Detail") }
-        mainClock.advanceTimeBy(150)
-        runOnIdle { nav.pop() }
-        mainClock.advanceTimeBy(80)
-        runOnIdle { nav.push("Detail") }
+        runOnIdle { assertTrue(nav.push("Detail")) }
+        mainClock.advanceTimeBy(48)
+        runOnIdle {
+            assertFalse(nav.push("Other"))
+            assertFalse(nav.pop())
+        }
         mainClock.autoAdvance = true
         waitForIdle()
         assertNull(nav.transition)

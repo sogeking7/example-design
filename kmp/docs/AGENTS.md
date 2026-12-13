@@ -93,7 +93,9 @@ fun App() {
 - MUST open every window of the library with `animateTransition = false` (`FullScreenWindow` in `skikoMain`). Compose
   otherwise scales and fades the whole window on iOS, the overlay included, over the library's own motion.
   `PressFeedbackRuleTest` guards it.
-- MUST NOT add movement, shadows or colors that the guides do not name.
+- MUST NOT add movement, shadows or colors that the guides do not name. The one exception is motion: navigation, surfaces
+  and gestures move with the feel of Telegram, the owner's decision of 2026-12-13. Take their values from
+  [The feel of Telegram](foundations/motion.md#the-feel-of-telegram), not from Base's motion page.
 - When you change the library: a component MUST take its motion from `BaseMotionSpecs`, read a value that changes every
   frame in the layer or draw phase, and read callbacks of a handler that outlives a recomposition through
   `rememberUpdatedState`. See [Motion](foundations/motion.md#specs-of-the-library) and

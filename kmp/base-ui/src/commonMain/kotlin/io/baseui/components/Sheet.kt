@@ -1,12 +1,15 @@
 package io.baseui.components
 
+import kotlin.math.abs
+import androidx.compose.animation.core.exponentialDecay
+import androidx.compose.foundation.gestures.snapping.snapFlingBehavior
+import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.Orientation
@@ -162,7 +165,7 @@ public class SheetState internal constructor(initial: SheetDetent) {
     /** Moves the sheet to another of its detents. */
     public suspend fun moveTo(detent: SheetDetent) {
         this.detent = detent
-        drag.animateTo(SheetValue.At(detent), BaseMotionSpecs.sheetSettle())
+        drag.animateTo(SheetValue.At(detent), BaseMotionSpecs.sheetEnter())
     }
 }
 
@@ -320,7 +323,7 @@ private fun SheetSurface(
                             scope.launch {
                                 // The app may keep it open, to ask first for example. Then it has to come back.
                                 delay(BaseMotion.timing200.toLong())
-                                if (currentVisible) state.drag.animateTo(SheetValue.At(state.detent), BaseMotionSpecs.sheetSettle())
+                                if (currentVisible) state.drag.animateTo(SheetValue.At(state.detent), BaseMotionSpecs.sheetSettle(density))
                             }
                         }
                         is SheetValue.At -> state.detent = value.detent
@@ -340,11 +343,17 @@ private fun SheetSurface(
                         IntOffset(0, (if (reduced) rest else rest + (height - rest) * entrance).roundToInt())
                     }
                     .graphicsLayer { alpha = if (reduced) 1 - entrance else 1f }
-                    .nestedScroll(remember(state) { sheetScroll(state) })
+                    .nestedScroll(remember(state, density) { sheetScroll(state, density) })
                     .anchoredDraggable(
                         state = state.drag,
                         orientation = Orientation.Vertical,
-                        flingBehavior = AnchoredDraggableDefaults.flingBehavior(state.drag, animationSpec = BaseMotionSpecs.sheetSettle()),
+                        flingBehavior = remember(state, density) {
+                            snapFlingBehavior(
+                                snapLayoutInfoProvider = SheetRelease(state, density),
+                                decayAnimationSpec = exponentialDecay(),
+                                snapAnimationSpec = BaseMotionSpecs.sheetSettle(density),
+                            )
+                        },
                     )
                     .baseShadow(BaseElevation.ShallowAbove, shape)
                     .clip(shape)
@@ -397,12 +406,13 @@ private fun SheetBack(state: SheetState, enabled: Boolean, onDismiss: () -> Unit
     // Hosts without a dispatcher, such as some previews, keep the back handling of the window.
     if (LocalNavigationEventDispatcherOwner.current == null) return
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
     val back = rememberNavigationEventState(SheetBackInfo)
     // Where the sheet rested when the swipe began. NaN while nobody swipes.
     var from by remember { mutableFloatStateOf(Float.NaN) }
     fun settle(to: SheetValue) {
         from = Float.NaN
-        scope.launch { state.drag.animateTo(to, BaseMotionSpecs.sheetSettle()) }
+        scope.launch { state.drag.animateTo(to, BaseMotionSpecs.sheetSettle(density)) }
     }
     NavigationBackHandler(
         state = back,
@@ -433,8 +443,46 @@ private fun Modifier.keepBottomVisible(hidden: () -> Float): Modifier = layout {
     layout(placeable.width, constraints.maxHeight) { placeable.place(0, 0) }
 }
 
+/**
+ * Where a sheet goes when the finger lets go of it, by Telegram's rule for its sheets: a fling of 3500 px/s or more goes
+ * on to the next height in its direction, or closes the sheet; a slower release goes on once the sheet moved 0.8 cm (50)
+ * from the height it rested at, and comes back otherwise. Compose's own rule, 125 dp/s and half the way, closed sheets
+ * on the slightest flick.
+ */
+internal fun releaseTarget(state: SheetState, density: Density, velocity: Float): SheetValue {
+    val drag = state.drag
+    val anchors = drag.anchors
+    val offset = drag.offset
+    val settled = drag.settledValue
+    if (offset.isNaN()) return settled
+    val far = with(density) { BaseMotionSpecs.SheetDismissDistance.toPx() }
+    val rest = anchors.positionOf(settled)
+    return when {
+        // Down is toward larger offsets: lower heights and then closed.
+        velocity >= BaseMotionSpecs.FlingVelocity -> anchors.closestAnchor(offset, searchUpwards = true) ?: anchors.closestAnchor(offset)
+        velocity <= -BaseMotionSpecs.FlingVelocity -> anchors.closestAnchor(offset, searchUpwards = false) ?: anchors.closestAnchor(offset)
+        rest.isNaN() || abs(offset - rest) <= far -> settled
+        else -> {
+            val nearest = anchors.closestAnchor(offset)
+            if (nearest != null && nearest != settled) nearest else anchors.closestAnchor(rest + if (offset > rest) 1f else -1f, searchUpwards = offset > rest)
+        }
+    } ?: settled
+}
+
+/** Tells the fling of [Modifier.anchoredDraggable] where [releaseTarget] sends the sheet. */
+private class SheetRelease(private val state: SheetState, private val density: Density) : SnapLayoutInfoProvider {
+    override fun calculateApproachOffset(velocity: Float, decayOffset: Float): Float = 0f
+
+    override fun calculateSnapOffset(velocity: Float): Float {
+        val drag = state.drag
+        val offset = drag.offset
+        if (offset.isNaN()) return 0f
+        return drag.anchors.positionOf(releaseTarget(state, density, velocity)) - offset
+    }
+}
+
 /** Lets a drag on the content first expand the sheet, and shrink it once the content is at its top. */
-private fun sheetScroll(state: SheetState) = object : NestedScrollConnection {
+private fun sheetScroll(state: SheetState, density: Density) = object : NestedScrollConnection {
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
         if (available.y < 0 && source == NestedScrollSource.UserInput) consume(available.y) else Offset.Zero
 
@@ -445,7 +493,7 @@ private fun sheetScroll(state: SheetState) = object : NestedScrollConnection {
         val rest = state.drag.offset
         val moved = !rest.isNaN() && rest > state.drag.anchors.minPosition()
         if (!moved) return Velocity.Zero
-        state.drag.settle(BaseMotionSpecs.sheetSettle())
+        state.drag.animateTo(releaseTarget(state, density, available.y), BaseMotionSpecs.sheetSettle(density))
         return available
     }
 

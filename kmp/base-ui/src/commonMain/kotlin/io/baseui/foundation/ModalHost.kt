@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.input.pointer.pointerInput
 import io.baseui.theme.BaseElevatedTheme
@@ -39,6 +40,9 @@ internal expect fun FullScreenWindow(onDismissRequest: () -> Unit, content: @Com
  * @param modal false draws it in place, inside the layout around, and keeps the screen behind usable. Then there is no scrim.
  * @param scrim dims the screen behind and closes on tap, when [dismissOnClickOutside] allows it.
  * @param elevated whether the surface floats over the content, see [BaseElevatedTheme].
+ * @param dialogDim the darker dim of a dialog, with its own timing, in place of the lighter one of a sheet.
+ * @param scrimPresence how much of the scrim shows on top of its fade, from 1 down to 0, read while it draws: a surface that
+ *   a finger moves toward its edge lightens the scrim with it, as Telegram's screens do.
  */
 @Composable
 internal fun ModalHost(
@@ -48,8 +52,9 @@ internal fun ModalHost(
     elevated: Boolean = true,
     dismissOnClickOutside: Boolean = true,
     dismissOnBack: Boolean = true,
-    scrimFadeInMillis: Int = BaseMotion.timing200,
+    dialogDim: Boolean = false,
     modal: Boolean = true,
+    scrimPresence: () -> Float = FullPresence,
     content: @Composable BoxScope.(Transition<Boolean>) -> Unit,
 ) {
     // The window and the scrim's pointer coroutine outlive a recomposition: they must call the request of the latest one,
@@ -64,12 +69,20 @@ internal fun ModalHost(
         val transition = rememberTransition(state, label = "modal")
         Box(Modifier.fillMaxSize()) {
             if (scrim && modal) {
-                val alpha by transition.animateFloat({ if (targetState) BaseMotionSpecs.scrimIn(scrimFadeInMillis) else BaseMotionSpecs.scrimOut() }) { if (it) 1f else 0f }
-                val color = BaseTheme.colors.backgroundOverlay
+                // Telegram's dims: black of 0.5 behind a dialog, in and out over 220; black of 51 in 255 behind a sheet or
+                // drawer, which comes with the sheet in 400 and goes with it in 250.
+                val alpha by transition.animateFloat({
+                    when {
+                        dialogDim -> BaseMotionSpecs.dialogDim()
+                        targetState -> BaseMotionSpecs.scrimIn()
+                        else -> BaseMotionSpecs.scrimOut()
+                    }
+                }) { if (it) 1f else 0f }
+                val color = Color.Black.copy(alpha = if (dialogDim) BaseMotionSpecs.DialogDimAlpha else BaseMotionSpecs.SheetDimAlpha)
                 Spacer(
                     Modifier
                         .fillMaxSize()
-                        .drawBehind { drawRect(color, alpha = alpha) }
+                        .drawBehind { drawRect(color, alpha = alpha * scrimPresence().coerceIn(0f, 1f)) }
                         .pointerInput(Unit) { detectTapGestures { if (currentOutside) currentDismiss() } },
                 )
             }
@@ -87,3 +100,5 @@ internal fun ModalHost(
         }
     }
 }
+
+private val FullPresence: () -> Float = { 1f }

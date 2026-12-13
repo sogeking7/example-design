@@ -156,18 +156,15 @@ The container has the same color in all states.
 
 | Message | Time on the screen |
 |---|---|
-| 1 line | 3000 ms |
-| 2 lines | 5000 ms |
-| 3 lines | 7000 ms (the maximum) |
+| 1 line, no button | 1500 ms |
+| 2 lines or more, or a button | 2750 ms |
 
-- It comes in from the top and leaves the same way, over 1000 ms, quintic ease-out. The library leaves faster: in 400 ms when
-  the time is over, in 200 ms after a swipe or a tap.
-- It also fades in over 200 ms, linear, as Base's Motion page pairs position and opacity. It fades out over the time it
-  takes to leave, the library's own: that page leaves with a fade only, the snackbar page with a slide only.
-- The next snackbar starts to come in only when the one before it has left. Base's Motion page: elements never overlap
-  while moving, and incoming ones do not fade up on top of ones that fade out.
-- The library picks the time by the number of lines. With a button it always takes 7000 ms, and Android adds time for
-  people who asked for more. Leave `durationMillis` out.
+The owner's decision of 2026-12-13: the snackbar moves and times itself as Telegram's bulletins, not as Base's page,
+which gives 3000, 5000 and 7000 ms, a slide of 1000 ms and one snackbar after another.
+
+- It springs in from the top, damping 0.8 and stiffness 400, and leaves the same way in 175 ms, ease in quad.
+- A new snackbar sends the one on screen away at once: they pass each other.
+- A finger that holds it stops its clock. Android adds time for people who asked for more. Leave `durationMillis` out.
 
 Web only: it can also sit at the bottom or in a corner, 16 from the edge.
 
@@ -176,9 +173,9 @@ The library follows the snackbar page.
 
 ## Behavior
 
-- It goes away when its time is over, when the person swipes it up, or when they tap its button.
-- Only a swipe up closes it: 60 dp far, or faster than 800 dp per second (the library's own; Base only says people can
-  swipe it away). A shorter swipe springs back in 500 ms, quintic ease-out, Base's timing for snapping after a drag.
+- It goes away when its time is over, when the person swipes it to either side, or when they tap its button.
+- A sideways fling faster than 2000 px per second throws it away; a release past a third of its width lets it slide out
+  in 200 ms; a shorter swipe brings it back in 200 ms. Telegram's rule.
 - It floats over the content and does not block it.
 - It stays when the person goes forward or back to another screen.
 - Sheets, dialogs and full-screen modals cover it, because they are windows of their own. Close them first, then show it.

@@ -1,24 +1,20 @@
 package io.baseui.foundation.gesture
 
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
+import io.baseui.theme.BaseMotionSpecs
 
 /**
- * Whether a surface that the finger moved toward its closing edge closes when the finger lifts.
+ * Whether a surface or screen that the finger moved toward its closing edge goes all the way when the finger lifts.
  *
- * A fling decides by its direction: faster than [velocityThreshold] toward the edge closes, faster away keeps it open.
- * A slow release closes once the surface moved past half of its [size]. The library's own rule, the one that Compose's
- * anchored drag uses for the sheet: Base gives none.
+ * Telegram's rule for its swipe back, which the owner chose for the whole library on 2026-12-13: it completes once it
+ * moved past a third of its [size], or when the finger flings it toward the edge faster than 3500 pixels per second. A
+ * fling away from the edge does not stop one that is past the third.
  *
- * @param moved how far the surface moved toward its edge, from 0 (at rest) to [size].
+ * @param moved how far it moved toward its edge, from 0 (at rest) to [size].
  * @param velocity the speed of the finger at the release toward the edge, in pixels per second. Negative is away from it.
+ * @param crossVelocity the speed across, in pixels per second: a fling counts only when it is mostly toward the edge.
  */
-internal fun closesOnRelease(moved: Float, size: Float, velocity: Float, velocityThreshold: Float): Boolean = when {
+internal fun closesOnRelease(moved: Float, size: Float, velocity: Float, crossVelocity: Float = 0f): Boolean = when {
     size <= 0f -> false
-    velocity >= velocityThreshold -> true
-    velocity <= -velocityThreshold -> false
-    else -> moved > size / 2f
+    moved >= size * BaseMotionSpecs.SwipeCompleteFraction -> true
+    else -> velocity >= BaseMotionSpecs.FlingVelocity && velocity > kotlin.math.abs(crossVelocity)
 }
-
-/** The speed above which a release counts as a fling: 125 per second, as Compose's anchored drag has it. */
-internal fun Density.flingThreshold(): Float = 125.dp.toPx()

@@ -90,11 +90,12 @@ Leave room for the close button: keep the title clear of the top end corner.
   button does.
 - Content taller than the panel scrolls inside it. The panel keeps it above the keyboard and clear of the system bars.
 - In right-to-left layouts start and end swap sides.
-- The panel follows a finger that drags it toward its edge. A fling toward the edge, or a release past half of its width,
-  calls `onDismissRequest`; a shorter drag springs back. The back swipe of Android and the edge swipe of iOS move it the
+- The panel follows a finger that drags it toward its edge, and the scrim lightens with it. A fling of 3500 px/s toward
+  the edge, or a release past a third of its width, calls `onDismissRequest`; a shorter drag goes back. A tick of haptics
+  marks the third. The back swipe of Android and the edge swipe of iOS move it the
   same way: completing the swipe closes it, cancelling brings it back. If the app keeps it open, it comes back after 200.
-  The library's own: Base gives no gesture for the drawer. The thresholds are those of the sheet, see
-  [Motion](../foundations/motion.md#specs-of-the-library).
+  The library's own: Base gives no gesture for the drawer. The thresholds are Telegram's swipe back, see
+  [Motion](../foundations/motion.md#the-feel-of-telegram).
 
 ## Accessibility
 

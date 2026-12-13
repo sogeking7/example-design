@@ -101,11 +101,11 @@ AnimatedContent(price, transitionSpec = { transitions.loaded() }) { loaded ->
 
 ### A stack with the back swipe: `MotionNavHost`
 
-The library's own: Base gives the drill transition, not a navigation stack. `MotionNavHost` keeps a stack and plays
-`drillForward` and `drillBack` from one progress value, so the back swipe of Android and the edge swipe of iOS can drive
-it with the finger: the screen on top follows the swipe, the one below comes back under its veil, and lifting the finger
-completes or cancels the pop. A pop during a push, or a push of the same screen during its pop, turns back from where the
-screens are, at their speed. Both screens get the opaque background of the theme. Screens below keep their saved state.
+The library's own: Base gives the drill transition, not a navigation stack. `MotionNavHost` keeps a stack and moves with
+the feel of Telegram (the owner's decision of 2026-12-13): a push or a pop is short, and a swipe back from anywhere on the
+screen takes the screen on top along with the finger. The back swipe of Android and the edge swipe of iOS drive the same
+swipe. As in Telegram, a push or a pop while screens move is ignored and returns false. Both
+screens get the opaque background of the theme. Screens below keep their saved state.
 
 ```kotlin
 sealed interface Screen {
@@ -125,8 +125,13 @@ fun TripsFlow() {
 }
 ```
 
-- Push 500 and pop 400, accelerate/decelerate, as `drillForward` and `drillBack`. A released swipe and a move that turns
-  back settle with `navigationSettle`, a spring without bounce that keeps the finger's speed (the library's own).
+- Push and pop: the screen on top moves 48 and fades, in 150, decelerate, as `drillForward` and `drillBack`.
+- Swipe back: starts after 0.4 cm mostly sideways, anywhere on the screen. A part inside that scrolls sideways, such as
+  a pager, a slider or a carousel, takes the drag first. The screen below lightens from a dim of 38%, a shadow marks the
+  leaving edge, and a tick of haptics marks the third of the width. Lifting the finger completes the pop past that third
+  or with a fling of 3500 px/s, else the screen goes back. See [Motion](motion.md#the-feel-of-telegram).
+- The screen below can follow a swipe back, as Telegram's screens do with `onSlideProgress`: read
+  `LocalNavigationSlide.current.progress()` in a draw or layer lambda, 0 while covered, 1 once the screen above is gone.
 - With reduced motion the screen on top fades over 100, also while the finger drives it.
 - `nav.transition` and `nav.transitionProgress` let a header follow the move. Read the progress in a draw or layer lambda.
 - The stack lives in memory: it does not survive the process being killed. Keep the route in your own saved state if it
@@ -134,25 +139,24 @@ fun TripsFlow() {
 
 ## Specs
 
-Accelerate/decelerate is the curve 0.83, 0, 0.17, 1. Times are in milliseconds. Directions are for left-to-right languages and turn around in right-to-left ones. That turn is the library's own: the transition and motion pages of Base do not mention right-to-left.
+Times are in milliseconds. Drills and slides have the feel of Telegram, the owner's decision of 2026-12-13; Base's
+values are kept beside them. Directions are for left-to-right languages and turn around in right-to-left ones. That turn is the library's own: the transition and motion pages of Base do not mention right-to-left.
 
 | Transition | What moves | Motion |
 |---|---|---|
 | Context change | old content | fades out 0 to 100, linear |
 | | new content or its placeholders | fades in 200 to 400, linear |
 | | parts that stay, such as the bottom navigation | do not change |
-| Drill forward | old screen | moves half a width to the left, 500 accelerate/decelerate |
-| | overlay on the old screen | black 0 to 12% in the first 250, linear |
-| | new screen | enters from the right over the old one, 500 accelerate/decelerate |
-| | content of the new screen | fades in 150 to 350 |
-| Drill back | both screens | return the same way, 400 accelerate/decelerate |
-| | overlay | 12% to 0 in the first 250 |
+| Drill forward | old screen | stays still. Base: moves half a width to the left under a veil, 500 |
+| | new screen | comes 48 from the right and fades in, 150 decelerate. Base: the whole width in 500 |
+| | content of the new screen | fades in 150 to 350, with `drillContentEnter` |
+| Drill back | screen that leaves | moves 48 to the right and fades out, 150 decelerate. Base: 400 |
 | | content of the screen that leaves | fades out 150 to 250 |
-| Slide, after a tap | both screens | move side by side, 500 accelerate/decelerate |
+| Slide, after a tap | both screens | move side by side, 250 decelerate. Base: 500 accelerate/decelerate |
 | | both contents | old fades out and new fades in, 150 to 300, linear |
 | Slide, while dragging | both screens | follow the finger |
 | | new content | fades in over the first 150 of the drag |
-| Slide, after the finger lifts | the nearest screen | snaps to the center, 400 decelerate (0.22, 1, 0.36, 1) |
+| Slide, after the finger lifts | the nearest screen | snaps to the center, 250 decelerate. Base: 400 |
 | | old content | fades out 150 to 300, linear |
 | Loaded | content | fades in over 500, linear |
 

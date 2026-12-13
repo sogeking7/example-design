@@ -1,5 +1,7 @@
 package io.baseui.components
 
+import io.baseui.theme.BaseMotionSpecs
+import io.baseui.foundation.LocalPopupReveal
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
@@ -146,6 +148,7 @@ public class MenuScope internal constructor(
         Row(
             modifier = modifier
                 .fillMaxWidth()
+                .cascadeIn()
                 .then(
                     when {
                         !selected -> Modifier
@@ -529,6 +532,7 @@ internal fun MenuPopup(
         alignStart = true,
         matchAnchorWidth = matchAnchorWidth,
         focusable = focusable,
+        unfolds = true,
     ) {
         MenuEdges {
             Column(if (matchAnchorWidth) Modifier else Modifier.widthIn(min = 200.dp, max = 320.dp).width(IntrinsicSize.Max)) {
@@ -589,6 +593,31 @@ private fun Modifier.pickedOutline(color: Color): Modifier {
             )
         }
         drawPath(path, color)
+    }
+}
+
+/**
+ * Brings an option in as Telegram's menus do, once its menu unfolds: it comes down 6 and fades in, in its turn after the
+ * options above it. Read in the layer, so it moves nothing and recomposes nothing.
+ */
+@Composable
+private fun Modifier.cascadeIn(): Modifier {
+    val reveal = LocalPopupReveal.current ?: return this
+    val box = LocalMenuBox.current
+    val own = remember { mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy()) }
+    return onPlaced { own.value = it }.graphicsLayer {
+        if (reveal.closing()) return@graphicsLayer
+        val outer = box?.coordinates
+        val me = own.value
+        if (outer == null || me == null || !outer.isAttached || !me.isAttached || outer.size.height == 0) return@graphicsLayer
+        val bounds = outer.localBoundingBoxOf(me, clipBounds = false)
+        val count = (outer.size.height / maxOf(size.height, 1f)).coerceAtLeast(1f)
+        // From the anchor's side outward: from the top below the anchor, from the bottom above it.
+        val position = (if (reveal.fromBelow) outer.size.height - bounds.bottom else bounds.top) / maxOf(size.height, 1f)
+        val at = BaseMotionSpecs.cascade(reveal.progress(), position, count)
+        val rise = BaseMotionSpecs.MenuOptionRise.toPx() * (1f - at)
+        translationY = if (reveal.fromBelow) rise else -rise
+        alpha = at
     }
 }
 

@@ -1,6 +1,9 @@
 package io.baseui.foundation
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -14,10 +17,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -35,6 +40,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -53,6 +59,7 @@ import androidx.compose.ui.window.PopupProperties
 import io.baseui.theme.BaseElevatedTheme
 import io.baseui.theme.BaseElevation
 import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.baseShadow
 import io.baseui.theme.linear
@@ -82,6 +89,9 @@ private val ScreenMargin = 16.dp
  * @param dismissOnClickOutside whether a tap elsewhere closes it.
  * @param rises fades in fast and moves by 8 toward the anchor at the same time, as popovers do. With reduced motion it only
  *   fades in, in 100 ms.
+ * @param unfolds opens as Telegram's popup menus: the box unfolds from the side of the anchor while it fades in, over 150
+ *   and 16 more for each of [options], and the options inside come in one after another (see [LocalPopupReveal]). It
+ *   closes in 150, moving 5 back toward the anchor while it fades out. With reduced motion it only fades.
  */
 @Composable
 internal fun AnchoredPopup(
@@ -99,6 +109,8 @@ internal fun AnchoredPopup(
     focusable: Boolean = true,
     dismissOnClickOutside: Boolean = true,
     rises: Boolean = false,
+    unfolds: Boolean = false,
+    options: Int = 5,
     content: @Composable () -> Unit,
 ) {
     val transition = remember { MutableTransitionState(false) }
@@ -130,9 +142,12 @@ internal fun AnchoredPopup(
             PopupSide.Start -> IntOffset(-right, 0)
             PopupSide.End -> IntOffset(right, 0)
         }
+        val reduced = BaseTheme.reducedMotion
         AnimatedVisibility(
             visibleState = transition,
             enter = when {
+                // The reveal is drawn by the box itself, from the progress below.
+                unfolds && !reduced -> EnterTransition.None
                 // Base's popover: opacity in 100 ms, linear, with 8 of movement in 400 ms, decelerating.
                 rises && !BaseTheme.reducedMotion ->
                     fadeIn(linear(BaseMotion.timing100)) +
@@ -141,8 +156,21 @@ internal fun AnchoredPopup(
                 rises -> fadeIn(linear(BaseMotion.timing100))
                 else -> fadeIn(linear(BaseMotion.timing200))
             },
-            exit = fadeOut(linear(BaseMotion.timing100)),
+            exit = if (unfolds && !reduced) fadeOut(tween(1, BaseMotion.timing150)) else fadeOut(linear(BaseMotion.timing100)),
         ) {
+            // How far a Telegram menu is open, 0 to 1: the box unfolds with it, the options take their part of it.
+            val reveal = if (unfolds && !reduced) {
+                this.transition.animateFloat(
+                    transitionSpec = {
+                        if (targetState == EnterExitState.Visible) BaseMotionSpecs.menuOpen(options) else BaseMotionSpecs.menuClose()
+                    },
+                    label = "reveal",
+                ) { if (it == EnterExitState.Visible) 1f else 0f }
+            } else {
+                null
+            }
+            val closing = { this.transition.targetState == EnterExitState.PostExit }
+            val fromBelow = state.side == PopupSide.Top
             val width = with(density) { state.anchorWidth.toDp() }
             val body = @Composable { color: Color ->
                 Box(
@@ -150,6 +178,29 @@ internal fun AnchoredPopup(
                         .then(if (isApplePlatform) Modifier else Modifier.softEdges())
                         .padding(horizontal = SideBleed, vertical = Bleed)
                         .then(if (matchAnchorWidth && state.anchorWidth > 0) Modifier.width(width) else Modifier)
+                        .then(
+                            if (reveal == null) {
+                                Modifier
+                            } else {
+                                Modifier.graphicsLayer {
+                                    val p = reveal.value
+                                    alpha = p
+                                    if (closing()) {
+                                        val back = BaseMotionSpecs.MenuCloseShift.toPx() * (1f - p)
+                                        translationY = if (fromBelow) back else -back
+                                    }
+                                }.drawWithContent {
+                                    if (closing()) {
+                                        drawContent()
+                                    } else {
+                                        // The box unfolds from its anchor's side: only the part that is open draws.
+                                        val open = size.height * reveal.value
+                                        if (fromBelow) clipRect(top = size.height - open) { this@drawWithContent.drawContent() }
+                                        else clipRect(bottom = open) { this@drawWithContent.drawContent() }
+                                    }
+                                }
+                            },
+                        )
                         .baseShadow(elevation, shape)
                         .drawBehind { if (pointer) drawPointer(state, color) }
                         .clip(shape)
@@ -158,10 +209,23 @@ internal fun AnchoredPopup(
                     propagateMinConstraints = matchAnchorWidth,
                 ) { content() }
             }
-            if (fill != null) body(fill) else BaseElevatedTheme { body(BaseTheme.colors.backgroundPrimary) }
+            val provided = remember(reveal) {
+                reveal?.let { r -> PopupReveal({ r.value }, closing, fromBelow) }
+            }
+            CompositionLocalProvider(LocalPopupReveal provides provided) {
+                if (fill != null) body(fill) else BaseElevatedTheme { body(BaseTheme.colors.backgroundPrimary) }
+            }
         }
     }
 }
+
+/**
+ * How far a popup that [AnchoredPopup] unfolds is open, for the parts inside that come in one after another, as the
+ * options of a menu. Read [progress] while drawing. [closing] is true while it leaves, then the parts do not move alone.
+ */
+internal class PopupReveal(val progress: () -> Float, val closing: () -> Boolean, val fromBelow: Boolean)
+
+internal val LocalPopupReveal = staticCompositionLocalOf<PopupReveal?> { null }
 
 /** Fades the shadow out before the window around a popup cuts it off. The pointer stays whole. */
 private fun Modifier.softEdges(): Modifier = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {

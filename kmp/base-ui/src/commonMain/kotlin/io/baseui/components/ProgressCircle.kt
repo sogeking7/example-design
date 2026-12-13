@@ -216,15 +216,33 @@ internal fun SpinnerRing(
     stroke: Dp,
     color: Color,
     trackColor: Color,
-    durationMillis: Int = BaseMotion.timing1000,
 ) {
-    val angle by rememberInfiniteTransition(label = "spinner")
-        .animateFloat(0f, 360f, infiniteRepeatable(BaseMotionSpecs.spinnerTurn(durationMillis)), label = "angle")
+    // Telegram's spinner: the arc turns once in 2000 while it grows from 4° to 270° in 500 (accelerate) and shrinks back
+    // from its tail in 500 (decelerate). Each shrink starts 270° further on, so after 4000 all comes back where it began.
+    val time by rememberInfiniteTransition(label = "spinner")
+        .animateFloat(0f, SpinnerLoop, infiniteRepeatable(BaseMotionSpecs.spinnerTurn(SpinnerLoop.toInt())), label = "time")
     Canvas(modifier.size(diameter)) {
         val width = stroke.toPx()
         val arc = Size(size.width - width, size.height - width)
         val topLeft = Offset(width / 2, width / 2)
         drawArc(trackColor, 0f, 360f, false, topLeft, arc, style = Stroke(width))
-        drawArc(color, angle - 90f, 90f, false, topLeft, arc, style = Stroke(width))
+        val t = time
+        val cycle = (t / 1000f).toInt()
+        val inCycle = t - cycle * 1000f
+        val growing = inCycle < 500f
+        val turned = 360f * t / BaseMotionSpecs.SpinnerTurnMillis + 270f * (cycle + if (growing) 0 else 1)
+        val sweep = if (growing) {
+            val u = inCycle / 500f
+            4f + 266f * u * u
+        } else {
+            val u = (inCycle - 500f) / 500f
+            4f - 270f * (1f - u) * (1f - u)
+        }
+        // A negative sweep runs back from its start: draw it forward from its other end.
+        val start = if (sweep < 0f) turned + sweep else turned
+        drawArc(color, start - 90f, kotlin.math.abs(sweep), false, topLeft, arc, style = Stroke(width))
     }
 }
+
+/** The time of one loop of [SpinnerRing], after which it looks as it started: 4 cycles of growth and shrink. */
+private const val SpinnerLoop = 4000f

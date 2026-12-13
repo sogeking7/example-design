@@ -72,11 +72,11 @@ public fun Switch(
     val position by animateFloatAsState(if (checked) 1f else 0f, BaseMotionSpecs.orSnap(BaseTheme.reducedMotion, BaseMotionSpecs.switchToggle()))
     val track by animateColorAsState(
         if (!enabled) c.backgroundStateDisabled else if (checked && wide) c.backgroundInversePrimary else c.backgroundTertiary,
-        BaseMotionSpecs.colorChange(),
+        BaseMotionSpecs.orSnap(BaseTheme.reducedMotion, BaseMotionSpecs.switchToggle()),
     )
     val knob by animateColorAsState(
         if (!enabled) c.contentStateDisabled else if (checked && !wide) c.contentPrimary else c.contentInversePrimary,
-        BaseMotionSpecs.colorChange(),
+        BaseMotionSpecs.orSnap(BaseTheme.reducedMotion, BaseMotionSpecs.switchToggle()),
     )
     val silent = onCheckedChange == null && LocalStateSpoken.current
     SelectionControl(

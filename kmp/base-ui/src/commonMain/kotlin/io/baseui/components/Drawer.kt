@@ -38,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -50,9 +49,10 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Close
+import io.baseui.foundation.BaseHaptic
 import io.baseui.foundation.ModalHost
+import io.baseui.foundation.rememberBaseHaptics
 import io.baseui.foundation.gesture.closesOnRelease
-import io.baseui.foundation.gesture.flingThreshold
 import io.baseui.theme.BaseMotion
 import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseTheme
@@ -87,7 +87,20 @@ public fun Drawer(
 ) {
     val currentDismiss by rememberUpdatedState(onDismissRequest)
     val currentVisible by rememberUpdatedState(visible)
-    ModalHost(visible, onDismissRequest, modal = modal) { transition ->
+    // How far the panel has moved toward its edge, in pixels. The one source of the drag, the back swipe and the scrim:
+    // they write it or read it, nothing else moves the panel by hand. The exit slides on from where it is, so a release
+    // that closes never jumps.
+    val closing = remember { Animatable(0f) }
+    var panel by remember { mutableIntStateOf(0) }
+    LaunchedEffect(visible) { if (visible) closing.snapTo(0f) }
+    val haptics = rememberBaseHaptics()
+    ModalHost(
+        visible,
+        onDismissRequest,
+        modal = modal,
+        // The scrim lightens as the finger takes the panel away, as Telegram's does under a screen that leaves.
+        scrimPresence = { if (panel > 0) 1f - closing.value / panel else 1f },
+    ) { transition ->
         val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
         val sign = if ((side == DrawerSide.Start) == ltr) -1 else 1
         transition.AnimatedVisibility(
@@ -97,27 +110,21 @@ public fun Drawer(
             exit = slideOutHorizontally(BaseMotionSpecs.sheetExit()) { it * sign }.orFade(),
         ) {
             val scope = rememberCoroutineScope()
-            val density = LocalDensity.current
-            // How far the panel has moved toward its edge, in pixels. The one source of the drag and of the back swipe:
-            // both write it, the panel only reads it. The exit slides on from where it is, so a release that closes never
-            // jumps.
-            val closing = remember { Animatable(0f) }
-            var panel by remember { mutableIntStateOf(0) }
 
             fun close() {
                 currentDismiss()
                 scope.launch {
                     // The app may keep it open, to ask first for example. Then it comes back, as a sheet does.
                     delay(BaseMotion.timing200.toLong())
-                    if (currentVisible) closing.animateTo(0f, BaseMotionSpecs.sheetSettle())
+                    if (currentVisible) closing.animateTo(0f, BaseMotionSpecs.drawerCancel(panel.toFloat()))
                 }
             }
 
             fun release(velocity: Float) {
-                if (closesOnRelease(closing.value, panel.toFloat(), velocity, density.flingThreshold())) {
+                if (closesOnRelease(closing.value, panel.toFloat(), velocity)) {
                     close()
                 } else {
-                    scope.launch { closing.animateTo(0f, BaseMotionSpecs.sheetSettle(), initialVelocity = velocity) }
+                    scope.launch { closing.animateTo(0f, BaseMotionSpecs.drawerCancel(panel.toFloat())) }
                 }
             }
 
@@ -132,7 +139,12 @@ public fun Drawer(
                     .graphicsLayer { translationX = closing.value * sign }
                     .draggable(
                         state = rememberDraggableState { delta ->
-                            scope.launch { closing.snapTo((closing.value + delta * sign).coerceIn(0f, panel.toFloat())) }
+                            val before = closing.value
+                            val next = (before + delta * sign).coerceIn(0f, panel.toFloat())
+                            // A tick where a release starts to close it, either way across.
+                            val line = panel * BaseMotionSpecs.SwipeCompleteFraction
+                            if ((before < line) != (next < line)) haptics.perform(BaseHaptic.Threshold)
+                            scope.launch { closing.snapTo(next) }
                         },
                         orientation = Orientation.Horizontal,
                         onDragStopped = { velocity -> release(velocity * sign) },
@@ -175,7 +187,7 @@ private fun DrawerBack(closing: Animatable<Float, AnimationVector1D>, panel: Int
     NavigationBackHandler(
         state = back,
         isBackEnabled = enabled,
-        onBackCancelled = { scope.launch { closing.animateTo(0f, BaseMotionSpecs.sheetSettle()) } },
+        onBackCancelled = { scope.launch { closing.animateTo(0f, BaseMotionSpecs.drawerCancel(currentPanel.toFloat())) } },
         onBackCompleted = onClose,
     )
     LaunchedEffect(back) {

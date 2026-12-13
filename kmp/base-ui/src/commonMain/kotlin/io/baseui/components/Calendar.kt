@@ -1,6 +1,5 @@
 package io.baseui.components
 
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -94,6 +93,7 @@ import io.baseui.foundation.roomyLines
 import io.baseui.theme.BaseElevatedTheme
 import io.baseui.theme.BaseElevation
 import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.baseShadow
@@ -567,7 +567,7 @@ private fun Weeks(
             if (still) {
                 pager.scrollToPage(target)
             } else {
-                pager.animateScrollToPage(target, animationSpec = tween(BaseMotion.timing500, easing = BaseMotion.easeAccelerateDecelerate))
+                pager.animateScrollToPage(target, animationSpec = BaseMotionSpecs.pageSlide())
             }
         }
     }

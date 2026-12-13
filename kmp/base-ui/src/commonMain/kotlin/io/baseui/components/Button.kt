@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import io.baseui.foundation.pressBounce
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
 import io.baseui.foundation.iconScale
@@ -316,6 +317,8 @@ internal fun ButtonSurface(
 
     Box(
         modifier = modifier
+            // Telegram's buttons shrink by 2% while pressed and spring back. Icon buttons only ripple, as its toolbar icons.
+            .pressBounce(interactionSource, enabled = enabled && !loading && !iconOnly)
             .focusRing(interactionSource, shape)
             .then(if (backgroundSafe) Modifier.baseShadow(BaseElevation.ShallowBelow, shape) else Modifier)
             .clip(shape)
@@ -359,7 +362,7 @@ internal fun ButtonSurface(
         }
         if (loading) {
             Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
-                SpinnerRing(Modifier, size.artwork, size.artwork / 8, colors.spinner, colors.spinnerTrack, BaseMotion.timing700)
+                SpinnerRing(Modifier, size.artwork, size.artwork / 8, colors.spinner, colors.spinnerTrack)
             }
         }
     }

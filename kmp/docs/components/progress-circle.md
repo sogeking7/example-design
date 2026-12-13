@@ -131,7 +131,8 @@ For a full screen with a title and a text, put the `Spinner` into the artwork of
 
 ## Behavior
 
-- `Spinner` turns once per second in the library, at a constant speed. The spinner of a loading `Button` turns once per 700.
+- `Spinner` moves as Telegram's: one turn in 2000 ms while the arc grows from 4° to 270° in 500 ms and shrinks from its
+  tail in 500 ms. The spinner of a loading `Button` moves the same way.
   Both speeds are the library's own: Base gives none.
 - `ProgressCircle` and `ProgressPill` move at the speed of the process. The library moves to a new value in 500 ms.
 - At the end the circle goes away, and content, success, empty state or error fades in over 500 ms, linear, no delay:

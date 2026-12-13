@@ -1,12 +1,12 @@
 package io.baseui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -39,7 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
@@ -58,7 +57,6 @@ import io.baseui.foundation.ModalHost
 import io.baseui.foundation.baseClickable
 import io.baseui.theme.BaseBreakpoints
 import io.baseui.theme.BaseElevation
-import io.baseui.theme.BaseMotion
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.baseShadow
@@ -146,18 +144,18 @@ public fun Dialog(
         visible = visible,
         onDismissRequest = onDismissRequest,
         dismissOnClickOutside = dismissOnClickOutside,
-        scrimFadeInMillis = BaseMotion.timing100,
+        dialogDim = true,
         modal = modal,
     ) { transition ->
-        val rise = with(LocalDensity.current) { 16.dp.roundToPx() }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth >= BaseBreakpoints.medium.minWidth
             val widest = minOf(size.width, maxWidth - 80.dp)
             transition.AnimatedVisibility(
                 visible = { it },
                 modifier = Modifier.align(if (wide) alignment else Alignment.BottomCenter),
-                enter = (fadeIn(BaseMotionSpecs.dialogFade()) + slideInVertically(BaseMotionSpecs.dialogRise) { rise }).orFade(),
-                exit = fadeOut(BaseMotionSpecs.dialogFade()),
+                // Telegram's alert: grows from 0.9 over 220 while it fades in over 150, and goes the same way back.
+                enter = (fadeIn(BaseMotionSpecs.dialogFade()) + scaleIn(BaseMotionSpecs.dialogScale(), BaseMotionSpecs.DialogScale)).orFade(),
+                exit = (fadeOut(BaseMotionSpecs.dialogFade()) + scaleOut(BaseMotionSpecs.dialogScale(), BaseMotionSpecs.DialogScale)).orFade(),
             ) {
                 val shake = rememberShake(shakeCount)
                 Box(
@@ -173,8 +171,7 @@ public fun Dialog(
                         .semantics {
                             paneTitle = title
                             isTraversalGroup = true
-                        }
-                        .then(if (BaseTheme.reducedMotion) Modifier else Modifier.animateContentSize(BaseMotionSpecs.dialogResize)),
+                        },
                 ) {
                     val scroll = rememberScrollState()
                     Column {
