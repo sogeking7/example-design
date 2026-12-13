@@ -141,6 +141,28 @@ Values of the site. The library has them built in, except where the last column 
 | Navigation header | shrinks while the content scrolls. Title and icons change smoothly into those of the next screen | shrinking only |
 | Pressed layer, see [States](../patterns/states.md) | starts where the finger touched. Base gives no motion | the library's own: the default of each phone. Android shows the ripple of the system, with the system's times. iOS shows the layer at once, as UIKit highlights, and fades it out in 100, linear, after the finger lifts. Pressed colors stay at least 200. MUST NOT draw a press effect by hand |
 
+## Specs of the library
+
+The library's own: Base gives the values in the table above, not a way to organize them in code.
+
+- `BaseMotion` holds the raw durations and curves. `tools/generate_tokens.py` writes it from Base's tokens: MUST NOT edit it by hand.
+- `BaseMotionSpecs` (internal, `theme/BaseMotionSpecs.kt`) names the motion of the surfaces by role: `sheetEnter`, `sheetExit`,
+  `sheetSettle`, `scrimIn`, `scrimOut`, `dialogFade`, `dialogRise`, `dialogResize`, `dialogShakeOut`, `dialogShakeBack` and
+  `reducedFade`. Sheet, full screen modal, drawer, dialog and the overlay under them MUST take their motion from it, never build
+  a `tween` or `spring` of their own. `MotionSpecRuleTest` guards this. Moving them changed no value.
+- A sheet comes to rest after a drag, a fling or a back swipe with `sheetSettle`, which is the same 400 tween as `sheetEnter`.
+  The library's own choice, kept from before: a tween does not carry the speed of the finger into the rest. A spring that
+  does is a candidate once it has been measured on a phone against the tween.
+
+### Callbacks of long-lived handlers
+
+A `pointerInput`, a `LaunchedEffect` or a back handler that outlives a recomposition MUST read the app's callback through
+`rememberUpdatedState`, and key `pointerInput` on the gesture's settings, not on the callback. `ModalHost` does so for the
+tap on the scrim and for back. On Compose 1.11 a `pointerInput` whose lambda is a new instance restarts its coroutine, so the
+old way did not call a stale callback, but it restarted the tap handler on every recomposition of an app that passes a
+fresh lambda. `ModalHostTest` holds the cases: a new callback, a new `dismissOnClickOutside`, a new callback in the middle of
+a press, open-close-open, and a sheet reopened during its exit.
+
 ## Time limits
 
 - Text that disappears by itself needs enough time: see Snackbar, Tooltip and Timed button above.

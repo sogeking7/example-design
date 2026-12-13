@@ -94,6 +94,9 @@ fun App() {
   otherwise scales and fades the whole window on iOS, the overlay included, over the library's own motion.
   `PressFeedbackRuleTest` guards it.
 - MUST NOT add movement, shadows or colors that the guides do not name.
+- When you change the library: a sheet, dialog, drawer or full screen modal MUST take its motion from `BaseMotionSpecs`,
+  and a handler that outlives a recomposition MUST read callbacks through `rememberUpdatedState`. See
+  [Motion](foundations/motion.md#specs-of-the-library). `MotionSpecRuleTest` and `ModalHostTest` guard both.
 - MUST NOT use Compose's `Modifier.dropShadow` or `Modifier.innerShadow`: take shadows from `baseShadow`. The Compose ones
   blur again on every frame on iOS, and on both phones while the element changes size. See
   [Performance on iOS](ios-performance.md).

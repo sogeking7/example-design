@@ -1,9 +1,7 @@
 package io.baseui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -103,7 +101,7 @@ import io.baseui.theme.BaseElevation
 import io.baseui.theme.BaseMotion
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.baseShadow
-import io.baseui.theme.linear
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.orFade
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -164,16 +162,9 @@ public class SheetState internal constructor(initial: SheetDetent) {
     /** Moves the sheet to another of its detents. */
     public suspend fun moveTo(detent: SheetDetent) {
         this.detent = detent
-        drag.animateTo(SheetValue.At(detent), sheetEnter())
+        drag.animateTo(SheetValue.At(detent), BaseMotionSpecs.sheetSettle())
     }
 }
-
-// Also used by [Drawer], which is the sheet of large screens.
-private val EnterEasing = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
-
-internal fun <T> sheetEnter() = tween<T>(BaseMotion.timing400, easing = EnterEasing)
-
-internal fun <T> sheetExit() = tween<T>(BaseMotion.timing400, easing = BaseMotion.easeInOutQuinticCurve)
 
 internal sealed interface SheetValue {
     data object Hidden : SheetValue
@@ -293,7 +284,7 @@ private fun SheetSurface(
         val shape = RoundedCornerShape(topStart = corner, topEnd = corner)
         val reduced = BaseTheme.reducedMotion
         val entrance by transition.animateFloat({
-            if (reduced) linear(BaseMotion.timing100) else if (targetState) sheetEnter() else sheetExit()
+            if (reduced) BaseMotionSpecs.reducedFade() else if (targetState) BaseMotionSpecs.sheetEnter() else BaseMotionSpecs.sheetExit()
         }) { if (it) 0f else 1f }
 
         BoxWithConstraints(Modifier.fillMaxSize().imePadding(), Alignment.BottomCenter) {
@@ -329,7 +320,7 @@ private fun SheetSurface(
                             scope.launch {
                                 // The app may keep it open, to ask first for example. Then it has to come back.
                                 delay(BaseMotion.timing200.toLong())
-                                if (currentVisible) state.drag.animateTo(SheetValue.At(state.detent), sheetEnter())
+                                if (currentVisible) state.drag.animateTo(SheetValue.At(state.detent), BaseMotionSpecs.sheetSettle())
                             }
                         }
                         is SheetValue.At -> state.detent = value.detent
@@ -353,7 +344,7 @@ private fun SheetSurface(
                     .anchoredDraggable(
                         state = state.drag,
                         orientation = Orientation.Vertical,
-                        flingBehavior = AnchoredDraggableDefaults.flingBehavior(state.drag, animationSpec = sheetEnter()),
+                        flingBehavior = AnchoredDraggableDefaults.flingBehavior(state.drag, animationSpec = BaseMotionSpecs.sheetSettle()),
                     )
                     .baseShadow(BaseElevation.ShallowAbove, shape)
                     .clip(shape)
@@ -411,7 +402,7 @@ private fun SheetBack(state: SheetState, enabled: Boolean, onDismiss: () -> Unit
     var from by remember { mutableFloatStateOf(Float.NaN) }
     fun settle(to: SheetValue) {
         from = Float.NaN
-        scope.launch { state.drag.animateTo(to, sheetEnter()) }
+        scope.launch { state.drag.animateTo(to, BaseMotionSpecs.sheetSettle()) }
     }
     NavigationBackHandler(
         state = back,
@@ -454,7 +445,7 @@ private fun sheetScroll(state: SheetState) = object : NestedScrollConnection {
         val rest = state.drag.offset
         val moved = !rest.isNaN() && rest > state.drag.anchors.minPosition()
         if (!moved) return Velocity.Zero
-        state.drag.settle(sheetEnter())
+        state.drag.settle(BaseMotionSpecs.sheetSettle())
         return available
     }
 
@@ -614,8 +605,8 @@ public fun FullScreenModal(
     ModalHost(visible, onDismissRequest, scrim = false, elevated = false, dismissOnBack = dismissible) { transition ->
         transition.AnimatedVisibility(
             visible = { it },
-            enter = slideInVertically(sheetEnter()) { it }.orFade(),
-            exit = slideOutVertically(sheetExit()) { it }.orFade(),
+            enter = slideInVertically(BaseMotionSpecs.sheetEnter()) { it }.orFade(),
+            exit = slideOutVertically(BaseMotionSpecs.sheetExit()) { it }.orFade(),
         ) {
             Column(modifier.fillMaxSize().background(BaseTheme.colors.backgroundPrimary).imePadding().semantics { paneTitle = title }) {
                 header(Modifier.windowInsetsPadding(WindowInsets.statusBars))

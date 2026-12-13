@@ -13,13 +13,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.input.pointer.pointerInput
 import io.baseui.theme.BaseElevatedTheme
 import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseTheme
-import io.baseui.theme.linear
 
 /** Whether the app runs on iOS, where titles are centered and navigation bars are 44 high. */
 internal expect val isApplePlatform: Boolean
@@ -51,6 +52,11 @@ internal fun ModalHost(
     modal: Boolean = true,
     content: @Composable BoxScope.(Transition<Boolean>) -> Unit,
 ) {
+    // The window and the scrim's pointer coroutine outlive a recomposition: they must call the request of the latest one,
+    // not the one they captured when they started. See docs/foundations/motion.md, "Callbacks of long-lived handlers".
+    val currentDismiss by rememberUpdatedState(onDismissRequest)
+    val currentOutside by rememberUpdatedState(dismissOnClickOutside)
+    val currentBack by rememberUpdatedState(dismissOnBack)
     val state = remember { MutableTransitionState(false) }
     state.targetState = visible
     if (!state.currentState && !state.targetState && state.isIdle) return
@@ -58,20 +64,20 @@ internal fun ModalHost(
         val transition = rememberTransition(state, label = "modal")
         Box(Modifier.fillMaxSize()) {
             if (scrim && modal) {
-                val alpha by transition.animateFloat({ linear(if (targetState) scrimFadeInMillis else BaseMotion.timing100) }) { if (it) 1f else 0f }
+                val alpha by transition.animateFloat({ if (targetState) BaseMotionSpecs.scrimIn(scrimFadeInMillis) else BaseMotionSpecs.scrimOut() }) { if (it) 1f else 0f }
                 val color = BaseTheme.colors.backgroundOverlay
                 Spacer(
                     Modifier
                         .fillMaxSize()
                         .drawBehind { drawRect(color, alpha = alpha) }
-                        .pointerInput(dismissOnClickOutside) { detectTapGestures { if (dismissOnClickOutside) onDismissRequest() } },
+                        .pointerInput(Unit) { detectTapGestures { if (currentOutside) currentDismiss() } },
                 )
             }
             if (elevated) BaseElevatedTheme { content(transition) } else content(transition)
         }
     }
     if (modal) {
-        FullScreenWindow(onDismissRequest = { if (dismissOnBack) onDismissRequest() }, surface)
+        FullScreenWindow(onDismissRequest = { if (currentBack) currentDismiss() }, surface)
     } else {
         BoxWithConstraints {
             check(constraints.hasBoundedWidth && constraints.hasBoundedHeight) {

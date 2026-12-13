@@ -4,8 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -52,7 +50,6 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.composables.icons.materialsymbols.MaterialSymbols
@@ -65,7 +62,7 @@ import io.baseui.theme.BaseMotion
 import io.baseui.theme.BaseRadius
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.baseShadow
-import io.baseui.theme.linear
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.orFade
 
 /** Width of a [Dialog] on screens from 600 wide. On phones it is as wide as the screen minus 32. */
@@ -159,8 +156,8 @@ public fun Dialog(
             transition.AnimatedVisibility(
                 visible = { it },
                 modifier = Modifier.align(if (wide) alignment else Alignment.BottomCenter),
-                enter = (fadeIn(linear(BaseMotion.timing100)) + slideInVertically(tween(BaseMotion.timing400, easing = BaseMotion.easeDecelerate)) { rise }).orFade(),
-                exit = fadeOut(linear(BaseMotion.timing100)),
+                enter = (fadeIn(BaseMotionSpecs.dialogFade()) + slideInVertically(BaseMotionSpecs.dialogRise) { rise }).orFade(),
+                exit = fadeOut(BaseMotionSpecs.dialogFade()),
             ) {
                 val shake = rememberShake(shakeCount)
                 Box(
@@ -177,7 +174,7 @@ public fun Dialog(
                             paneTitle = title
                             isTraversalGroup = true
                         }
-                        .then(if (BaseTheme.reducedMotion) Modifier else Modifier.animateContentSize(resize)),
+                        .then(if (BaseTheme.reducedMotion) Modifier else Modifier.animateContentSize(BaseMotionSpecs.dialogResize)),
                 ) {
                     val scroll = rememberScrollState()
                     Column {
@@ -251,8 +248,6 @@ public fun Dialog(
     }
 }
 
-private val resize = tween<IntSize>(BaseMotion.timing500, easing = BaseMotion.easeAccelerateDecelerate)
-
 /** Pushes the dialog aside and lets it spring back each time [count] changes. */
 @Composable
 private fun rememberShake(count: Int): Animatable<Float, AnimationVector1D> {
@@ -261,9 +256,8 @@ private fun rememberShake(count: Int): Animatable<Float, AnimationVector1D> {
     val reduced = BaseTheme.reducedMotion
     LaunchedEffect(count) {
         if (count == initial || reduced) return@LaunchedEffect
-        offset.animateTo(9f, linear(50))
-        // Stiffness 475, damping 6 and mass 0.4, as Compose counts them: for a mass of 1.
-        offset.animateTo(0f, spring(dampingRatio = 0.218f, stiffness = 1187.5f, visibilityThreshold = 0.1f))
+        offset.animateTo(9f, BaseMotionSpecs.dialogShakeOut)
+        offset.animateTo(0f, BaseMotionSpecs.dialogShakeBack)
     }
     return offset
 }

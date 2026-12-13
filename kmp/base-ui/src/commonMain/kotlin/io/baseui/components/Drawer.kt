@@ -31,6 +31,7 @@ import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Close
 import io.baseui.foundation.ModalHost
 import io.baseui.theme.BaseTheme
+import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.orFade
 import kotlin.math.max
 
@@ -65,8 +66,8 @@ public fun Drawer(
         transition.AnimatedVisibility(
             visible = { it },
             modifier = Modifier.align(if (side == DrawerSide.Start) Alignment.CenterStart else Alignment.CenterEnd),
-            enter = slideInHorizontally(sheetEnter()) { it * sign }.orFade(),
-            exit = slideOutHorizontally(sheetExit()) { it * sign }.orFade(),
+            enter = slideInHorizontally(BaseMotionSpecs.sheetEnter()) { it * sign }.orFade(),
+            exit = slideOutHorizontally(BaseMotionSpecs.sheetExit()) { it * sign }.orFade(),
         ) {
             Box(
                 modifier

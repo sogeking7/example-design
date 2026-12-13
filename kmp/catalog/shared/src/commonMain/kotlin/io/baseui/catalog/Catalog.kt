@@ -40,10 +40,20 @@ import kotlinx.coroutines.flow.flow
  * One page of the catalog.
  *
  * @param scrolls false gives the content the whole page, for surfaces that fill the screen themselves.
+ * @param header false leaves out the catalog's header, for a page that brings its own; it goes back with [LocalDemoBack].
  */
-class Demo(val name: String, val group: String, val scrolls: Boolean = true, val content: @Composable ColumnScope.() -> Unit)
+class Demo(
+    val name: String,
+    val group: String,
+    val scrolls: Boolean = true,
+    val header: Boolean = true,
+    val content: @Composable ColumnScope.() -> Unit,
+)
 
-val demos: List<Demo> = actionDemos + inputDemos + displayDemos + feedbackDemos + navigationDemos + surfaceDemos + colorDemos + foundationDemos + logoDemos + motionDemos + labDemos
+/** Leaves the open page, for a [Demo] without the catalog's header. */
+internal val LocalDemoBack = staticCompositionLocalOf<() -> Unit> { {} }
+
+val demos: List<Demo> = actionDemos + inputDemos + displayDemos + feedbackDemos + navigationDemos + headerMotionDemos + surfaceDemos + colorDemos + foundationDemos + logoDemos + motionDemos + labDemos
 
 /**
  * The app: a list of all components and a page for each.
@@ -102,6 +112,10 @@ private fun Home(dark: Boolean, onDarkChange: (Boolean) -> Unit, onOpen: (Demo) 
 
 @Composable
 private fun DemoPage(demo: Demo, onBack: () -> Unit) {
+    if (!demo.header) {
+        CompositionLocalProvider(LocalDemoBack provides onBack) { Column(Modifier.fillMaxSize()) { demo.content(this) } }
+        return
+    }
     Column {
         NavigationHeader(demo.name, navigation = { HeaderIcon(MaterialSymbols.Rounded.Arrow_back, "Back", onBack) })
         if (!demo.scrolls) return@Column demo.content(this)
