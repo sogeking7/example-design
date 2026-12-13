@@ -315,8 +315,10 @@ private fun FloatingTab(
 ) {
     val c = BaseTheme.colors
     val reduced = BaseTheme.reducedMotion
-    // The owner's decision of 2026-12-14: a tab switches at once, with no animation of its color, icon or pill.
-    val picked = if (override.isNaN()) (if (active) 1f else 0f) else override
+    // Telegram's pick: the pill grows in and the colors and icon cross over in 320, decelerating. A tap during it is never
+    // held back: the next pick animates from wherever this one is.
+    val animated by animateFloatAsState(if (active) 1f else 0f, BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.tabSelect()), label = "tab")
+    val picked = if (override.isNaN()) animated else override
     val hasCounter = !item.counter.isNullOrEmpty()
     val counterShown by animateFloatAsState(if (hasCounter) 1f else 0f, BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.tabCounter()), label = "counter")
     val counterError by animateFloatAsState(if (item.counterError) 1f else 0f, BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.tabCounter()), label = "error")
