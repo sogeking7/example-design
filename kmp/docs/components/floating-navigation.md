@@ -43,3 +43,27 @@ disappear (70% scale with a fade).
   decelerating. Compose's `lerp` of colors goes through Oklab and took another path between the two.
 - The label is Medium, ExtraBold once picked, switching at once, as Telegram's.
 - The count keeps the accent, as Telegram's keeps its blue, and turns red the same way for an error.
+
+## Pages behind the tabs: `FloatingTabsPager` (the owner, 2026-12-14)
+
+The pages switch as Telegram's main tabs (`MainTabsActivity` on `ViewPagerFixed`), rebuilt from its source:
+
+- **A tap on a tab** slides straight to its page, the old page out and the new one in across the full width, 320,
+  quintic ease out. The pages between are never shown.
+- **A finger** moves the pages once it went 0.3 cm sideways and further sideways than down; never past the first or
+  last page. The tabs follow it: each tab is as picked as its page is in view, the nearest takes the picked label
+  (pass `pagePosition = state::position` to `FloatingNavigation`).
+- **Let go:** back when moved less than a third of the width and not flung at 3500 px/s (or flung more down than
+  sideways). The time is Telegram's: with speed, 4 times what the eased way takes at that speed; without, 100 plus 100
+  for each width left; between 150 and 600, quintic ease out.
+- **Each page keeps its state**, its scroll for example, while another one is shown.
+
+## Shadow (the owner, 2026-12-14)
+
+The bar's shadow and rim are Telegram's main tabs glass (`BlurredBackgroundProviderImpl.mainTabs`), in place of Base's
+shallow shadow:
+
+- **Shadow:** 2.667 blur, 0.85 down, black at 0x20 (12.5%); in a dark theme a faint white glow at 0x04.
+- **Rim:** 0.4 wide, from black at 0x11 at the top to 0x20 at the bottom; in a dark theme white at 0x06 to 0x11.
+- **Not copied:** Telegram's bar is frosted glass, blurring the page behind it at 76% of its color. Ours stays the solid
+  `backgroundPrimary`.

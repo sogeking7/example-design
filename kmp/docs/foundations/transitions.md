@@ -108,6 +108,16 @@ swipe. As in Telegram, a push or a pop while screens move is ignored and returns
 screens get the opaque background of the theme. Screens below keep their saved state.
 
 ```kotlin
+// top level
+import io.baseui.navigation.MotionNavHost
+import io.baseui.navigation.rememberMotionNavigationState
+
+@Composable
+fun TripList(onOpen: (String) -> Unit) {}
+
+@Composable
+fun TripDetails(id: String, onBack: () -> Unit) {}
+
 sealed interface Screen {
     data object Trips : Screen
     data class Trip(val id: String) : Screen

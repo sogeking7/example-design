@@ -358,6 +358,25 @@ internal object BaseMotionSpecs {
      */
     fun pageSettle(): FiniteAnimationSpec<Float> = VelocityTween(QuinticOut)
 
+    /** The pages behind floating tabs after a tap on a tab: Telegram's main tabs, 320, quintic ease out. */
+    fun <T> tabPageSlide(): FiniteAnimationSpec<T> = tween(320, easing = QuinticOut)
+
+    /** How far a finger goes sideways before it moves the pages of floating tabs: Telegram's 0.3 cm. */
+    val TabPageSlop = 19.dp
+
+    /**
+     * The pages of floating tabs let go: Telegram's ViewPagerFixed. With speed, 4 times the time the eased way takes
+     * (half the width, plus half of it times sin((part of the width - 0.5) * 0.4712)); without, 100 plus 100 for each
+     * width left; between 150 and 600, quintic ease out.
+     */
+    fun tabPageSettle(remaining: Float, width: Float, speed: Float): FiniteAnimationSpec<Float> {
+        val half = width / 2f
+        val ratio = (remaining / width.coerceAtLeast(1f)).coerceAtMost(1f)
+        val distance = half + half * kotlin.math.sin((ratio - 0.5f) * 0.47123886f)
+        val millis = if (speed > 0f) 4 * (1000f * abs(distance / speed)).roundToInt() else ((remaining / width.coerceAtLeast(1f) + 1f) * 100f).toInt()
+        return tween(millis.coerceIn(150, 600), easing = QuinticOut)
+    }
+
     // Modal surfaces: sheet, full screen modal, drawer. Reduced motion: [reducedFade].
 
     /** A sheet, full screen modal or drawer that comes into view: Telegram's 400, ease out quint. */

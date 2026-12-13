@@ -49,6 +49,9 @@ picks the phone's pattern: `HapticFeedbackConstants` on Android, UIKit's feedbac
 | `Threshold` | a drag passed the point where letting go acts | `GestureThresholdActivate` |
 
 ```kotlin
+import io.baseui.foundation.BaseHaptic
+import io.baseui.foundation.rememberBaseHaptics
+
 val haptics = rememberBaseHaptics()
 Button("Confirm pickup", onClick = { haptics.perform(BaseHaptic.Confirm) }, kind = ButtonKind.Primary)
 ```

@@ -1,5 +1,12 @@
 package io.baseui.components
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.border
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.draw.dropShadow
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -65,11 +72,9 @@ import androidx.compose.ui.util.lerp
 import io.baseui.foundation.RollingText
 import io.baseui.foundation.singleTouch
 import io.baseui.foundation.withClickSound
-import io.baseui.theme.BaseElevation
 import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseSizing
 import io.baseui.theme.BaseTheme
-import io.baseui.theme.baseShadow
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -120,8 +125,13 @@ public fun FloatingNavigation(
     modifier: Modifier = Modifier,
     onReselect: ((Int) -> Unit)? = null,
     windowInsets: WindowInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+    pagePosition: (() -> Float)? = null,
 ) {
     if (items.isEmpty()) return
+    val dark = BaseTheme.colors.backgroundPrimary.luminance() < 0.5f
+    // While a finger drags the pages, Telegram's tabs follow it: each one is as picked as its page is in view, and the
+    // tab whose page is nearest takes the picked label.
+    val gesture = pagePosition?.invoke() ?: Float.NaN
     val c = BaseTheme.colors
     val reduced = BaseTheme.reducedMotion
     val density = LocalDensity.current
@@ -174,8 +184,16 @@ public fun FloatingNavigation(
                         scaleY = s
                         transformOrigin = pivot
                     }
-                    .baseShadow(BaseElevation.ShallowBelow, CircleShape)
+                    // Telegram's main tabs glass: a shadow of 2.667 blur, 0.85 down, black at 0x20 (a faint white glow at
+                    // 0x04 in a dark theme), and a 0.4 rim from black 0x11 at the top to 0x20 at the bottom (white 0x06 to
+                    // 0x11 in a dark theme).
+                    .dropShadow(CircleShape, Shadow(radius = 2.667.dp, color = if (dark) TabBarShadowDark else TabBarShadowLight, offset = DpOffset(0.dp, 0.85.dp)))
                     .background(c.backgroundPrimary, CircleShape)
+                    .border(
+                        0.4.dp,
+                        Brush.verticalGradient(if (dark) listOf(TabBarRimTopDark, TabBarRimBottomDark) else listOf(TabBarRimTopLight, TabBarRimBottomLight)),
+                        CircleShape,
+                    )
                     .padding(inset)
                     .drawWithContent {
                         if (barPill) {
@@ -261,7 +279,8 @@ public fun FloatingNavigation(
                 items.fastForEachIndexed { index, item ->
                     FloatingTab(
                         item = item,
-                        active = index == shown,
+                        active = if (gesture.isNaN()) index == shown else index == gesture.roundToInt(),
+                        override = if (gesture.isNaN()) Float.NaN else (1f - abs(index - gesture)).coerceAtLeast(0f),
                         width = with(density) { widths.tabs[index].toDp() },
                         small = widths.small,
                         ownPill = !barPill,
@@ -283,10 +302,12 @@ private fun FloatingTab(
     small: Boolean,
     ownPill: Boolean,
     onClick: () -> Unit,
+    override: Float = Float.NaN,
 ) {
     val c = BaseTheme.colors
     val reduced = BaseTheme.reducedMotion
-    val picked by animateFloatAsState(if (active) 1f else 0f, BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.tabSelect()), label = "tab")
+    val animated by animateFloatAsState(if (active) 1f else 0f, BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.tabSelect()), label = "tab")
+    val picked = if (override.isNaN()) animated else override
     val hasCounter = !item.counter.isNullOrEmpty()
     val counterShown by animateFloatAsState(if (hasCounter) 1f else 0f, BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.tabCounter()), label = "counter")
     val counterError by animateFloatAsState(if (item.counterError) 1f else 0f, BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.tabCounter()), label = "error")
@@ -493,3 +514,11 @@ private fun blendSrgb(from: Color, to: Color, fraction: Float): Color {
         alpha = from.alpha + (to.alpha - from.alpha) * f,
     )
 }
+
+// Telegram's BlurredBackgroundProviderImpl.mainTabs, light and dark.
+private val TabBarShadowLight = Color(0x20000000)
+private val TabBarShadowDark = Color(0x04FFFFFF)
+private val TabBarRimTopLight = Color(0x11000000)
+private val TabBarRimBottomLight = Color(0x20000000)
+private val TabBarRimTopDark = Color(0x06FFFFFF)
+private val TabBarRimBottomDark = Color(0x11FFFFFF)

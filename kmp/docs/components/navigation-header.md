@@ -117,9 +117,10 @@ NavigationHeader(
 
 - MUST give every screen a header. MUST NOT build your own: you lose the collapse, the screen reader order and the alignment
   with list items and banners.
-- MUST keep the title on one line. Longer text is cut with an ellipsis. Shorten the text, do not shrink the font. When people
-  set text above 130%, both titles get a second line before they are cut, and the bar grows with the text. The 130% and the limit
-  of two lines are the library's own.
+- MUST keep the title short. The expanded title wraps onto more lines and is never cut; the header grows with it. The
+  collapsed title in the bar stays on one line and longer text is cut with an ellipsis: shorten the text, do not shrink the
+  font. When people set text above 130%, the collapsed title gets a second line before it is cut, and the bar grows with the
+  text. The 130% and the limit of two lines are the library's own.
 - Base's page says the title is cut after one line; its text resizing page says to wrap text instead of cutting it. The
   library follows text resizing for large text, as above.
 - MUST NOT place bare header icons on a map or photo. Use `FloatingHeader`: its buttons have a fill, so they are always
@@ -166,15 +167,16 @@ Column {
 
 | Part | iOS | Android |
 |---|---|---|
-| Bar, also the whole collapsed header | 44 high, more with large text | 48 high, more with large text |
-| Expanded header | 88 high: bar 44 + title row 44 | 92 high: bar 48 + title row 44 |
+| Bar, also the whole header that is always collapsed | 44 high, more with large text | 48 high, more with large text |
+| Expanded header | 104 high: bar 44 + title row 44 + 16 under the title | 108 high: bar 48 + title row 44 + 16 under the title |
+| Collapsed header (with a state) | the bar and 8 under it, so that the plate of a pressed button does not touch the header's bottom edge | same |
 | Touch target of an icon | 48 x 44 | 48 x 48 |
 | Pressed layer of an icon or a text action | follows the color of the icon: 8% black under dark icons, 20% white under light ones, in both themes | same |
 | Highlight of a pressed icon | circle of 44, the library's own: Base gives none for iOS | circle of 48 |
 | Icon | 20, center 32 from the screen edge | same |
 | Screen edge to icon target | 8 | 8 |
 | Space between two trailing icons | 8 | 8 |
-| Expanded title | `headingLarge`, 16 from both edges | same |
+| Expanded title | `headingLarge`, 16 from both edges, 16 under it. Wraps onto more lines and is never cut | same |
 | Collapsed title | `labelLarge`, centered between the actions. At least 8 away from them, the library's own: Base gives no gap there | `labelLarge`, 8 after the leading action |
 | Text action | `labelMedium`, text 16 from the edge, as high as the bar. The highlight while pressed is a pill that ends 8 from the edge, the same as the circle of an icon on Android, with 8 at the sides of the text. The 8 is the library's own: Base draws no pressed text action | same |
 

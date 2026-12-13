@@ -70,6 +70,7 @@ import io.baseui.foundation.isApplePlatform
 import io.baseui.foundation.roomyLines
 import io.baseui.theme.BaseElevation
 import io.baseui.theme.BaseMotion
+import io.baseui.theme.BaseSizing
 import io.baseui.theme.BaseTheme
 import io.baseui.theme.LocalContentColor
 import io.baseui.theme.baseShadow
@@ -246,8 +247,8 @@ public fun NavigationHeader(
                 modifier = Modifier.then(if (inBar) Modifier.clearAndSetSemantics {} else Modifier),
                 color = contentColor,
                 style = large,
-                maxLines = roomyLines(),
-                overflow = TextOverflow.Ellipsis,
+                // The large title wraps onto more lines and is never cut; the bar's small title keeps its ellipsis.
+                maxLines = Int.MAX_VALUE,
             )
             Box(Modifier.fillMaxWidth().height(1.dp).graphicsLayer { alpha = handover(state.collapsedFraction) }.background(divider))
         },
@@ -257,16 +258,20 @@ public fun NavigationHeader(
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val barPlaced = barItem.measure(loose)
         val text = titleItem.measure(loose.copy(maxWidth = (constraints.maxWidth - 2 * margin).coerceAtLeast(0)))
-        val row = maxOf(44.dp.roundToPx(), text.height)
-        state.height = row.toFloat()
+        // 16 under the large title, collapsing with it.
+        val gap = BaseSizing.scale600.roundToPx()
+        val row = maxOf(44.dp.roundToPx(), text.height) + gap
+        // 8 stay under the bar when collapsed, so a pressed button's plate does not touch the header's bottom edge.
+        val rest = BaseSizing.scale300.roundToPx()
+        state.height = (row - rest).toFloat()
         val fraction = state.collapsedFraction
-        val visible = (row + state.offset).roundToInt().coerceIn(0, row)
+        val visible = (row + state.offset).roundToInt().coerceIn(rest, row)
         val linePlaced = line.measure(loose)
         val height = barPlaced.height + visible
         layout(constraints.maxWidth, height) {
             barPlaced.placeRelative(0, 0)
             // From its place under the bar to the place of the bar's title, shrinking from heading to label size.
-            val fromTop = barPlaced.height + (row - text.height) / 2f
+            val fromTop = barPlaced.height + (row - gap - text.height) / 2f
             val toTop = state.barTitleTop + state.barTitleHeight / 2f - scale * text.height / 2f
             val x = lerp(margin.toFloat(), state.barTitleStart.toFloat(), fraction)
             val y = lerp(fromTop, toTop, fraction)

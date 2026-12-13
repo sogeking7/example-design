@@ -1,5 +1,7 @@
 package io.baseui.catalog
 
+import io.baseui.components.rememberFloatingTabsPagerState
+import io.baseui.components.FloatingTabsPager
 import com.composables.icons.materialsymbols.roundedfilled.Grocery
 import com.composables.icons.materialsymbols.roundedfilled.Person
 import com.composables.icons.materialsymbols.roundedfilled.Shopping_cart
@@ -590,21 +592,26 @@ private fun FloatingTabsScreen() {
         FloatingNavigationItem("Account", MaterialSymbols.Rounded.Person, MaterialSymbols.RoundedFilled.Person, counter = "!", counterError = true, counterDescription = "needs attention"),
     )
     Box(Modifier.fillMaxWidth().height(520.dp).background(BaseTheme.colors.backgroundSecondary)) {
-        LazyColumn(state = lists[tab], modifier = Modifier.fillMaxSize()) {
-            item {
-                Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button("Add one", { unread++ }, kind = ButtonKind.Secondary)
-                    Button("Clear", { unread = 0 }, kind = ButtonKind.Tertiary)
+        // The pages slide as Telegram's main tabs: a tap slides straight to the page, a finger drags them sideways.
+        val pager = rememberFloatingTabsPagerState()
+        FloatingTabsPager(tab, { tab = it }, items.size, Modifier.fillMaxSize(), pager) { page ->
+            LazyColumn(state = lists[page], modifier = Modifier.fillMaxSize().background(BaseTheme.colors.backgroundSecondary)) {
+                item {
+                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button("Add one", { unread++ }, kind = ButtonKind.Secondary)
+                        Button("Clear", { unread = 0 }, kind = ButtonKind.Tertiary)
+                    }
+                    if (menu > 0) Text("Chats menu opened $menu times", Modifier.padding(horizontal = 16.dp), color = BaseTheme.colors.contentSecondary)
                 }
-                if (menu > 0) Text("Chats menu opened $menu times", Modifier.padding(horizontal = 16.dp), color = BaseTheme.colors.contentSecondary)
+                items(40) { n -> ListItem("${items[page].label} ${n + 1}") }
             }
-            items(40) { n -> ListItem("${items[tab].label} ${n + 1}") }
         }
         FloatingNavigation(
             items, tab, { tab = it },
             Modifier.align(Alignment.BottomCenter),
             onReselect = { scope.launch { lists[it].animateScrollToItem(0) } },
             windowInsets = WindowInsets(0),
+            pagePosition = pager::position,
         )
     }
 }
