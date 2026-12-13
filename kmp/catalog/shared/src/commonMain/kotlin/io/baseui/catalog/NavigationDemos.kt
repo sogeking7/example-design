@@ -592,7 +592,7 @@ private fun FloatingTabsScreen() {
         FloatingNavigationItem("Account", MaterialSymbols.Rounded.Person, MaterialSymbols.RoundedFilled.Person, counter = "!", counterError = true, counterDescription = "needs attention"),
     )
     Box(Modifier.fillMaxWidth().height(520.dp).background(BaseTheme.colors.backgroundSecondary)) {
-        // The pages slide as Telegram's main tabs: a tap slides straight to the page, a finger drags them sideways.
+        // The pages slide as Telegram's main tabs when a tab is tapped; no finger swipes between them.
         val pager = rememberFloatingTabsPagerState()
         FloatingTabsPager(tab, { tab = it }, items.size, Modifier.fillMaxSize(), pager) { page ->
             LazyColumn(state = lists[page], modifier = Modifier.fillMaxSize().background(BaseTheme.colors.backgroundSecondary)) {

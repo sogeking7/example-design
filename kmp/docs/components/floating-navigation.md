@@ -15,9 +15,21 @@ library's tokens. Base's own bar stays `BottomNavigation`.
 | Other tabs | `contentPrimary` |
 | Count | `backgroundAccent`, or `backgroundNegative` for an error, text `contentOnColor`, 16 high (`scale600`), in a ring of `backgroundPrimary` |
 
+## On iOS: UIKit's own bar
+
+The owner's decision of 2026-12-14: on iOS, `FloatingNavigation` shows UIKit's `UITabBar`, from iOS 26 the floating
+Liquid Glass bar, with its own selection, press, motion and badges. Android keeps the library's bar described below.
+
+- The tabs keep the library's colors: `contentPrimary` picked, `contentTertiary` not. Counts are UIKit badges in
+  `contentAccent`, or `contentNegative` for `counterError`; `counterDescription` is read by VoiceOver.
+- The icons are the items' vectors, drawn at UIKit's 25 pt and tinted by the bar.
+- A tap still only calls `onSelect`: the picked tab changes once `selected` does. A tap on the open tab calls `onReselect`.
+- Not on iOS: an item's own `onLongClick`, the press and slide across the tabs, `pagePosition`, and Telegram's motion.
+
 ## Motion and logic, from Telegram
 
-- **Pick:** the pill grows from 60% of its size and fades in over 320, decelerating; the colors cross over the same time.
+- **Pick:** instant, the owner's decision of 2026-12-14: the pill, the colors and the filled icon change in one step.
+  Telegram grows the pill from 60% and crosses the colors over 320; the library does not.
 - **Reselect:** a tap on the open tab calls `onReselect`, where Telegram scrolls that screen to the top.
 - **Slide:** a press held for three quarters of the system's long press buzzes (long press), and the bar grows 1.9% toward
   the finger in 380, ease out quint. One pill leaves the picked tab for the finger on a spring (stiffness 1500, damping
@@ -39,24 +51,26 @@ disappear (70% scale with a fade).
 
 - A tab not picked is gray, `contentTertiary`; the picked one `contentPrimary`. No accent: Telegram's own tabs go from
   near black to its blue, the library keeps its neutral tokens. The pill behind the picked tab is `contentPrimary` at 9%.
-- The colors change as Telegram's do: blended channel by channel in sRGB (`ColorUtils.blendARGB`), over the pick's 320,
-  decelerating. Compose's `lerp` of colors goes through Oklab and took another path between the two.
+- While the finger slides the pill across the bar, the colors blend channel by channel in sRGB, as Telegram's
+  (`ColorUtils.blendARGB`).
 - The label is Medium, ExtraBold once picked, switching at once, as Telegram's.
 - The count keeps the accent, as Telegram's keeps its blue, and turns red the same way for an error.
 
-## Pages behind the tabs: `FloatingTabsPager` (the owner, 2026-12-14)
+## Pages behind the tabs: FloatingTabsPager
 
-The pages switch as Telegram's main tabs (`MainTabsActivity` on `ViewPagerFixed`), rebuilt from its source:
-
-- **A tap on a tab** slides straight to its page, the old page out and the new one in across the full width, 320,
-  quintic ease out. The pages between are never shown.
-- **A finger** moves the pages once it went 0.3 cm sideways and further sideways than down; never past the first or
-  last page. The tabs follow it: each tab is as picked as its page is in view, the nearest takes the picked label
-  (pass `pagePosition = state::position` to `FloatingNavigation`).
-- **Let go:** back when moved less than a third of the width and not flung at 3500 px/s (or flung more down than
-  sideways). The time is Telegram's: with speed, 4 times what the eased way takes at that speed; without, 100 plus 100
-  for each width left; between 150 and 600, quintic ease out.
+- **A tap on a tab** slides straight to its page, as Telegram's main tabs (`MainTabsActivity` on `ViewPagerFixed`): the
+  old page out and the new one in across the full width, 320, quintic ease out. The pages between are never shown. A tap
+  while the pages still move ends that move on its page and slides on from there. With reduced motion the page shows at
+  once.
+- **No swipe:** a finger does not move the pages, the owner's decision of 2026-12-14. Telegram's pages follow the finger.
 - **Each page keeps its state**, its scroll for example, while another one is shown.
+
+```kotlin no-check
+var tab by remember { mutableIntStateOf(0) }
+FloatingTabsPager(selected = tab, onSelect = { tab = it }, pageCount = 4) { page -> Page(page) }
+```
+
+The tab bar switches at once too: the picked tab's color, filled icon and pill change in one step, with no animation.
 
 ## Shadow (the owner, 2026-12-14)
 
