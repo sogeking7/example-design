@@ -17,6 +17,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.LayoutDirection
+import io.baseui.components.LocalFlickerHub
+import io.baseui.components.rememberFlickerHub
 import io.baseui.foundation.BaseIndication
 
 internal val LocalBaseColors: ProvidableCompositionLocal<BaseColors> = staticCompositionLocalOf { BaseLightColors }
@@ -61,8 +63,11 @@ public fun BaseTheme(
     val indication = remember(colors) { BaseIndication(colors.hoverOverlayAlpha, colors.pressedOverlayAlpha) }
     // From the colors, not from darkTheme: an app may pass its own colors.
     if (!LocalInsideBaseTheme.current) SystemBarIcons(colors.backgroundPrimary.luminance() < 0.5f)
+    // One shimmer clock for the whole app: a nested theme keeps the one of the theme around it.
+    val flickerHub = LocalFlickerHub.current ?: rememberFlickerHub()
     CompositionLocalProvider(
         LocalInsideBaseTheme provides true,
+        LocalFlickerHub provides flickerHub,
         LocalBaseColors provides colors,
         LocalBaseElevatedColors provides elevatedColors,
         LocalBasePrimitives provides primitives,

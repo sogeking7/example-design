@@ -105,6 +105,10 @@ public class FloatingNavigationItem(
  * The main tabs of an app as a floating bar, with the motion and logic of Telegram for Android's main tabs
  * (`MainTabsLayout`, `GlassTabView`) and the colors, type, spacing and shadow of the library.
  *
+ * On iOS it shows UIKit's own floating tab bar instead (Liquid Glass from iOS 26), in the library's colors; there an
+ * item's [FloatingNavigationItem.onLongClick], the press and slide and [pagePosition] do nothing. What follows is the bar
+ * of the other platforms.
+ *
  * - The tab picked gets a pill of contentPrimary at 9% that grows from 60% of its size in 320, decelerating; its icon
  *   and label blend from contentTertiary (gray) to contentPrimary channel by channel, as Telegram's blendARGB; its label
  *   turns from Medium to ExtraBold, as Telegram's, and its icon turns from [FloatingNavigationItem.icon] (outline) to
@@ -128,6 +132,11 @@ public fun FloatingNavigation(
     pagePosition: (() -> Float)? = null,
 ) {
     if (items.isEmpty()) return
+    // iOS shows UIKit's own floating bar, the owner's decision of 2026-12-14.
+    if (hasNativeFloatingNavigation) {
+        NativeFloatingNavigation(items, selected, onSelect, onReselect, modifier, windowInsets)
+        return
+    }
     val dark = BaseTheme.colors.backgroundPrimary.luminance() < 0.5f
     // While a finger drags the pages, Telegram's tabs follow it: each one is as picked as its page is in view, and the
     // tab whose page is nearest takes the picked label.
@@ -306,8 +315,8 @@ private fun FloatingTab(
 ) {
     val c = BaseTheme.colors
     val reduced = BaseTheme.reducedMotion
-    val animated by animateFloatAsState(if (active) 1f else 0f, BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.tabSelect()), label = "tab")
-    val picked = if (override.isNaN()) animated else override
+    // The owner's decision of 2026-12-14: a tab switches at once, with no animation of its color, icon or pill.
+    val picked = if (override.isNaN()) (if (active) 1f else 0f) else override
     val hasCounter = !item.counter.isNullOrEmpty()
     val counterShown by animateFloatAsState(if (hasCounter) 1f else 0f, BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.tabCounter()), label = "counter")
     val counterError by animateFloatAsState(if (item.counterError) 1f else 0f, BaseMotionSpecs.orSnap(reduced, BaseMotionSpecs.tabCounter()), label = "error")

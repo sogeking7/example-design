@@ -9,14 +9,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -27,6 +30,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -52,7 +56,7 @@ public fun Placeholder(modifier: Modifier = Modifier, shape: Shape = BaseRadius.
     val group = LocalFlicker.current
     // Telegram's loading shimmer. Inside a [PlaceholderGroup] one band runs down the whole group, so every placeholder
     // in it shines with the same light; alone, a band runs across the placeholder from left to right.
-    val own = if (group == null && !reduced) rememberFlickerClock() else null
+    val own = if (group == null && !reduced) sharedFlickerClock() else null
     val place = remember { mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy()) }
     val stops = remember(colors) {
         arrayOf(0f to colors.backgroundTertiary, 0.4f to colors.backgroundSecondary, 0.6f to colors.backgroundSecondary, 1f to colors.backgroundTertiary)
@@ -99,7 +103,7 @@ private fun flickerOffset(millis: Long, length: Float, band: Float): Float {
 
 /** A clock of frame times, read while drawing so that it redraws and never recomposes. */
 @Stable
-private class FlickerClock {
+internal class FlickerClock {
     var millis by mutableLongStateOf(0L)
 }
 
@@ -111,6 +115,45 @@ private fun rememberFlickerClock(): FlickerClock {
         while (true) withFrameMillis { clock.millis = it - start }
     }
     return clock
+}
+
+/**
+ * One clock for every placeholder outside a group, given by [BaseTheme]. A clock asks for every frame, so ten placeholders
+ * with a clock each would run ten frame loops and write ten states a frame; they share this one, which runs only while at
+ * least one of them is shown, and stops the moment the last one goes.
+ */
+@Stable
+internal class FlickerHub {
+    val clock = FlickerClock()
+    var users by mutableIntStateOf(0)
+}
+
+internal val LocalFlickerHub = staticCompositionLocalOf<FlickerHub?> { null }
+
+/** The hub of [BaseTheme], with its frame loop: it ticks while a placeholder uses it, and goes idle when none does. */
+@Composable
+internal fun rememberFlickerHub(): FlickerHub {
+    val hub = remember { FlickerHub() }
+    LaunchedEffect(hub) {
+        snapshotFlow { hub.users > 0 }.collectLatest { running ->
+            if (!running) return@collectLatest
+            // Goes on from the time it had stopped at, so a band does not jump back when a placeholder comes again.
+            val start = withFrameMillis { it } - hub.clock.millis
+            while (true) withFrameMillis { hub.clock.millis = it - start }
+        }
+    }
+    return hub
+}
+
+/** The shared clock of the theme while this placeholder is shown, or one of its own outside a [BaseTheme]. */
+@Composable
+private fun sharedFlickerClock(): FlickerClock {
+    val hub = LocalFlickerHub.current ?: return rememberFlickerClock()
+    DisposableEffect(hub) {
+        hub.users++
+        onDispose { hub.users-- }
+    }
+    return hub.clock
 }
 
 private class Flicker(val clock: FlickerClock, val coordinates: MutableState<LayoutCoordinates?>)
