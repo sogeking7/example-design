@@ -28,8 +28,8 @@ Liquid Glass bar, with its own selection, press, motion and badges. Android keep
 
 ## Motion and logic, from Telegram
 
-- **Pick:** instant, the owner's decision of 2026-12-14: the pill, the colors and the filled icon change in one step.
-  Telegram grows the pill from 60% and crosses the colors over 320; the library does not.
+- **Pick:** the pill grows from 60% of its size and fades in over 320, decelerating; the colors and the filled icon cross
+  over the same time.
 - **Reselect:** a tap on the open tab calls `onReselect`, where Telegram scrolls that screen to the top.
 - **Slide:** a press held for three quarters of the system's long press buzzes (long press), and the bar grows 1.9% toward
   the finger in 380, ease out quint. One pill leaves the picked tab for the finger on a spring (stiffness 1500, damping
@@ -51,8 +51,8 @@ disappear (70% scale with a fade).
 
 - A tab not picked is gray, `contentTertiary`; the picked one `contentPrimary`. No accent: Telegram's own tabs go from
   near black to its blue, the library keeps its neutral tokens. The pill behind the picked tab is `contentPrimary` at 9%.
-- While the finger slides the pill across the bar, the colors blend channel by channel in sRGB, as Telegram's
-  (`ColorUtils.blendARGB`).
+- The colors change as Telegram's do: blended channel by channel in sRGB (`ColorUtils.blendARGB`), over the pick's 320,
+  decelerating. Compose's `lerp` of colors goes through Oklab and took another path between the two.
 - The label is Medium, ExtraBold once picked, switching at once, as Telegram's.
 - The count keeps the accent, as Telegram's keeps its blue, and turns red the same way for an error.
 
@@ -70,7 +70,8 @@ var tab by remember { mutableIntStateOf(0) }
 FloatingTabsPager(selected = tab, onSelect = { tab = it }, pageCount = 4) { page -> Page(page) }
 ```
 
-The tab bar switches at once too: the picked tab's color, filled icon and pill change in one step, with no animation.
+The tab bar still animates its pick (see above); only the pages switch at once. A tap is never held back by a running
+animation: the next tab can be picked while the last pick still animates.
 
 ## Shadow (the owner, 2026-12-14)
 
