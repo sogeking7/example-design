@@ -58,23 +58,21 @@ disappear (70% scale with a fade).
 
 ## Pages behind the tabs: FloatingTabsPager
 
-- **A tap on a tab** slides straight to its page, as Telegram's main tabs (`MainTabsActivity` on `ViewPagerFixed`): the
-  old page out and the new one in across the full width, 320, quintic ease out. The pages between are never shown. A tap
-  while the pages still move ends that move on its page and slides on from there. With reduced motion the page shows at
-  once.
+- **A tap on a tab** shows its page at once, without a transition: the owner's decision of 2026-12-15. Telegram's main tabs
+  slide. The bar still animates its own pick (see Pick above).
 - **No swipe:** a finger does not move the pages, the owner's decision of 2026-12-14. Telegram's pages follow the finger.
-- **Pages are kept built**, as UIKit's tab bar controller keeps each tab once it made it, so a switch never builds a
-  page in the frames of its slide. Measured in the ushu app on a 120 Hz Android phone, building the order list on each
+- **Pages are kept built**, as UIKit's tab bar controller keeps each tab once it made it, so a switch back to a
+  page never builds it again. Measured in the ushu app on a 120 Hz Android phone, building the order list on each
   switch took 1 to 6 frames of 14 to 44 ms; kept built, switches after the first dropped none.
   - A page stays composed once built, for as long as the pager is. Off screen it is measured but not placed: it draws
     nothing and takes no touches. Its state, its scroll for example, stays as it was.
   - A hidden page gets its own `LocalLifecycleOwner`, stopped at CREATED, so `LifecycleResumeEffect`,
-    `collectAsStateWithLifecycle` and polling in it stop until it shows again. On screen, also while it slides, it follows
+    `collectAsStateWithLifecycle` and polling in it stop until it shows again. On screen it follows
     the pager's lifecycle. It is destroyed when it leaves the composition.
   - With `prebuild = true` (the default), once the pager has rested 1.5 s, the pages not built yet are built one at a
     time, two frames apart, so even a first visit costs nothing. Pass `false` for pages too heavy to keep before they
     are visited.
-  - A page tapped before it is built is built first and gets two frames of its own; then its slide starts.
+  - A page tapped before it is built is built in the frame that shows it.
   - The 1.5 s and the two frames are the library's own: neither Base nor Telegram gives them.
 
 ```kotlin no-check
@@ -82,15 +80,14 @@ var tab by remember { mutableIntStateOf(0) }
 FloatingTabsPager(selected = tab, onSelect = { tab = it }, pageCount = 4) { page -> Page(page) }
 ```
 
-The tab bar animates its pick over the same 320 as the pages slide (see Pick above).
-
 ## Shadow (the owner, 2026-12-14)
 
-The bar's shadow and rim are Telegram's main tabs glass (`BlurredBackgroundProviderImpl.mainTabs`), in place of Base's
+The bar's shadow is Telegram's main tabs glass (`BlurredBackgroundProviderImpl.mainTabs`), in place of Base's
 shallow shadow:
 
 - **Shadow:** 2.667 blur, 0.85 down, black at 0x20 (12.5%); in a dark theme a faint white glow at 0x04.
-- **Rim:** 0.4 wide, from black at 0x11 at the top to 0x20 at the bottom; in a dark theme white at 0x06 to 0x11.
+- **Border (the owner, 2026-12-15):** 1 wide, `contentPrimary` at 16%, all around. The library's own: Telegram's rim of 0.4 at
+  7% to 12% cannot be seen without its frosted glass.
 - **Fade (the owner, 2026-12-15):** behind the bar the page dissolves into its own color, over the whole width and down to
   the edge of the screen: from 0 through 34% and 62% to 81% over the first 60, then 81%. Telegram's `fadeView` of
   `MainTabsActivity`. MUST pass the page's background as `fadeColor` when it is not `backgroundPrimary`;

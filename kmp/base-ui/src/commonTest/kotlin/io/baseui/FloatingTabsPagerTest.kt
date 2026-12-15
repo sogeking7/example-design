@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.baseui.components.FloatingTabsPager
@@ -44,6 +45,21 @@ class FloatingTabsPagerTest {
         waitForIdle()
         assertEquals(listOf(1, 1, 0), builds.toList())
         onNodeWithText("Page 1").assertIsDisplayed()
+        onNodeWithText("Page 0").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun aSwitchShowsThePageAtOnce() = runComposeUiTest {
+        var tab by mutableIntStateOf(0)
+        setContent {
+            BaseTheme { FloatingTabsPager(tab, { tab = it }, 2, Modifier.fillMaxSize(), prebuild = false) { Text("Page $it") } }
+        }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        tab = 1
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeByFrame()
+        onNodeWithText("Page 1").assertIsDisplayed().assertLeftPositionInRootIsEqualTo(0.dp)
         onNodeWithText("Page 0").assertIsNotDisplayed()
     }
 

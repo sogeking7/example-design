@@ -16,7 +16,7 @@ The library depends on, and does not include, the Material Symbols packages of
 Composables (MIT), https://github.com/composablehorizons/composeicons. The
 symbols are by Google and licensed under Apache 2.0.
 
-The library includes, for Android, four weights of Roboto
-(https://github.com/googlefonts/roboto-classic) under the SIL Open Font License
-1.1. They are cut from the variable font. The license is in
-base-ui/licenses/roboto_ofl.txt.
+The library includes Inter (https://github.com/rsms/inter) under the SIL Open
+Font License 1.1. It is cut from the variable font, in
+base-ui/src/androidMain/res/font and in InterData.kt. The license is in
+base-ui/licenses/inter_ofl.txt.

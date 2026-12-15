@@ -66,6 +66,19 @@ var half by remember { mutableStateOf(0) }
 SegmentedControl(labels = listOf("AM", "PM"), selected = half, onSelect = { half = it }, fillWidth = false)
 ```
 
+```kotlin
+// Above pages: the tile follows the finger that drags them.
+val pager = rememberPagerState { 3 }
+val scope = rememberCoroutineScope()
+SegmentedControl(
+    labels = listOf("Day", "Week", "Month"),
+    selected = pager.targetPage,
+    onSelect = { scope.launch { pager.animateScrollToPage(it, animationSpec = tween(540, easing = CubicBezierEasing(0.23f, 1f, 0.32f, 1f))) } },
+    pagePosition = { pager.currentPage + pager.currentPageOffsetFraction },
+)
+HorizontalPager(pager) { page -> Text("Page ${page + 1}") }
+```
+
 ## Anatomy
 
 - Track: the gray surface behind all segments.
@@ -134,7 +147,7 @@ The text of the page names `borderOpaque` for the outline of the active tile; al
 
 | State | Active segment | Inactive segment |
 |---|---|---|
-| Pressed | 8% black on the tile, outline `borderSelected` | 8% black on the segment |
+| Pressed | no change under a finger, as in Telegram. Base: 8% black on the tile | picked at once. Base: 8% black on the segment |
 | Focused (keyboard) | outline 3 in `borderAccent` in place of the normal one | outline 3 in `borderAccent` |
 | Disabled | `backgroundPrimary` without outline, all content `contentStateDisabled` | `backgroundTertiary`, all content `contentStateDisabled` |
 | Loading | a placeholder in the size of the track | - |
@@ -147,7 +160,18 @@ Web only: hover puts 4% black on a segment.
 
 ## Behavior
 
-- A tap on an inactive segment selects it and clears the one before. The tile slides along the track to its new place.
+The motion and the touch are those of Telegram for Android's `FilledTabsView`, not Base's (the owner, 2026-12-15). The look is Base's.
+
+- An inactive segment is selected the moment the finger lands on it, not when it lifts. The one before is cleared.
+- A finger that slides sideways selects each segment it reaches. The control keeps that finger until it lifts, so pages and
+  sheets around it do not move. This hold is the library's own.
+- A finger that sets off up or down scrolls the page. The segment it landed on stays selected, so MUST NOT start anything that
+  cannot be undone from `onSelect`.
+- The tile glides to its new place in 540, ease out quint: it starts at once and lands softly. A new choice during the move
+  carries on from where the tile is.
+- A label or an icon changes color exactly where the tile covers it, so a letter can be half gray and half black on the way.
+- With `pagePosition` the tile follows the pages below while a finger drags them.
+- A keyboard and screen readers select on the click, as before.
 - If the content below changes, the old content fades out and the new one fades in while the tile moves.
 - In right-to-left layouts the first segment is on the right.
 - With reduced motion the tile jumps to its new place.

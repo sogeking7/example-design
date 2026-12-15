@@ -42,8 +42,7 @@ public val LocalTextStyle: ProvidableCompositionLocal<TextStyle> = compositionLo
  * @param primitives the raw palette behind [colors].
  * @param elevatedColors tokens for surfaces that float above the content, see [BaseElevatedTheme].
  * @param reducedMotion replaces large movements with short fades. Follows the accessibility setting of the system by default.
- * @param typography the type scale, by default in the bundled Roboto on Android and in the system font San
- *   Francisco on iOS. Use [baseTypography] to supply your own fonts.
+ * @param typography the type scale, by default in the bundled Inter. Use [baseTypography] to supply your own fonts.
  * @param strings words that components show or say on their own, see [BaseStrings].
  */
 @Composable
