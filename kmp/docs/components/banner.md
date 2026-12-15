@@ -64,7 +64,7 @@ Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.s
     Banner(
         title = "A service fee applies here",
         trailing = {
-            IconButton(BaseIcons.Rounded.Chevron_right, "About the service fee", {}, kind = ButtonKind.Tertiary)
+            IconButton(BaseIcons.Outlined.Chevron_right, "About the service fee", {}, kind = ButtonKind.Tertiary)
         },
     )
 
@@ -127,7 +127,7 @@ On a `High` banner other than `Warning` a tertiary `IconButton` in `trailing` is
 - SHOULD be paired with error states on the fields when it reports form errors. Place it at the top or bottom of the form.
 - MUST use only an icon of 24 or a badge of 40 as artwork. MUST NOT hold a photo or a larger illustration.
 - MUST use the standard icon of its status for info, success, warning and failure. `BannerArtwork.Icon` does so.
-- MUST use `nested = true` (corners of 8) inside a card, tile or other surface with corners of 12.
+- MUST use `nested = true` (corners of 12) inside a card, tile or other surface with corners of 16.
 - MUST move a long button label below the text with `actionBelow = true`. A long button at the end squeezes the message.
 - SHOULD let the text wrap. Cutting it off hides the message from people who use large text. `titleMaxLines` and
   `messageMaxLines` set a limit if there must be one.
@@ -150,7 +150,7 @@ On a `High` banner other than `Warning` a tertiary `IconButton` in `trailing` is
 
 | Part | Value |
 |---|---|
-| Corners | 12; 8 when nested |
+| Corners | 16; 12 when nested |
 | Padding | 16 on all sides |
 | Artwork to text | 16 |
 | Text to button | 8 |

@@ -37,8 +37,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Add
-import io.baseui.icons.rounded.Remove
+import io.baseui.icons.outlined.Add
+import io.baseui.icons.outlined.Remove
 import io.baseui.foundation.adjustable
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
@@ -114,7 +114,7 @@ internal fun StepperRow(
     modifier: Modifier = Modifier,
     buttonSize: ButtonSize = ButtonSize.Small,
     alignment: Alignment.Horizontal = Alignment.Start,
-    focusShape: Shape = BaseRadius.medium,
+    focusShape: Shape = BaseRadius.radius12,
     content: @Composable (String) -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
@@ -160,10 +160,10 @@ internal fun StepperRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp, alignment),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StepperButton(BaseIcons.Rounded.Remove, buttonSize, enabled && value > range.first) { set(value - step) }
+        StepperButton(BaseIcons.Outlined.Remove, buttonSize, enabled && value > range.first) { set(value - step) }
         // The value gets what the buttons leave, so that long or large text never pushes one out.
         Box(Modifier.weight(1f, fill = false), Alignment.Center) { content(valueText(value)) }
-        StepperButton(BaseIcons.Rounded.Add, buttonSize, enabled && value < range.last) { set(value + step) }
+        StepperButton(BaseIcons.Outlined.Add, buttonSize, enabled && value < range.last) { set(value + step) }
     }
 }
 

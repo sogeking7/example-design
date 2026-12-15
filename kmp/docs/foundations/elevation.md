@@ -26,8 +26,8 @@ Source: https://base.uber.com/6d2425e9f/p/595594 (current), https://base.uber.co
 BaseElevatedTheme {
     Row(
         modifier = Modifier
-            .baseShadow(BaseElevation.ShallowBelow, BaseRadius.large)
-            .clip(BaseRadius.large)
+            .baseShadow(BaseElevation.ShallowBelow, BaseRadius.radius16)
+            .clip(BaseRadius.radius16)
             .background(BaseTheme.colors.backgroundPrimary)
             .clickable { }
             .padding(16.dp),

@@ -2,11 +2,11 @@ package io.baseui.catalog
 
 import io.baseui.components.rememberFloatingTabsPagerState
 import io.baseui.components.FloatingTabsPager
-import io.baseui.icons.roundedfilled.Grocery
-import io.baseui.icons.roundedfilled.Person
-import io.baseui.icons.roundedfilled.Shopping_cart
-import io.baseui.icons.roundedfilled.Search
-import io.baseui.icons.roundedfilled.Home
+import io.baseui.icons.filled.Grocery
+import io.baseui.icons.filled.Person
+import io.baseui.icons.filled.Shopping_cart
+import io.baseui.icons.filled.Search
+import io.baseui.icons.filled.Home
 import io.baseui.components.ButtonKind
 import io.baseui.components.Button
 import io.baseui.components.ListItem
@@ -29,36 +29,36 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.unit.*
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Add
-import io.baseui.icons.rounded.Arrow_back
-import io.baseui.icons.rounded.Breakfast_dining
-import io.baseui.icons.rounded.Cake
-import io.baseui.icons.rounded.Corporate_fare
-import io.baseui.icons.rounded.Dashboard
-import io.baseui.icons.rounded.Dinner_dining
-import io.baseui.icons.rounded.Directions_bus
-import io.baseui.icons.rounded.Directions_car
-import io.baseui.icons.rounded.Fastfood
-import io.baseui.icons.rounded.Gavel
-import io.baseui.icons.rounded.Grocery
-import io.baseui.icons.rounded.Group
-import io.baseui.icons.rounded.Health_and_safety
-import io.baseui.icons.rounded.Help
-import io.baseui.icons.rounded.Home
-import io.baseui.icons.rounded.Integration_instructions
-import io.baseui.icons.rounded.Local_cafe
-import io.baseui.icons.rounded.Local_fire_department
-import io.baseui.icons.rounded.Open_in_new
-import io.baseui.icons.rounded.Pedal_bike
-import io.baseui.icons.rounded.Person
-import io.baseui.icons.rounded.Receipt_long
-import io.baseui.icons.rounded.Search
-import io.baseui.icons.rounded.Sell
-import io.baseui.icons.rounded.Settings
-import io.baseui.icons.rounded.Share
-import io.baseui.icons.rounded.Shopping_cart
-import io.baseui.icons.rounded.Train
-import io.baseui.icons.rounded.Upload
+import io.baseui.icons.outlined.Add
+import io.baseui.icons.outlined.Arrow_back
+import io.baseui.icons.outlined.Breakfast_dining
+import io.baseui.icons.outlined.Cake
+import io.baseui.icons.outlined.Corporate_fare
+import io.baseui.icons.outlined.Dashboard
+import io.baseui.icons.outlined.Dinner_dining
+import io.baseui.icons.outlined.Directions_bus
+import io.baseui.icons.outlined.Directions_car
+import io.baseui.icons.outlined.Fastfood
+import io.baseui.icons.outlined.Gavel
+import io.baseui.icons.outlined.Grocery
+import io.baseui.icons.outlined.Group
+import io.baseui.icons.outlined.Health_and_safety
+import io.baseui.icons.outlined.Help
+import io.baseui.icons.outlined.Home
+import io.baseui.icons.outlined.Integration_instructions
+import io.baseui.icons.outlined.Local_cafe
+import io.baseui.icons.outlined.Local_fire_department
+import io.baseui.icons.outlined.Open_in_new
+import io.baseui.icons.outlined.Pedal_bike
+import io.baseui.icons.outlined.Person
+import io.baseui.icons.outlined.Receipt_long
+import io.baseui.icons.outlined.Search
+import io.baseui.icons.outlined.Sell
+import io.baseui.icons.outlined.Settings
+import io.baseui.icons.outlined.Share
+import io.baseui.icons.outlined.Shopping_cart
+import io.baseui.icons.outlined.Train
+import io.baseui.icons.outlined.Upload
 import io.baseui.components.*
 import io.baseui.theme.*
 
@@ -68,38 +68,38 @@ private const val GROUP = "Navigation"
 private val WIDE = 600.dp
 
 private val destinations = listOf(
-    BottomNavigationItem("Home", BaseIcons.Rounded.Home, BaseIcons.RoundedFilled.Home),
-    BottomNavigationItem("Grocery", BaseIcons.Rounded.Grocery, BaseIcons.RoundedFilled.Grocery),
-    BottomNavigationItem("Browse", BaseIcons.Rounded.Search, BaseIcons.RoundedFilled.Search),
-    BottomNavigationItem("Baskets", BaseIcons.Rounded.Shopping_cart, BaseIcons.RoundedFilled.Shopping_cart),
-    BottomNavigationItem("Account", BaseIcons.Rounded.Person, BaseIcons.RoundedFilled.Person),
+    BottomNavigationItem("Home", BaseIcons.Outlined.Home, BaseIcons.Filled.Home),
+    BottomNavigationItem("Grocery", BaseIcons.Outlined.Grocery, BaseIcons.Filled.Grocery),
+    BottomNavigationItem("Browse", BaseIcons.Outlined.Search, BaseIcons.Filled.Search),
+    BottomNavigationItem("Baskets", BaseIcons.Outlined.Shopping_cart, BaseIcons.Filled.Shopping_cart),
+    BottomNavigationItem("Account", BaseIcons.Outlined.Person, BaseIcons.Filled.Person),
 )
 
 /** A dot on Browse and a number on Baskets. */
 private val badgedDestinations = listOf(
-    BottomNavigationItem("Home", BaseIcons.Rounded.Home, BaseIcons.RoundedFilled.Home),
-    BottomNavigationItem("Grocery", BaseIcons.Rounded.Grocery, BaseIcons.RoundedFilled.Grocery),
-    BottomNavigationItem("Browse", BaseIcons.Rounded.Search, badgeCount = 0, badgeDescription = "New offers"),
-    BottomNavigationItem("Baskets", BaseIcons.Rounded.Shopping_cart, badgeCount = 2, badgeDescription = "2 baskets"),
-    BottomNavigationItem("Account", BaseIcons.Rounded.Person, BaseIcons.RoundedFilled.Person),
+    BottomNavigationItem("Home", BaseIcons.Outlined.Home, BaseIcons.Filled.Home),
+    BottomNavigationItem("Grocery", BaseIcons.Outlined.Grocery, BaseIcons.Filled.Grocery),
+    BottomNavigationItem("Browse", BaseIcons.Outlined.Search, BaseIcons.Filled.Search, badgeCount = 0, badgeDescription = "New offers"),
+    BottomNavigationItem("Baskets", BaseIcons.Outlined.Shopping_cart, BaseIcons.Filled.Shopping_cart, badgeCount = 2, badgeDescription = "2 baskets"),
+    BottomNavigationItem("Account", BaseIcons.Outlined.Person, BaseIcons.Filled.Person),
 )
 
 /** Four fixed tabs fit a phone 360 wide only with labels of about four letters next to their icons. */
 private val transportTabs = listOf(
-    Tab("Car", BaseIcons.Rounded.Directions_car),
-    Tab("Bike", BaseIcons.Rounded.Pedal_bike),
-    Tab("Bus", BaseIcons.Rounded.Directions_bus),
-    Tab("Rail", BaseIcons.Rounded.Train),
+    Tab("Car", BaseIcons.Outlined.Directions_car),
+    Tab("Bike", BaseIcons.Outlined.Pedal_bike),
+    Tab("Bus", BaseIcons.Outlined.Directions_bus),
+    Tab("Rail", BaseIcons.Outlined.Train),
 )
 
 private val menuTabs = listOf(
-    Tab("Offers", BaseIcons.Rounded.Sell),
-    Tab("Popular", BaseIcons.Rounded.Local_fire_department),
-    Tab("Breakfast", BaseIcons.Rounded.Breakfast_dining),
-    Tab("Mains", BaseIcons.Rounded.Dinner_dining),
-    Tab("Sides", BaseIcons.Rounded.Fastfood),
-    Tab("Desserts", BaseIcons.Rounded.Cake),
-    Tab("Drinks", BaseIcons.Rounded.Local_cafe),
+    Tab("Offers", BaseIcons.Outlined.Sell),
+    Tab("Popular", BaseIcons.Outlined.Local_fire_department),
+    Tab("Breakfast", BaseIcons.Outlined.Breakfast_dining),
+    Tab("Mains", BaseIcons.Outlined.Dinner_dining),
+    Tab("Sides", BaseIcons.Outlined.Fastfood),
+    Tab("Desserts", BaseIcons.Outlined.Cake),
+    Tab("Drinks", BaseIcons.Outlined.Local_cafe),
 )
 
 private val sortOptions = listOf("Recommended", "Most popular", "Highest rated", "Fastest delivery", "Nearest", "Lowest delivery fee", "Newest")
@@ -110,18 +110,18 @@ private val cities = listOf("Almaty", "Berlin", "Lisbon", "Nairobi", "Osaka", "Q
 internal val navigationDemos = listOf(
     Demo("Navigation header", GROUP) {
         val insets = WindowInsets(0)
-        val back = @Composable { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", {}) }
+        val back = @Composable { HeaderIcon(BaseIcons.Outlined.Arrow_back, "Back", {}) }
         VariantGroup("Fixed") {
             Example("Collapsed", inset = false) {
                 // Icon leading + actions, icon leading + text button trailing, text button leading + trailing.
-                NavigationHeader("Wallet", windowInsets = insets, navigation = back, actions = { HeaderIcon(BaseIcons.Rounded.Add, "Add a payment method", {}) })
+                NavigationHeader("Wallet", windowInsets = insets, navigation = back, actions = { HeaderIcon(BaseIcons.Outlined.Add, "Add a payment method", {}) })
                 NavigationHeader("Payment", windowInsets = insets, navigation = back, actions = { HeaderTextAction("Edit", {}) })
                 NavigationHeader("Filters", windowInsets = insets, navigation = { HeaderTextAction("Cancel", {}) }, actions = { HeaderTextAction("Reset", {}) })
             }
             Example("Expanded", inset = false) {
                 NavigationHeader(
                     "Wallet", state = rememberNavigationHeaderState(), windowInsets = insets, navigation = back,
-                    actions = { HeaderIcon(BaseIcons.Rounded.Add, "Add a payment method", {}) },
+                    actions = { HeaderIcon(BaseIcons.Outlined.Add, "Add a payment method", {}) },
                 )
                 NavigationHeader("Payment", state = rememberNavigationHeaderState(), windowInsets = insets, navigation = back, actions = { HeaderTextAction("Edit", {}) })
                 NavigationHeader(
@@ -138,11 +138,11 @@ internal val navigationDemos = listOf(
                     Arrangement.spacedBy(16.dp),
                 ) {
                     FloatingHeader(
-                        windowInsets = insets, navigation = { FloatingHeaderButton(BaseIcons.Rounded.Arrow_back, "Back", {}) },
-                        actions = { FloatingHeaderButton(BaseIcons.Rounded.Share, "Share trip", {}) },
+                        windowInsets = insets, navigation = { FloatingHeaderButton(BaseIcons.Outlined.Arrow_back, "Back", {}) },
+                        actions = { FloatingHeaderButton(BaseIcons.Outlined.Share, "Share trip", {}) },
                     )
                     FloatingHeader(
-                        windowInsets = insets, navigation = { FloatingHeaderButton(BaseIcons.Rounded.Arrow_back, "Back", {}) },
+                        windowInsets = insets, navigation = { FloatingHeaderButton(BaseIcons.Outlined.Arrow_back, "Back", {}) },
                         actions = { FloatingHeaderTextAction("Help", {}) },
                     )
                     FloatingHeader(
@@ -189,7 +189,7 @@ internal val navigationDemos = listOf(
         }
         Example("Badge and disabled", inset = false) {
             Tabs(
-                listOf(Tab("Search", BaseIcons.Rounded.Search), Tab("Inbox", badge = { NotificationBadge(3) }), Tab("Off", enabled = false)), extra, { extra = it },
+                listOf(Tab("Search", BaseIcons.Outlined.Search), Tab("Inbox", badge = { NotificationBadge(3) }), Tab("Off", enabled = false)), extra, { extra = it },
             )
         }
     },
@@ -277,9 +277,9 @@ internal val navigationDemos = listOf(
                 Variant("Icon trailing") {
                     SideNavigationAt(
                         listOf(
-                            SideNavigationItem("help", "Help center", icon = BaseIcons.Rounded.Help, trailingIcon = BaseIcons.Rounded.Open_in_new),
-                            SideNavigationItem("safety", "Safety", icon = BaseIcons.Rounded.Health_and_safety, trailingIcon = BaseIcons.Rounded.Open_in_new),
-                            SideNavigationItem("rules", "Guidelines", false, icon = BaseIcons.Rounded.Gavel, trailingIcon = BaseIcons.Rounded.Open_in_new),
+                            SideNavigationItem("help", "Help center", icon = BaseIcons.Outlined.Help, trailingIcon = BaseIcons.Outlined.Open_in_new),
+                            SideNavigationItem("safety", "Safety", icon = BaseIcons.Outlined.Health_and_safety, trailingIcon = BaseIcons.Outlined.Open_in_new),
+                            SideNavigationItem("rules", "Guidelines", false, icon = BaseIcons.Outlined.Gavel, trailingIcon = BaseIcons.Outlined.Open_in_new),
                         ),
                         "safety",
                     )
@@ -291,21 +291,21 @@ internal val navigationDemos = listOf(
                         SideNavigationItem("profile", "Profile"), SideNavigationItem("payment", "Payment"),
                         SideNavigationItem("integrations", "Integrations", enabled = false),
                     )
-                    SideNavigationAt(listOf(SideNavigationItem("settings", "Settings", children = children, icon = BaseIcons.Rounded.Settings)), "payment")
+                    SideNavigationAt(listOf(SideNavigationItem("settings", "Settings", children = children, icon = BaseIcons.Outlined.Settings)), "payment")
                 }
                 Variant("Label trailing") {
                     val children = listOf(
                         SideNavigationItem("people", "People", trailingText = "24"), SideNavigationItem("groups", "Groups", trailingText = "3"),
                         SideNavigationItem("invites", "Invites", enabled = false, trailingText = "5"),
                     )
-                    SideNavigationAt(listOf(SideNavigationItem("members", "Members", children = children, icon = BaseIcons.Rounded.Group)), "groups")
+                    SideNavigationAt(listOf(SideNavigationItem("members", "Members", children = children, icon = BaseIcons.Outlined.Group)), "groups")
                 }
                 Variant("Icon trailing") {
                     val children = listOf("docs" to "Developer docs", "status" to "API status", "notes" to "Release notes").mapIndexed { index, (id, title) ->
-                        SideNavigationItem(id, title, enabled = index < 2, trailingIcon = BaseIcons.Rounded.Open_in_new)
+                        SideNavigationItem(id, title, enabled = index < 2, trailingIcon = BaseIcons.Outlined.Open_in_new)
                     }
                     SideNavigationAt(
-                        listOf(SideNavigationItem("developers", "Developers", children = children, icon = BaseIcons.Rounded.Integration_instructions)),
+                        listOf(SideNavigationItem("developers", "Developers", children = children, icon = BaseIcons.Outlined.Integration_instructions)),
                         "status",
                     )
                 }
@@ -317,7 +317,7 @@ internal val navigationDemos = listOf(
                             SideNavigationItem(id, title, enabled = index < 2, trailingText = counts?.get(index))
                         }
                         val policies = SideNavigationItem("policies", "Policies", children = children)
-                        SideNavigationAt(listOf(SideNavigationItem("company", "Company", children = listOf(policies), icon = BaseIcons.Rounded.Corporate_fare)), "meals")
+                        SideNavigationAt(listOf(SideNavigationItem("company", "Company", children = listOf(policies), icon = BaseIcons.Outlined.Corporate_fare)), "meals")
                     }
                 }
             }
@@ -388,7 +388,7 @@ internal val navigationDemos = listOf(
                         ) {
                             Header("Pickup")
                             Paragraph("Your driver sees it before the trip.")
-                            Item("Current location", {}, leading = { Icon(BaseIcons.Rounded.Home, null) })
+                            Item("Current location", {}, leading = { Icon(BaseIcons.Outlined.Home, null) })
                             Item("Saved places", {}, submenu = true)
                             Item("Wi-Fi", { wifi = !wifi }, checked = wifi)
                             Divider()
@@ -486,7 +486,7 @@ internal val navigationDemos = listOf(
         Example("Icon, description and destructive") {
             MenuButton("Options", open, show) {
                 Header("Trip")
-                Item("Share status", {}, leading = { Icon(BaseIcons.Rounded.Upload, null) })
+                Item("Share status", {}, leading = { Icon(BaseIcons.Outlined.Upload, null) })
                 Item("Edit", {}, description = "Change the destination", trailingText = "2 stops")
                 Item("More", {}, submenu = true)
                 Item("Quiet ride", { quiet = !quiet }, checked = quiet)
@@ -523,9 +523,9 @@ private fun TabsAt(tabs: List<Tab>, initial: Int) {
 
 /** Dashboard, Trips and a disabled Invoices, with their icons and, given [counts], a count at the end of each. */
 private fun firstLevel(counts: List<String>? = null): List<SideNavigationItem> = listOf(
-    SideNavigationItem("dashboard", "Dashboard", icon = BaseIcons.Rounded.Dashboard, trailingText = counts?.get(0)),
-    SideNavigationItem("trips", "Trips", icon = BaseIcons.Rounded.Directions_car, trailingText = counts?.get(1)),
-    SideNavigationItem("invoices", "Invoices", enabled = false, icon = BaseIcons.Rounded.Receipt_long, trailingText = counts?.get(2)),
+    SideNavigationItem("dashboard", "Dashboard", icon = BaseIcons.Outlined.Dashboard, trailingText = counts?.get(0)),
+    SideNavigationItem("trips", "Trips", icon = BaseIcons.Outlined.Directions_car, trailingText = counts?.get(1)),
+    SideNavigationItem("invoices", "Invoices", enabled = false, icon = BaseIcons.Outlined.Receipt_long, trailingText = counts?.get(2)),
 )
 
 @Composable
@@ -586,10 +586,10 @@ private fun FloatingTabsScreen() {
     val lists = remember { List(4) { LazyListState() } }
     val scope = rememberCoroutineScope()
     val items = listOf(
-        FloatingNavigationItem("Chats", BaseIcons.Rounded.Home, BaseIcons.RoundedFilled.Home, onLongClick = { menu++ }),
-        FloatingNavigationItem("Inbox", BaseIcons.Rounded.Search, BaseIcons.RoundedFilled.Search, counter = if (unread > 0) "$unread" else null, counterDescription = "$unread new"),
-        FloatingNavigationItem("Baskets", BaseIcons.Rounded.Shopping_cart, BaseIcons.RoundedFilled.Shopping_cart),
-        FloatingNavigationItem("Account", BaseIcons.Rounded.Person, BaseIcons.RoundedFilled.Person, counter = "!", counterError = true, counterDescription = "needs attention"),
+        FloatingNavigationItem("Chats", BaseIcons.Outlined.Home, BaseIcons.Filled.Home, onLongClick = { menu++ }),
+        FloatingNavigationItem("Inbox", BaseIcons.Outlined.Search, BaseIcons.Filled.Search, counter = if (unread > 0) "$unread" else null, counterDescription = "$unread new"),
+        FloatingNavigationItem("Baskets", BaseIcons.Outlined.Shopping_cart, BaseIcons.Filled.Shopping_cart),
+        FloatingNavigationItem("Account", BaseIcons.Outlined.Person, BaseIcons.Filled.Person, counter = "!", counterError = true, counterDescription = "needs attention"),
     )
     Box(Modifier.fillMaxWidth().height(520.dp).background(BaseTheme.colors.backgroundSecondary)) {
         // A tap on a tab shows its page at once; no finger swipes between them. They stay built: the

@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Close
+import io.baseui.icons.outlined.Close
 import io.baseui.foundation.AnchoredPopup
 import io.baseui.foundation.PopupSide
 import io.baseui.foundation.Spotlight
@@ -107,7 +107,7 @@ public fun Popover(
             onDismissRequest = onDismissRequest,
             side = side,
             gap = if (modal) 4.dp + spotlightPadding else 4.dp,
-            shape = BaseRadius.large,
+            shape = BaseRadius.radius16,
             elevation = BaseElevation.ShallowBelow,
             pointer = true,
             grows = true,
@@ -217,7 +217,7 @@ private fun PopoverClose(label: String, onClick: () -> Unit, scrolled: () -> Int
             .clip(CircleShape)
             .baseClickable(null, role = Role.Button, onClick = onClick),
         Alignment.Center,
-    ) { Icon(BaseIcons.Rounded.Close, label, size = 20.dp, tint = BaseTheme.colors.contentPrimary) }
+    ) { Icon(BaseIcons.Outlined.Close, label, size = 20.dp, tint = BaseTheme.colors.contentPrimary) }
 }
 
 private fun Modifier.spokenAs(words: String?, text: String): Modifier =

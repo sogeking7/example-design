@@ -73,9 +73,9 @@ fun SignUpModal(visible: Boolean, onClose: () -> Unit, steps: List<@Composable (
         title = "Create a profile",
         dismissible = false,
         navigation = if (step == 0) null else {
-            { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", { step-- }) }
+            { HeaderIcon(BaseIcons.Outlined.Arrow_back, "Back", { step-- }) }
         },
-        actions = { HeaderIcon(BaseIcons.Rounded.Help, "Help", {}) },
+        actions = { HeaderIcon(BaseIcons.Outlined.Help, "Help", {}) },
         dock = {
             ButtonDock {
                 val last = step == steps.lastIndex
@@ -140,7 +140,7 @@ MUST NOT pass `stacked = true` in shared code: Android has no such form.
 | X | icon 20 in a target of 48 x 44 (48 x 48 on Android), 8 from the start |
 | Title | `labelLarge` (18/24), `contentPrimary`, centered. Library: 64 from each side |
 | Immersive | `backgroundPrimary` over the whole screen, header below the status bar, no overlay, no corners |
-| Stacked sheet | starts 10 below the status bar, so that the screen behind shows (the 10 is the library's own: Base draws about 11), corners of 8 at the top, overlay `backgroundOverlay` behind |
+| Stacked sheet | starts 10 below the status bar, so that the screen behind shows (the 10 is the library's own: Base draws about 11), corners of 32 at the top, overlay `backgroundOverlay` behind |
 | Content | 16 at the sides |
 | Dock | large buttons, full width, 16 at the sides; above the keyboard when it is open |
 | Motion | library: slides up in 400 ms with cubic-bezier(0.23, 1, 0.32, 1), and down in 400 ms with cubic-bezier(0.86, 0, 0.07, 1) |

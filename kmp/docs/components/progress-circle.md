@@ -57,14 +57,14 @@ ProgressPill(
     label = "Ends in ${left}s",
     size = ProgressCircleSize.Small,
     // Optional: a small picture before the label.
-    leading = { Icon(BaseIcons.Rounded.Sell, contentDescription = null, size = 16.dp) },
+    leading = { Icon(BaseIcons.Outlined.Sell, contentDescription = null, size = 16.dp) },
 )
 ```
 
 On a dark surface, pass colors that stand out:
 
 ```kotlin
-Box(Modifier.clip(BaseRadius.medium).background(BaseTheme.colors.backgroundAlwaysDark).padding(16.dp)) {
+Box(Modifier.clip(BaseRadius.radius12).background(BaseTheme.colors.backgroundAlwaysDark).padding(16.dp)) {
     Spinner(color = BaseTheme.colors.contentAccent, trackColor = BaseTheme.colors.contentOnColor)
 }
 ```

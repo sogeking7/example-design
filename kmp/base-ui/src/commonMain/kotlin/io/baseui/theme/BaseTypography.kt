@@ -61,7 +61,7 @@ public class BaseTypography(
  * are the library's own: Inter, bundled so that text is the same on every phone and platform (the owner, 2026-12-15).
  * [FontFamily.Default] stands for it; pass [FontFamily.SansSerif] for the font of the phone.
  *
- * Headings and displays have weight 500, Telegram's bold, in place of Base's 700 (the owner, 2026-12-15).
+ * Weights are Base's: 700 for headings and displays, 500 for labels and for mono headings and displays.
  *
  * @param headingFontFamily font of headings and displays (Uber Move on Uber's products).
  * @param textFontFamily font of paragraphs and labels (Uber Move Text on Uber's products).
@@ -80,16 +80,16 @@ public fun baseTypography(
     labelSmall = baseStyle(textFontFamily, 500, 14, 16),
     labelMedium = baseStyle(textFontFamily, 500, 16, 20),
     labelLarge = baseStyle(textFontFamily, 500, 18, 24),
-    headingXSmall = baseStyle(headingFontFamily, 500, 20, 28, letterSpacing = 0.3f),
-    headingSmall = baseStyle(headingFontFamily, 500, 24, 32),
-    headingMedium = baseStyle(headingFontFamily, 500, 28, 36),
-    headingLarge = baseStyle(headingFontFamily, 500, 32, 40),
-    headingXLarge = baseStyle(headingFontFamily, 500, 36, 44),
-    headingXXLarge = baseStyle(headingFontFamily, 500, 40, 52),
-    displayXSmall = baseStyle(headingFontFamily, 500, 36, 44),
-    displaySmall = baseStyle(headingFontFamily, 500, 44, 52),
-    displayMedium = baseStyle(headingFontFamily, 500, 52, 64),
-    displayLarge = baseStyle(headingFontFamily, 500, 96, 112),
+    headingXSmall = baseStyle(headingFontFamily, 700, 20, 28, letterSpacing = 0.3f),
+    headingSmall = baseStyle(headingFontFamily, 700, 24, 32),
+    headingMedium = baseStyle(headingFontFamily, 700, 28, 36),
+    headingLarge = baseStyle(headingFontFamily, 700, 32, 40),
+    headingXLarge = baseStyle(headingFontFamily, 700, 36, 44),
+    headingXXLarge = baseStyle(headingFontFamily, 700, 40, 52),
+    displayXSmall = baseStyle(headingFontFamily, 700, 36, 44),
+    displaySmall = baseStyle(headingFontFamily, 700, 44, 52),
+    displayMedium = baseStyle(headingFontFamily, 700, 52, 64),
+    displayLarge = baseStyle(headingFontFamily, 700, 96, 112),
     monoParagraphXSmall = baseStyle(monoFontFamily, 400, 12, 20),
     monoParagraphSmall = baseStyle(monoFontFamily, 400, 14, 20),
     monoParagraphMedium = baseStyle(monoFontFamily, 400, 16, 24),

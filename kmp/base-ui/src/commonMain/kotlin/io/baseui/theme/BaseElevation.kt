@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
@@ -63,7 +62,7 @@ public fun Modifier.baseShadow(elevation: BaseElevation, shape: Shape): Modifier
     } else {
         cachedDropShadow(
             shape,
-            Shadow(radius = elevation.blur, color = Color.Black, offset = DpOffset(0.dp, elevation.y), alpha = elevation.alpha),
+            Shadow(radius = elevation.blur, color = BaseLightPrimitives.black, offset = DpOffset(0.dp, elevation.y), alpha = elevation.alpha),
         )
     }
 

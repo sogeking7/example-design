@@ -59,10 +59,10 @@ Ask: What is around it? Does it inform or decorate? Should it make people feel s
 ```kotlin
 // The icon repeats the text: null. The icon button has no text: named by its purpose.
 Row(verticalAlignment = Alignment.CenterVertically) {
-    Icon(BaseIcons.Rounded.Local_shipping, contentDescription = null)
+    Icon(BaseIcons.Outlined.Local_shipping, contentDescription = null)
     Text("Free delivery", Modifier.weight(1f).padding(horizontal = 8.dp))
     IconButton(
-        icon = BaseIcons.Rounded.Info,
+        icon = BaseIcons.Outlined.Info,
         contentDescription = "Delivery terms",
         onClick = { },
         kind = ButtonKind.Tertiary,
@@ -108,7 +108,7 @@ ListItem(
     text = "Blue Bottle",
     description = "4.8 stars, closes soon",
     leading = {
-        if (photo != null) Image(photo, contentDescription = null, Modifier.size(48.dp).clip(BaseRadius.medium))
+        if (photo != null) Image(photo, contentDescription = null, Modifier.size(48.dp).clip(BaseRadius.radius8))
     },
     onClick = { },
 )

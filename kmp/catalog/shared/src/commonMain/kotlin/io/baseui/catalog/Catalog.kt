@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Arrow_back
+import io.baseui.icons.outlined.Arrow_back
 import io.baseui.components.*
 import io.baseui.theme.BaseTheme
 import kotlinx.coroutines.channels.BufferOverflow
@@ -129,7 +129,7 @@ private fun DemoPage(demo: Demo, onBack: () -> Unit) {
         return
     }
     Column {
-        NavigationHeader(demo.name, navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onBack) })
+        NavigationHeader(demo.name, navigation = { HeaderIcon(BaseIcons.Outlined.Arrow_back, "Back", onBack) })
         if (!demo.scrolls) return@Column demo.content(this)
         Column(
             Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())
@@ -208,7 +208,7 @@ internal fun Variant(name: String, content: @Composable () -> Unit) {
 @Composable
 internal fun VariantGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
-        Text(title, Modifier.padding(horizontal = 16.dp).padding(top = 8.dp), BaseTheme.colors.contentPrimary, BaseTheme.typography.headingXSmall)
+        Heading(title, Modifier.padding(horizontal = 16.dp).padding(top = 8.dp), BaseTheme.colors.contentPrimary, BaseTheme.typography.headingXSmall)
         content()
     }
 }

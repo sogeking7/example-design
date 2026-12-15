@@ -31,8 +31,8 @@ val transitions = BaseTheme.transitions
 Column {
     SegmentedControl(
         segments = listOf(
-            Segment("List", icon = BaseIcons.Rounded.List),
-            Segment("Map", icon = BaseIcons.Rounded.Map),
+            Segment("List", icon = BaseIcons.Outlined.List),
+            Segment("Map", icon = BaseIcons.Outlined.Map),
         ),
         selected = view,
         onSelect = { view = it },
@@ -153,7 +153,7 @@ The text of the page names `borderOpaque` for the outline of the active tile; al
 | Loading | a placeholder in the size of the track | - |
 
 ```kotlin
-Placeholder(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(48.dp), BaseRadius.large)
+Placeholder(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(48.dp), BaseRadius.radius12)
 ```
 
 Web only: hover puts 4% black on a segment.

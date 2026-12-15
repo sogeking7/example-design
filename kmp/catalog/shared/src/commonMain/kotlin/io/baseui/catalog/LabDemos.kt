@@ -6,9 +6,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Add
-import io.baseui.icons.rounded.More_horiz
-import io.baseui.icons.rounded.Star
+import io.baseui.icons.outlined.Add
+import io.baseui.icons.outlined.More_horiz
+import io.baseui.icons.filled.Star
+import io.baseui.icons.outlined.Star
 import io.baseui.components.*
 import io.baseui.theme.*
 import kotlinx.coroutines.launch
@@ -33,7 +34,7 @@ internal val labDemos = listOf(
             Button("Count", { taps++ })
             Button("Off", { wrong++ }, enabled = false)
             Button("Busy", { wrong++ }, loading = true)
-            IconButton(BaseIcons.Rounded.Add, "Plus one", { taps++ }, size = ButtonSize.XSmall)
+            IconButton(BaseIcons.Outlined.Add, "Plus one", { taps++ }, size = ButtonSize.XSmall)
             Link("Counting link", { taps++ })
             Tile("Counting tile", { taps++ })
             Card(onClick = { taps++ }) { CardHeader("Counting card") }
@@ -112,7 +113,7 @@ internal val labDemos = listOf(
         Readout("Log", log)
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Arrangement.SpaceBetween) {
             Tooltip("A tip that is long enough to need two lines", tip, { tip = false }) { Button("Tip", { tip = true }) }
-            Menu(top, { top = false }, { IconButton(BaseIcons.Rounded.More_horiz, "Top menu", { top = true }) }) {
+            Menu(top, { top = false }, { IconButton(BaseIcons.Outlined.More_horiz, "Top menu", { top = true }) }) {
                 repeat(4) { n -> Item("Top item $n", { log = "top $n" }) }
             }
         }
@@ -129,7 +130,7 @@ internal val labDemos = listOf(
     Demo("Lab long text", GROUP) {
         val long = "Donaudampfschifffahrtsgesellschaft, the longest line that a translator could think of for this place"
         Example {
-            Button(long, {}, Modifier.fillMaxWidth(), leading = { Icon(BaseIcons.Rounded.Star, null) })
+            Button(long, {}, Modifier.fillMaxWidth(), leading = { Icon(BaseIcons.Outlined.Star, null) })
             Button(long, {}, kind = ButtonKind.Secondary, maxLines = 2)
             Checkbox(true, {}, label = long)
             Switch(true, {}, label = long)
@@ -140,11 +141,11 @@ internal val labDemos = listOf(
             Snackbar(long, actionText = "Undo")
             Stepper(1, {}, long)
         }
-        ListItem(long, description = long, leading = { Icon(BaseIcons.Rounded.Star, null) }, trailing = { ListItemTrailingText("$1,234.56", description = long) })
+        ListItem(long, description = long, leading = { Icon(BaseIcons.Outlined.Star, null) }, trailing = { ListItemTrailingText("$1,234.56", description = long) })
         Accordion(long, true, {}) { Text(long) }
         Tabs(listOf(Tab(long), Tab("B")), 0, {})
         NavigationHeader(long, windowInsets = WindowInsets(0), actions = { HeaderTextAction("Edit", {}) })
-        BottomNavigation(List(4) { BottomNavigationItem(if (it == 1) long else "Tab $it", BaseIcons.Rounded.Star) }, 0, {})
+        BottomNavigation(List(4) { BottomNavigationItem(if (it == 1) long else "Tab $it", BaseIcons.Outlined.Star, BaseIcons.Filled.Star) }, 0, {})
         EmptyState(long, description = long, action = { Button("Retry", {}) })
     },
     Demo("Lab snackbars", GROUP) {
@@ -216,6 +217,6 @@ internal val labDemos = listOf(
         AccordionGroup {
             repeat(3) { n -> Accordion("Question $n", open == n, { open = if (it) n else -1 }) { Text("Answer $n") } }
         }
-        BottomNavigation(List(4) { BottomNavigationItem("Area $it", BaseIcons.Rounded.Star, badgeCount = it) }, tab, { tab = it })
+        BottomNavigation(List(4) { BottomNavigationItem("Area $it", BaseIcons.Outlined.Star, BaseIcons.Filled.Star, badgeCount = it) }, tab, { tab = it })
     },
 )

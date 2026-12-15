@@ -40,9 +40,9 @@ In the root of your project:
 
 ```bash
 git submodule add https://github.com/sogeking7/example-design.git external/base-ui
-git -C external/base-ui checkout v1.5.0
+git -C external/base-ui checkout v1.6.0
 git add .gitmodules external/base-ui
-git commit -m "Add Base UI 1.5.0"
+git commit -m "Add Base UI 1.6.0"
 ```
 
 The repository is public. Use the HTTPS address: then everyone who clones your project gets the library, also CI, without an SSH key or a sign-in.
@@ -69,7 +69,7 @@ In `build.gradle.kts` of your shared module:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.baseui:base-ui:1.5.0")
+            implementation("io.baseui:base-ui:1.6.0")
         }
     }
 }
@@ -103,9 +103,9 @@ In the project that uses the library:
 
 ```bash
 git -C external/base-ui fetch --tags
-git -C external/base-ui checkout v1.5.0
+git -C external/base-ui checkout v1.6.0
 git add external/base-ui
-git commit -m "Update Base UI to 1.5.0"
+git commit -m "Update Base UI to 1.6.0"
 ```
 
 Change the version in the dependency line to the same number.
@@ -114,7 +114,7 @@ Change the version in the dependency line to the same number.
 
 Changes to the files in `external/base-ui/kmp` are in the next build of your project. Nothing has to be published.
 
-After `checkout v1.5.0` the submodule is not on a branch. Before you change files, go to a branch, and push from there:
+After `checkout v1.6.0` the submodule is not on a branch. Before you change files, go to a branch, and push from there:
 
 ```bash
 git -C external/base-ui switch main
@@ -127,7 +127,7 @@ Then commit the new submodule commit in your project too.
 In this repository:
 
 1. Change `VERSION_NAME` in `gradle.properties`. In `catalog/androidApp/build.gradle.kts`, change `versionName` to the same number and add 1 to `versionCode`.
-2. Commit, then tag and push: `git tag -a v1.5.0 -m "v1.5.0"` and `git push origin main v1.5.0`.
+2. Commit, then tag and push: `git tag -a v1.6.0 -m "v1.6.0"` and `git push origin main v1.6.0`.
 
 ### Without a submodule
 
@@ -160,7 +160,7 @@ The group, artifact and version of the published library are set in `gradle.prop
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Arrow_back
+import io.baseui.icons.outlined.Arrow_back
 import io.baseui.components.*
 import io.baseui.theme.BaseTheme
 
@@ -170,7 +170,7 @@ fun App() = BaseTheme {
     var open by remember { mutableStateOf(false) }
 
     Column {
-        NavigationHeader("Account", navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onClick = {}) })
+        NavigationHeader("Account", navigation = { HeaderIcon(BaseIcons.Outlined.Arrow_back, "Back", onClick = {}) })
         TextField(email, { email = it }, label = "Email", hint = "We never share it")
         ListItem("Payment", description = "Visa ••••4242", trailing = { ListItemChevron() }, onClick = { open = true })
         Button("Save", onClick = {})
@@ -215,18 +215,18 @@ BaseTheme(typography = baseTypography(headingFontFamily = myHeadings, textFontFa
 
 ### Icons
 
-All icons, also those inside the components, are [Material Symbols](https://fonts.google.com/icons). `BaseIcons` holds the ones the library uses, rounded and rounded filled, with the line of Telegram's icons (weight 340). Write the name with a capital: `shopping_cart` is `Shopping_cart`. Every other icon is in `MaterialSymbols.Rounded`, from [Composables](https://composables.com/icons), at weight 400. See [Icons](docs/foundations/icons.md).
+All icons, also those inside the components, are [Material Symbols](https://fonts.google.com/icons). `BaseIcons` holds the ones the library uses, outlined and filled, with lines of 2 and square ends as Uber's own icons (weight 400). Write the name with a capital: `shopping_cart` is `Shopping_cart`. Every other icon is in `MaterialSymbols.Outlined`, from [Composables](https://composables.com/icons), in the same weight. See [Icons](docs/foundations/icons.md).
 
 ```kotlin
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Shopping_cart
+import io.baseui.icons.outlined.Shopping_cart
 
-Icon(BaseIcons.Rounded.Shopping_cart, contentDescription = "Cart")
+Icon(BaseIcons.Outlined.Shopping_cart, contentDescription = "Cart")
 ```
 
-Every icon is also in `BaseIcons.RoundedFilled`, which Base uses for selected items. `Icon` flips the common arrows and chevrons in right-to-left layouts; for other directional icons add `Modifier.mirrorInRtl()`. Turn on code shrinking (R8) in Android release builds to leave out the icons you do not use.
+Every icon is also in `BaseIcons.Filled`, which Base uses for selected items. `Icon` flips the common arrows and chevrons in right-to-left layouts; for other directional icons add `Modifier.mirrorInRtl()`. Turn on code shrinking (R8) in Android release builds to leave out the icons you do not use.
 
-For the other styles, add `com.composables:icons-material-symbols-outlined-cmp:2.2.1` or `…-sharp-cmp:2.2.1`.
+`MaterialSymbols.Rounded` comes along too, for apps that already use it. Do not mix the two styles.
 
 ### Motion
 

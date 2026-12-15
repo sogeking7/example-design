@@ -43,6 +43,9 @@ kotlin {
             // LocalLifecycleOwner, to pause the hidden pages of FloatingTabsPager.
             implementation(libs.lifecycle.runtime.compose)
             // Every Material Symbol at weight 400, for apps that need an icon BaseIcons does not have.
+            api(libs.material.symbols.outlined)
+            api(libs.material.symbols.outlined.filled)
+            // The style of BaseIcons until 2026-12-15. Apps may still draw from it.
             api(libs.material.symbols.rounded)
             api(libs.material.symbols.rounded.filled)
         }

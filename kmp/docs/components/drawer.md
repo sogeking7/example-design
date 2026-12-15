@@ -29,7 +29,7 @@ var showFilters by remember { mutableStateOf(false) }
 Button("Filters", onClick = { showFilters = true }, kind = ButtonKind.Secondary)
 
 Drawer(visible = showFilters, onDismissRequest = { showFilters = false }) {
-    Text("Filters", style = BaseTheme.typography.headingSmall, color = BaseTheme.colors.contentPrimary)
+    Heading("Filters", style = BaseTheme.typography.headingSmall, color = BaseTheme.colors.contentPrimary)
     Spacer(Modifier.height(16.dp))
     Text("Show places that are open now", style = BaseTheme.typography.paragraphMedium)
 }
@@ -46,7 +46,7 @@ fun StationMap(station: String, open: Boolean, onClose: () -> Unit, map: @Compos
     Box(Modifier.fillMaxSize()) {
         map()
         Drawer(visible = open, onDismissRequest = onClose, side = DrawerSide.Start, modal = false) {
-            Text(station, style = BaseTheme.typography.headingSmall)
+            Heading(station, style = BaseTheme.typography.headingSmall)
         }
     }
 }

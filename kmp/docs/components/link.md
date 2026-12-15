@@ -108,5 +108,5 @@ Web only: hover uses `contentSecondary`.
 
 ## Press, like Telegram
 
-The owner's decision of 2026-12-14, beyond Base: a pressed link keeps its color, and a box of it at 20% grows behind
+The owner's decision of 2026-12-14, beyond Base: the text of a pressed link turns `contentSecondary`, and a box of `pressedOverlayAlpha` grows behind
 the text from the touch in 180, then fades 75 after the finger lifts, in 100. See [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram).

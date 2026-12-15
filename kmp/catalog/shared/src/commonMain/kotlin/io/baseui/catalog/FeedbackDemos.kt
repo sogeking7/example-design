@@ -9,17 +9,17 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.*
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Call
-import io.baseui.icons.rounded.Chat
-import io.baseui.icons.rounded.Chevron_right
-import io.baseui.icons.rounded.Refresh
-import io.baseui.icons.roundedfilled.Check_circle
-import io.baseui.icons.roundedfilled.Directions_car
-import io.baseui.icons.roundedfilled.Home
-import io.baseui.icons.roundedfilled.Package_2
-import io.baseui.icons.roundedfilled.Person
-import io.baseui.icons.roundedfilled.Shopping_bag
-import io.baseui.icons.roundedfilled.Storefront
+import io.baseui.icons.outlined.Call
+import io.baseui.icons.outlined.Chat
+import io.baseui.icons.outlined.Chevron_right
+import io.baseui.icons.outlined.Refresh
+import io.baseui.icons.filled.Check_circle
+import io.baseui.icons.filled.Directions_car
+import io.baseui.icons.filled.Home
+import io.baseui.icons.filled.Package_2
+import io.baseui.icons.filled.Person
+import io.baseui.icons.filled.Shopping_bag
+import io.baseui.icons.filled.Storefront
 import io.baseui.components.*
 import io.baseui.foundation.*
 import io.baseui.theme.*
@@ -162,7 +162,7 @@ internal val feedbackDemos = listOf(
                         Snackbar("Message archived", actionText = "Undo")
                     }
                     Example("Leading content icon") {
-                        val check = @Composable { Icon(BaseIcons.RoundedFilled.Check_circle, null) }
+                        val check = @Composable { Icon(BaseIcons.Filled.Check_circle, null) }
                         Snackbar("Home address saved", leading = check)
                         Snackbar("Home address saved", actionText = "Undo", leading = check)
                     }
@@ -217,7 +217,7 @@ internal val feedbackDemos = listOf(
         Example("With an action") {
             Tooltip(
                 "Your friends see where you are", open == "chevron", { closeIf("chevron") }, actionLabel = "Open sharing settings",
-                onAction = { closeIf("chevron") }, actionIcon = BaseIcons.Rounded.Chevron_right,
+                onAction = { closeIf("chevron") }, actionIcon = BaseIcons.Outlined.Chevron_right,
             ) { Button("With a chevron", { toggle("chevron") }, kind = ButtonKind.Secondary) }
         }
         Example("Popover") {
@@ -346,7 +346,7 @@ internal val feedbackDemos = listOf(
                     action = {
                         Button(
                             "Try again", {}, kind = ButtonKind.Secondary, size = ButtonSize.Small, shape = ButtonShape.Rounded,
-                            leading = { Icon(BaseIcons.Rounded.Refresh, null) },
+                            leading = { Icon(BaseIcons.Outlined.Refresh, null) },
                         )
                     },
                 )
@@ -394,20 +394,20 @@ private val stepLayouts = listOf(
     StepLayout("Chevron + label trailing", "On the way") { ListItemTrailingText("6:40 PM", description = "2 min late", chevron = true) },
     StepLayout("Icon buttons", "Your courier is nearby") {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconButton(BaseIcons.Rounded.Call, "Call", {}, size = ButtonSize.Small)
-            IconButton(BaseIcons.Rounded.Chat, "Message", {}, size = ButtonSize.Small)
+            IconButton(BaseIcons.Outlined.Call, "Call", {}, size = ButtonSize.Small)
+            IconButton(BaseIcons.Outlined.Chat, "Message", {}, size = ButtonSize.Small)
         }
     },
     StepLayout("Text button", "Drop-off at your door") { Button("Edit", {}, size = ButtonSize.Small, shape = ButtonShape.Rounded) },
 )
 
 private val stepIcons = listOf(
-    BaseIcons.RoundedFilled.Shopping_bag,
-    BaseIcons.RoundedFilled.Storefront,
-    BaseIcons.RoundedFilled.Package_2,
-    BaseIcons.RoundedFilled.Directions_car,
-    BaseIcons.RoundedFilled.Person,
-    BaseIcons.RoundedFilled.Home,
+    BaseIcons.Filled.Shopping_bag,
+    BaseIcons.Filled.Storefront,
+    BaseIcons.Filled.Package_2,
+    BaseIcons.Filled.Directions_car,
+    BaseIcons.Filled.Person,
+    BaseIcons.Filled.Home,
 )
 
 /** The layouts of Figma's compact listed progress elements: one line, without buttons. */

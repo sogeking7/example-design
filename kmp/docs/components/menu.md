@@ -30,12 +30,12 @@ var open by remember { mutableStateOf(false) }
 Menu(
     expanded = open,
     onDismissRequest = { open = false },
-    anchor = { IconButton(BaseIcons.Rounded.More_horiz, "More options", onClick = { open = true }) },
+    anchor = { IconButton(BaseIcons.Outlined.More_horiz, "More options", onClick = { open = true }) },
 ) {
-    Item("Edit", onClick = { }, leading = { Icon(BaseIcons.Rounded.Edit, contentDescription = null) })
-    Item("Share", onClick = { }, leading = { Icon(BaseIcons.Rounded.Share, contentDescription = null) })
+    Item("Edit", onClick = { }, leading = { Icon(BaseIcons.Outlined.Edit, contentDescription = null) })
+    Item("Share", onClick = { }, leading = { Icon(BaseIcons.Outlined.Share, contentDescription = null) })
     Divider()
-    Item("Delete", onClick = { }, destructive = true, leading = { Icon(BaseIcons.Rounded.Delete, contentDescription = null) })
+    Item("Delete", onClick = { }, destructive = true, leading = { Icon(BaseIcons.Outlined.Delete, contentDescription = null) })
 }
 ```
 
@@ -80,7 +80,7 @@ Menu(
         Divider()
         Item("Price", onClick = { level = "price" }, trailingText = "Any", submenu = true)
     } else {
-        Item("Back", onClick = { level = "main" }, leading = { Icon(BaseIcons.Rounded.Arrow_back, null) }, keepOpen = true)
+        Item("Back", onClick = { level = "main" }, leading = { Icon(BaseIcons.Outlined.Arrow_back, null) }, keepOpen = true)
         Item("Any", onClick = { }, selected = true)
         Item("Low", onClick = { })
     }
@@ -101,8 +101,8 @@ Menu(
     size = FieldSize.Small,
 ) {
     Header("Saved places")
-    Item("Home", onClick = { }, leading = { Icon(BaseIcons.Rounded.Home, null) })
-    Item("Work", onClick = { }, leading = { Icon(BaseIcons.Rounded.Work, null) })
+    Item("Home", onClick = { }, leading = { Icon(BaseIcons.Outlined.Home, null) })
+    Item("Work", onClick = { }, leading = { Icon(BaseIcons.Outlined.Work, null) })
 }
 ```
 
@@ -201,7 +201,7 @@ Container:
 
 | Part | Value |
 |---|---|
-| Corner radius | 12 |
+| Corner radius | 16 |
 | Space above the first and below the last option | none |
 | Shadow | shallow, below |
 | Background | `backgroundPrimary`; in dark mode the elevated one |
@@ -260,7 +260,7 @@ Sizes, from the Figma file. The padding of 16 at the sides and between the parts
 |---|---|
 | Enabled | `contentPrimary` on the surface |
 | Focused | outline 3 in `borderAccent`, for a keyboard or voice control |
-| Active, the picked option | outline 3 in `borderSelected` inside its edge, square, and a filled checkbox where there is one. At the top or bottom of a popup menu the outline takes the 12 of its corners, so that they do not cut it. Only in a `Menu`: the lists of a [Select](select.md), of the page select of [Pagination](pagination.md) and of the countries of `PhoneNumberField` fill the picked option gray, as Base's pagination picture shows |
+| Active, the picked option | outline 3 in `borderSelected` inside its edge, square, and a filled checkbox where there is one. At the top or bottom of a popup menu the outline takes the 16 of its corners, so that they do not cut it. Only in a `Menu`: the lists of a [Select](select.md), of the page select of [Pagination](pagination.md) and of the countries of `PhoneNumberField` fill the picked option gray, as Base's pagination picture shows |
 | Disabled | text and icons `contentStateDisabled` |
 | Search field | the states of a [text field](text-field.md) |
 | Checkbox | unchecked: an outline; checked: filled with a check; indeterminate: filled with a dash. As a [Checkbox](checkbox.md) |
@@ -287,7 +287,7 @@ Sizes, from the Figma file. The padding of 16 at the sides and between the parts
 
 - The site has no screen reader spec for this component. The library does this:
 - Each option is one element and a button: name, second line and text at the end are read together. `selected = true` is read as
-  "Selected". A header is read as a heading.
+  "Selected". A header and the title of `NoResults` are read as headings.
 - An option with `checked` is read as a checkbox: "Checked" or "Unchecked" on iOS, "Checked" or "Not checked" on Android. Use it in place of a `Checkbox` in `leading`.
   With `indeterminate`: "Mixed" on iOS, "Partially checked" on Android. With `switch`, it is read as a switch, "On" or "Off".
 - An option in `DraggableItems` has the actions "Move up" and "Move down" (`moveUpLabel`, `moveDownLabel`), the first one not on

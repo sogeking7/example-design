@@ -40,8 +40,8 @@ fun App() {
 - The font is Inter, bundled with the library, the same on Android and iOS. MUST NOT lay text out by a measured width:
   apps pass their own fonts and people enlarge text. Use a style of `BaseTheme.typography`; for a style of your own, copy
   one of them, so that the family follows `baseTypography(...)` when an app passes its own fonts.
-- Icons: `BaseIcons.Rounded.Search`, filled ones `BaseIcons.RoundedFilled.Star`. Each icon needs its own import,
-  for example `io.baseui.icons.rounded.Search`. Names start with a capital and keep the underscores. See
+- Icons: `BaseIcons.Outlined.Search`, filled ones `BaseIcons.Filled.Star`. Each icon needs its own import,
+  for example `io.baseui.icons.outlined.Search`. Names start with a capital and keep the underscores. See
   [Icons](foundations/icons.md).
 
 ## Rules that are broken most often
@@ -92,9 +92,12 @@ fun App() {
 - MUST open every window of the library with `animateTransition = false` (`FullScreenWindow` in `skikoMain`). Compose
   otherwise scales and fades the whole window on iOS, the overlay included, over the library's own motion.
   `PressFeedbackRuleTest` guards it.
+- MUST save, with `rememberSaveable`, any state that follows the scroll position, as `NavigationHeaderState` does. Lists save
+  their position, so a plain `remember` beside them comes back out of step after going back. `HeaderStateTest` guards it.
 - MUST NOT add movement, shadows or colors that the guides do not name. The one exception is motion: navigation, surfaces
   and gestures move with the feel of Telegram, the owner's decision of 2026-12-13. Take their values from
   [The feel of Telegram](foundations/motion.md#the-feel-of-telegram), not from Base's motion page.
+  Colors never come from Telegram: MUST use a token of Base, also in motion, presses and dims. `ColorRuleTest` guards it.
 - When you change the library: a component MUST take its motion from `BaseMotionSpecs`, read a value that changes every
   frame in the layer or draw phase, and read callbacks of a handler that outlives a recomposition through
   `rememberUpdatedState`. See [Motion](foundations/motion.md#specs-of-the-library) and

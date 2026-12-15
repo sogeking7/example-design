@@ -1,5 +1,6 @@
 package io.baseui.components
 
+import io.baseui.theme.BaseLightPrimitives
 import io.baseui.theme.BaseMotionSpecs
 import io.baseui.foundation.rememberBaseHaptics
 import io.baseui.foundation.BaseHaptic
@@ -393,6 +394,6 @@ private fun DrawScope.drawTrack(fractions: List<Float>, steps: Int, knob: Float,
 }
 
 internal fun Modifier.knobShadow(): Modifier = this
-    .cachedDropShadow(CircleShape, Shadow(8.dp, Color.Black, offset = DpOffset(0.dp, 3.dp), alpha = 0.15f))
-    .cachedDropShadow(CircleShape, Shadow(1.dp, Color.Black, offset = DpOffset(0.dp, 1.dp), alpha = 0.16f))
-    .cachedDropShadow(CircleShape, Shadow(1.dp, Color.Black, offset = DpOffset(0.dp, 3.dp), alpha = 0.1f))
+    .cachedDropShadow(CircleShape, Shadow(8.dp, BaseLightPrimitives.black, offset = DpOffset(0.dp, 3.dp), alpha = 0.15f))
+    .cachedDropShadow(CircleShape, Shadow(1.dp, BaseLightPrimitives.black, offset = DpOffset(0.dp, 1.dp), alpha = 0.16f))
+    .cachedDropShadow(CircleShape, Shadow(1.dp, BaseLightPrimitives.black, offset = DpOffset(0.dp, 3.dp), alpha = 0.1f))

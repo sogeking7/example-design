@@ -1,7 +1,6 @@
 package io.baseui.components
 
 import androidx.compose.ui.platform.LocalDensity
-import io.baseui.theme.telegramPalette
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -35,7 +34,7 @@ import kotlinx.coroutines.flow.filterIsInstance
  * white. When it changes, the new color spreads from where the finger touched (or from the switch) in a circle that
  * covers the row in 240, ease out, over the old one.
  *
- * The colors are Telegram's: `windowBackgroundChecked` and `windowBackgroundUnchecked`, with `windowBackgroundCheckText`.
+ * The colors are Base's: `backgroundAccent` when on, the gray of `tags` when off, with `contentOnColor`. Base has no such row.
  */
 @Composable
 public fun ListItemMainSwitch(
@@ -47,9 +46,8 @@ public fun ListItemMainSwitch(
 ) {
     val c = BaseTheme.colors
     val reduced = BaseTheme.reducedMotion
-    val tg = telegramPalette
-    val on = tg.switchRowOn
-    val off = tg.switchRowOff
+    val on = c.backgroundAccent
+    val off = c.tags.gray.backgroundPrimary
     val source = remember { MutableInteractionSource() }
     var touch by remember { mutableStateOf(Offset.Unspecified) }
     LaunchedEffect(source) {
@@ -94,7 +92,7 @@ public fun ListItemMainSwitch(
             modifier = Modifier.weight(1f),
             // Telegram's bold 16, which is weight 500.
             style = with(LocalDensity.current) { BaseTheme.typography.labelLarge.copy(fontSize = 16.dp.toSp()) },
-            color = tg.switchRowText,
+            color = c.contentOnColor,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )

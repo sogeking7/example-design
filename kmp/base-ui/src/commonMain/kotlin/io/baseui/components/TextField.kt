@@ -81,11 +81,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Search
-import io.baseui.icons.rounded.Visibility
-import io.baseui.icons.rounded.Visibility_off
-import io.baseui.icons.roundedfilled.Cancel
-import io.baseui.icons.roundedfilled.Check_circle
+import io.baseui.icons.outlined.Search
+import io.baseui.icons.outlined.Visibility
+import io.baseui.icons.outlined.Visibility_off
+import io.baseui.icons.filled.Cancel
+import io.baseui.icons.filled.Check_circle
 import io.baseui.foundation.autofill
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.baseIndication
@@ -149,7 +149,7 @@ public fun TextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    shape: Shape = BaseRadius.medium,
+    shape: Shape = BaseRadius.radius12,
     contentType: ContentType? = null,
     contentDescription: String? = null,
     leading: (@Composable () -> Unit)? = null,
@@ -251,7 +251,7 @@ public fun TextField(
                                     .clip(CircleShape)
                                     .then(if (clear) Modifier.baseClickable(null, role = Role.Button) { onValueChange("") } else Modifier),
                             ) {
-                                Icon(BaseIcons.RoundedFilled.Cancel, contentDescription = if (clear) strings.clear else null)
+                                Icon(BaseIcons.Filled.Cancel, contentDescription = if (clear) strings.clear else null)
                             }
                         }
                         trailing?.invoke()
@@ -359,7 +359,7 @@ public fun SearchField(
         shape = BaseRadius.pill,
         interactionSource = interactionSource,
         contentDescription = placeholder,
-        leading = { Icon(BaseIcons.Rounded.Search, contentDescription = null) },
+        leading = { Icon(BaseIcons.Outlined.Search, contentDescription = null) },
     )
 }
 
@@ -421,7 +421,7 @@ public fun PasswordField(
                     if (onMaskedChange != null) onMaskedChange(!hidden) else own = !own
                 },
             ) {
-                Icon(if (hidden) BaseIcons.Rounded.Visibility else BaseIcons.Rounded.Visibility_off, if (hidden) showLabel else hideLabel)
+                Icon(if (hidden) BaseIcons.Outlined.Visibility else BaseIcons.Outlined.Visibility_off, if (hidden) showLabel else hideLabel)
             }
         },
     )
@@ -487,8 +487,8 @@ internal fun FieldVerdict(status: FieldStatus, loading: Boolean, size: Dp, track
     val c = BaseTheme.colors
     when {
         loading -> SpinnerRing(Modifier, size, size / 8, c.contentAccent, track)
-        status == FieldStatus.Incomplete -> Icon(BaseIcons.RoundedFilled.Cancel, null, size = size, tint = c.contentNegative)
-        status == FieldStatus.Complete -> Icon(BaseIcons.RoundedFilled.Check_circle, null, size = size, tint = c.contentPositive)
+        status == FieldStatus.Incomplete -> Icon(BaseIcons.Filled.Cancel, null, size = size, tint = c.contentNegative)
+        status == FieldStatus.Complete -> Icon(BaseIcons.Filled.Check_circle, null, size = size, tint = c.contentPositive)
     }
 }
 
@@ -532,10 +532,10 @@ internal fun PickerField(
                 loading = loading,
                 multiline = false,
                 interactionSource = source,
-                shape = BaseRadius.medium,
+                shape = BaseRadius.radius12,
                 vertical = vertical ?: size.vertical,
                 modifier = Modifier
-                    .focusRing(source, BaseRadius.medium)
+                    .focusRing(source, BaseRadius.radius12)
                     .then(
                         if (readOnly) {
                             Modifier

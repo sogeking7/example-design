@@ -34,7 +34,7 @@ fun AccountScreen() {
         NavigationHeader("Account")
         ListItem(
             text = "Payment",
-            leading = { Icon(BaseIcons.Rounded.Credit_card, contentDescription = null) },
+            leading = { Icon(BaseIcons.Outlined.Credit_card, contentDescription = null) },
             onClick = {},
         )
     }

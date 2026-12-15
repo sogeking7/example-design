@@ -98,7 +98,7 @@ Pass one with `color`. MUST NOT use any other color.
 |---|---|
 | Height | 56, for base and handle. Taller when the label wraps; the handle stays as high as the base |
 | Handle | 56 x 56 |
-| Corner radius | 8, for base and handle |
+| Corner radius | 12, for base and handle |
 | Arrow | 24, with 16 around it |
 | Label | `labelLarge`, centered in the space next to the handle, with at least 16 on both sides |
 | Base color | `backgroundSecondary`. One label on the page says `backgroundTertiary`, but all its pictures and the Figma file show this one |
@@ -115,7 +115,7 @@ Pass one with `color`. MUST NOT use any other color.
 | Loading (`loading = true`) | the button is filled, a spinner of 24 with a stroke of 3 replaces the label and the arrow. Moving arc `backgroundAccent`, track light gray. On `SlidingButtonColor.Accent` the arc is white and the track white at 30%, the library's own: Base shows the black button only |
 | Disabled | base `backgroundStateDisabled`, label and arrow `contentStateDisabled`, no handle color, the label centered in the whole button |
 | Focused with a keyboard | outline 3 in `borderAccent` |
-| Content still loading | a [Placeholder](placeholder.md), 56 high with a radius of 8 |
+| Content still loading | a [Placeholder](placeholder.md), 56 high with a radius of 12 (`BaseRadius.radius12`) |
 
 ## Behavior
 

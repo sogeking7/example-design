@@ -38,8 +38,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Check
-import io.baseui.icons.roundedfilled.Warning
+import io.baseui.icons.outlined.Check
+import io.baseui.icons.filled.Warning
 import io.baseui.foundation.baseClickable
 import io.baseui.theme.BaseMotion
 import io.baseui.theme.BaseTheme
@@ -203,9 +203,9 @@ private fun Marker(step: ProgressStep, dots: Boolean, index: Int, complete: Bool
     Box(Modifier.size(36.dp).background(fill, CircleShape), Alignment.Center) {
         if (step.error) {
             // Base's alert triangle. Its example draws it 14 wide, as a warning icon of 16 is.
-            Icon(BaseIcons.RoundedFilled.Warning, contentDescription = null, size = 16.dp, tint = c.contentOnColor)
+            Icon(BaseIcons.Filled.Warning, contentDescription = null, size = 16.dp, tint = c.contentOnColor)
         } else if (complete) {
-            Icon(BaseIcons.Rounded.Check, contentDescription = null, size = 20.dp, tint = c.contentInversePrimary)
+            Icon(BaseIcons.Outlined.Check, contentDescription = null, size = 20.dp, tint = c.contentInversePrimary)
         } else {
             Text("${index + 1}", color = if (active) c.contentInversePrimary else c.contentPrimary, style = BaseTheme.typography.labelMedium, maxLines = 1)
         }

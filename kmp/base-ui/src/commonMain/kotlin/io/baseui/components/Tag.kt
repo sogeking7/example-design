@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Close
+import io.baseui.icons.outlined.Close
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.baseIndication
 import io.baseui.foundation.focusRing
@@ -68,16 +68,16 @@ public enum class TagSize(
     internal val shape: Shape,
 ) {
     /** 20 high. */
-    XSmall(20.dp, 4.dp, 4.dp, 12.dp, 1.dp, BaseRadius.small),
+    XSmall(20.dp, 4.dp, 4.dp, 12.dp, 1.dp, BaseRadius.radius6),
 
     /** 24 high, the default. */
-    Small(24.dp, 6.dp, 8.dp, 12.dp, 1.dp, BaseRadius.small),
+    Small(24.dp, 6.dp, 8.dp, 12.dp, 1.dp, BaseRadius.radius6),
 
     /** 32 high. */
-    Medium(32.dp, 8.dp, 8.dp, 16.dp, 1.dp, BaseRadius.small),
+    Medium(32.dp, 8.dp, 8.dp, 16.dp, 1.dp, BaseRadius.radius6),
 
     /** 40 high. */
-    Large(40.dp, 10.dp, 12.dp, 20.dp, 2.dp, BaseRadius.small),
+    Large(40.dp, 10.dp, 12.dp, 20.dp, 2.dp, BaseRadius.radius6),
 }
 
 /**
@@ -179,7 +179,7 @@ public fun Tag(
                 }
                 val room = PaddingValues(start = size.gap, end = size.padding)
                 if (onDismiss != null && onClick == null) {
-                    Icon(BaseIcons.Rounded.Close, null, Modifier.padding(room).size(size.icon).requiredSize(size.icon + 4.dp), size = size.icon + 4.dp)
+                    Icon(BaseIcons.Outlined.Close, null, Modifier.padding(room).size(size.icon).requiredSize(size.icon + 4.dp), size = size.icon + 4.dp)
                 } else if (onDismiss != null) {
                     Cross(size.icon, room, enabled, onDismiss)
                 }
@@ -203,7 +203,7 @@ private fun Cross(size: Dp, room: PaddingValues, enabled: Boolean, onClick: () -
     val source = remember { MutableInteractionSource() }
     CompositionLocalProvider(LocalViewConfiguration provides narrow) {
         Box(Modifier.singleTouch().clickable(source, null, enabled, onClick = withClickSound(onClick)).clearAndSetSemantics {}.padding(room)) {
-            Icon(BaseIcons.Rounded.Close, null, Modifier.size(size).requiredSize(size + 4.dp).clip(BaseRadius.small).indication(source, baseIndication()), size = size + 4.dp)
+            Icon(BaseIcons.Outlined.Close, null, Modifier.size(size).requiredSize(size + 4.dp).clip(BaseRadius.radius6).indication(source, baseIndication()), size = size + 4.dp)
         }
     }
 }

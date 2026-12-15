@@ -13,7 +13,7 @@ Row(Modifier.fillMaxWidth().background(colors.backgroundPrimary).padding(16.dp))
         Text("Visa ending in 4242", color = colors.contentPrimary)
         Text("Expired", color = colors.contentNegative, style = BaseTheme.typography.paragraphSmall)
     }
-    Icon(BaseIcons.RoundedFilled.Error, contentDescription = null, tint = colors.contentNegative)
+    Icon(BaseIcons.Filled.Error, contentDescription = null, tint = colors.contentNegative)
 }
 ```
 
@@ -72,7 +72,7 @@ fun App(content: @Composable () -> Unit) {
 
 | Token | Light | Dark | Use it for |
 |---|---|---|---|
-| `contentPrimary` | #1A1D21 | #DEDEDE | Titles, labels, body text and most icons. The default of `Text` and `Icon`. The light value is Telegram's main text color, not Base's #000000 (the owner, 2026-12-15) |
+| `contentPrimary` | #000000 | #DEDEDE | Titles, labels, body text and most icons. The default of `Text` and `Icon`. |
 | `contentSecondary` | #4B4B4B | #C4C4C4 | Descriptions and supporting lines |
 | `contentTertiary` | #5E5E5E | #ABABAB | Hints, placeholder text, empty checkboxes, radios and stars, inactive tabs |
 | `contentStateDisabled` | #A6A6A6 | #5D5D5D | Any disabled text or icon |
@@ -116,7 +116,7 @@ fun App(content: @Composable () -> Unit) {
 
 ## Rules
 
-- MUST use a token of `BaseTheme.colors` for every color. A fixed color does not change in the dark theme.
+- MUST use a token of `BaseTheme.colors` for every color. A fixed color does not change in the dark theme. Inside the library `ColorRuleTest` fails on a color written by hand: Telegram gives the motion, Base gives every color (the owner, 2026-12-15).
 - MUST check each screen in both themes. The dark theme is easier to read for people with low vision and in the dark, and it is a safety feature for people who drive at night.
 - MUST NOT show meaning by color alone. Add text, an icon, an underline or a change of shape. Red and green look alike to many people.
 - MUST reach these contrasts:
@@ -239,7 +239,7 @@ Colors of Uber programs. They are the same in both themes. Most apps do not need
 Tag("Vegan", color = BaseHue.Green)
 
 val hue = BaseTheme.colors.tags.purple
-Box(Modifier.clip(BaseRadius.small).background(hue.backgroundSecondary).padding(horizontal = 8.dp, vertical = 4.dp)) {
+Box(Modifier.clip(BaseRadius.radius6).background(hue.backgroundSecondary).padding(horizontal = 8.dp, vertical = 4.dp)) {
     Text("New route", color = hue.contentSecondary, style = BaseTheme.typography.labelSmall)
 }
 ```

@@ -67,8 +67,8 @@ def main():
             count += 1
             name = f"{re.sub(r'[^A-Za-z0-9]', '_', guide.parent.name + '_' + guide.stem)}_{line}"
             icons = "".join(
-                f"import io.baseui.icons.{'roundedfilled' if style == 'RoundedFilled' else 'rounded'}.{icon}\n"
-                for style, icon in sorted(set(re.findall(r"BaseIcons\.(RoundedFilled|Rounded)\.(\w+)", code)))
+                f"import io.baseui.icons.{style.lower()}.{icon}\n"
+                for style, icon in sorted(set(re.findall(r"BaseIcons\.(Filled|Outlined)\.(\w+)", code)))
             )
             own = "".join(re.findall(r"^import [^\n]+\n", code, re.M))
             code = re.sub(r"^import [^\n]+\n", "", code, flags=re.M)

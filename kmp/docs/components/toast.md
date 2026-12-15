@@ -84,7 +84,7 @@ The site gives no measurements. These are the values of the library.
 | Part | Value |
 |---|---|
 | Width | 288 |
-| Corners, padding, shadow | 12, 16, `BaseElevation.DeepBelow` |
+| Corners, padding, shadow | 16, 16, `BaseElevation.DeepBelow` |
 | Space around | 16 above and below each toast, 8 at the sides |
 | Body alone | `labelMedium` (16/20) |
 | Header and body | `labelMedium` (16/20), then 4, then `paragraphMedium` (16/24) |

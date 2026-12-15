@@ -33,13 +33,13 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Close
-import io.baseui.icons.rounded.Refresh
-import io.baseui.icons.roundedfilled.Check_circle
-import io.baseui.icons.roundedfilled.Cloud_upload
-import io.baseui.icons.roundedfilled.Delete
-import io.baseui.icons.roundedfilled.Error
-import io.baseui.icons.roundedfilled.Photo_camera
+import io.baseui.icons.outlined.Close
+import io.baseui.icons.outlined.Refresh
+import io.baseui.icons.filled.Check_circle
+import io.baseui.icons.filled.Cloud_upload
+import io.baseui.icons.filled.Delete
+import io.baseui.icons.filled.Error
+import io.baseui.icons.filled.Photo_camera
 import io.baseui.foundation.Announcement
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
@@ -83,14 +83,14 @@ public fun FileUpload(
     uploadText: String = BaseTheme.strings.upload,
     onCapture: (() -> Unit)? = null,
     captureText: String = BaseTheme.strings.capture,
-    captureIcon: ImageVector = BaseIcons.RoundedFilled.Photo_camera,
+    captureIcon: ImageVector = BaseIcons.Filled.Photo_camera,
     enabled: Boolean = true,
     stretched: Boolean = false,
 ) {
     FormControl(label, modifier.padding(horizontal = 16.dp, vertical = 8.dp), hint, status = status, enabled = enabled) {
         Row(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(8.dp)) {
             GrayButton(
-                icon = BaseIcons.RoundedFilled.Cloud_upload,
+                icon = BaseIcons.Filled.Cloud_upload,
                 text = uploadText,
                 onClick = onUpload,
                 enabled = enabled,
@@ -148,11 +148,11 @@ public fun FileUploadItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (selected) Modifier.border(3.dp, c.borderSelected, BaseRadius.medium) else Modifier)
-            .focusRing(source, BaseRadius.medium)
+            .then(if (selected) Modifier.border(3.dp, c.borderSelected, BaseRadius.radius12) else Modifier)
+            .focusRing(source, BaseRadius.radius12)
             .then(
                 if (onClick != null) {
-                    Modifier.clip(BaseRadius.medium).baseClickable(source, enabled, Role.Button, onClick = onClick)
+                    Modifier.clip(BaseRadius.radius12).baseClickable(source, enabled, Role.Button, onClick = onClick)
                 } else {
                     Modifier
                 },
@@ -163,7 +163,7 @@ public fun FileUploadItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (preview != null && !compact) {
-            val shape = BaseRadius.medium
+            val shape = BaseRadius.radius8
             val uploading = status == UploadStatus.Uploading
             val outline = if (failed) c.borderNegative else if (uploading) c.borderTransparent else Color.Transparent
             Box(
@@ -216,8 +216,8 @@ public fun FileUploadItem(
         }
         Spacer(Modifier.width(beforeButtons))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (!compact || !retries) GrayIconButton(BaseIcons.RoundedFilled.Delete, removeLabel, onRemove, enabled)
-            if (failed && onRetry != null) GrayIconButton(BaseIcons.Rounded.Refresh, retryLabel, onRetry, enabled)
+            if (!compact || !retries) GrayIconButton(BaseIcons.Filled.Delete, removeLabel, onRemove, enabled)
+            if (failed && onRetry != null) GrayIconButton(BaseIcons.Outlined.Refresh, retryLabel, onRetry, enabled)
         }
     }
 }
@@ -252,7 +252,7 @@ public fun FileUploadMedia(
     preview: @Composable () -> Unit,
 ) {
     val c = BaseTheme.colors
-    val shape = BaseRadius.large
+    val shape = BaseRadius.radius16
     val source = remember { MutableInteractionSource() }
     val uploading = status == UploadStatus.Uploading
     val failed = status == UploadStatus.Error
@@ -277,7 +277,7 @@ public fun FileUploadMedia(
         if (uploading) {
             if (progress == null) Spinner() else ProgressCircle(progress)
             IconButton(
-                icon = BaseIcons.Rounded.Close,
+                icon = BaseIcons.Outlined.Close,
                 contentDescription = cancelLabel,
                 onClick = onRemove,
                 kind = ButtonKind.Tertiary,
@@ -285,10 +285,10 @@ public fun FileUploadMedia(
                 enabled = enabled,
             )
         } else {
-            GrayIconButton(BaseIcons.RoundedFilled.Delete, removeLabel, onRemove, enabled)
+            GrayIconButton(BaseIcons.Filled.Delete, removeLabel, onRemove, enabled)
         }
         if (failed) {
-            Icon(BaseIcons.RoundedFilled.Error, null, Modifier.align(Alignment.TopEnd).padding(8.dp), size = 18.dp, tint = c.contentNegative)
+            Icon(BaseIcons.Filled.Error, null, Modifier.align(Alignment.TopEnd).padding(8.dp), size = 18.dp, tint = c.contentNegative)
         }
     }
 }
@@ -296,7 +296,7 @@ public fun FileUploadMedia(
 private const val DisabledAlpha = 0.4f
 
 private fun UploadStatus.icon(): ImageVector =
-    if (this == UploadStatus.Error) BaseIcons.RoundedFilled.Error else BaseIcons.RoundedFilled.Check_circle
+    if (this == UploadStatus.Error) BaseIcons.Filled.Error else BaseIcons.Filled.Check_circle
 
 /** The secondary button with the darker gray of this component. */
 @Composable

@@ -34,7 +34,7 @@ fun SortSheet(visible: Boolean, selected: Int, onSelect: (Int) -> Unit, onClose:
         onDismissRequest = onClose,
         title = "Sort restaurants",
         trailingAction = {
-            IconButton(BaseIcons.Rounded.Close, "Close", onClose, kind = ButtonKind.Tertiary)
+            IconButton(BaseIcons.Outlined.Close, "Close", onClose, kind = ButtonKind.Tertiary)
         },
         dock = {
             ButtonDock {
@@ -64,7 +64,7 @@ fun StopsSheet(visible: Boolean, stops: List<String>, onClose: () -> Unit) {
         title = "Stops on this route",
         description = "Tap a stop to see it on the map",
         trailingAction = {
-            IconButton(BaseIcons.Rounded.Close, "Close", onClose, kind = ButtonKind.Tertiary)
+            IconButton(BaseIcons.Outlined.Close, "Close", onClose, kind = ButtonKind.Tertiary)
         },
     ) {
         stops.forEach { ListItem(it, onClick = {}) }
@@ -176,7 +176,7 @@ The header shows when the sheet has a title, a description or an action.
 
 | Part | Value |
 |---|---|
-| Corners | 16 at the top, 0 at the bottom |
+| Corners | 32 at the top, 0 at the bottom |
 | Width | the whole screen on phones; at most 640 in the library |
 | Header, title only | 64 high. All header heights are minimums and grow with the text |
 | Header, description only | 48 high, with `ButtonSize.Small` buttons of 36 in targets of 48 |
@@ -249,7 +249,7 @@ Motion: 400 ms along the vertical axis. In with cubic-bezier(0.23, 1, 0.32, 1), 
 The owner's decision of 2026-12-14: the sheet behaves as Telegram for Android's `BottomSheet`. The behavior is rebuilt
 from reading its source; none of its code is copied (it is GPL).
 
-- **Open:** 400, ease out quint, 20 after it is asked for; the dim (black at 20%) comes with it.
+- **Open:** 400, ease out quint, 20 after it is asked for; the dim (`backgroundOverlay`) comes with it.
 - **Close:** 250, ease out, to 10 below its own height plus the navigation bar; the dim fades with it. The keyboard
   hides as it starts.
 - **Let go:** a fling of 3500 px/s or more goes on in its direction; a slower release goes on once the sheet moved

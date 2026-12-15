@@ -28,7 +28,7 @@ var passengers by remember { mutableStateOf(1) }
 ListItem(
     text = "Passengers",
     description = "Maximum 6",
-    leading = { Icon(BaseIcons.RoundedFilled.Group, contentDescription = null) },
+    leading = { Icon(BaseIcons.Filled.Group, contentDescription = null) },
     trailing = {
         Stepper(
             value = passengers,
@@ -78,7 +78,7 @@ A minus button, the value, a plus button. All three are required.
 | At the minimum | minus: fill `backgroundStateDisabled`, icon `contentStateDisabled`. Plus stays enabled | `contentPrimary` |
 | At the maximum | plus disabled, minus enabled | `contentPrimary` |
 | Disabled | both disabled | `contentStateDisabled` |
-| Focused | one outline of 3 in `borderAccent` around the whole stepper, not around each button, corners of 8 as in Base's picture | `contentPrimary` |
+| Focused | one outline of 3 in `borderAccent` around the whole stepper, not around each button, corners of 12, the library's own | `contentPrimary` |
 | Loading | the whole stepper is replaced by one placeholder | - |
 
 The page names `backgroundSecondary` for enabled buttons in its state list, and `backgroundTertiary` in its specs and pictures.

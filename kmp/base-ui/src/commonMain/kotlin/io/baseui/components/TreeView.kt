@@ -33,7 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Chevron_right
+import io.baseui.icons.outlined.Chevron_right
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
 import io.baseui.theme.BaseMotionSpecs
@@ -106,7 +106,7 @@ private fun Node(
             val turn by animateFloatAsState(if (open) 90f else 0f, BaseMotionSpecs.orSnap(BaseTheme.reducedMotion, BaseMotionSpecs.chevronTurn()))
             val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
             // The angle is read in the layer, so the turn does not recompose the row.
-            Icon(BaseIcons.Rounded.Chevron_right, null, Modifier.graphicsLayer { rotationZ = if (ltr) turn else -turn }, 16.dp, c.contentPrimary)
+            Icon(BaseIcons.Outlined.Chevron_right, null, Modifier.graphicsLayer { rotationZ = if (ltr) turn else -turn }, 16.dp, c.contentPrimary)
         } else {
             Spacer(Modifier.width(16.dp))
         }

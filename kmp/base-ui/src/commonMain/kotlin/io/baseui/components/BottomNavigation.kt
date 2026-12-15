@@ -2,7 +2,6 @@ package io.baseui.components
 
 import io.baseui.foundation.rememberClickSound
 import io.baseui.foundation.singleTouch
-import io.baseui.theme.telegramPalette
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.animation.core.animateFloatAsState
@@ -52,7 +51,8 @@ import kotlin.math.min
 /**
  * One destination of a [BottomNavigation].
  *
- * @param selectedIcon another icon for the current destination. Base uses the same filled icon for both states.
+ * @param icon outlined, for a destination that is not open.
+ * @param selectedIcon the filled version of [icon], for the open destination. Pass it always: color alone is too faint.
  * @param badgeCount shows a number on the icon. 0 shows a plain dot, null nothing.
  * @param badgeDescription what the badge means, for screen readers: "2 new messages".
  */
@@ -101,14 +101,14 @@ public fun BottomNavigation(
                     if (BaseTheme.reducedMotion) snap() else BaseMotionSpecs.tabSelect(),
                     label = "tab",
                 )
-                // Telegram's glass tabs: a pill of 9% of the picked ink grows behind the picked tab from 60%, and shrinks
+                // Telegram's glass tabs: a pill grows behind the picked tab from 60%, and shrinks
                 // away behind the one left.
                 val picked by animateFloatAsState(
                     if (active) 1f else 0f,
                     if (BaseTheme.reducedMotion) snap() else BaseMotionSpecs.tabSelect(),
                     label = "pill",
                 )
-                val pillInk = telegramPalette.tabSelected
+                val pillInk = c.backgroundTertiary
                 val source = remember { MutableInteractionSource() }
                 val parts = @Composable {
                     BadgedBox(
@@ -134,13 +134,13 @@ public fun BottomNavigation(
                 val cell = Modifier
                     .weight(1f)
                     .heightIn(min = 64.dp)
-                    .focusRing(source, BaseRadius.medium)
+                    .focusRing(source, BaseRadius.radius8)
                     .drawBehind {
                         if (picked > 0f) {
                             val s = BaseMotionSpecs.TabPillStartScale + (1f - BaseMotionSpecs.TabPillStartScale) * picked
                             val r = minOf(size.width, size.height) / 2f
                             scale(s) {
-                                drawRoundRect(pillInk.copy(alpha = BaseMotionSpecs.TabPillAlpha * picked), cornerRadius = CornerRadius(r))
+                                drawRoundRect(pillInk, cornerRadius = CornerRadius(r), alpha = picked)
                             }
                         }
                     }

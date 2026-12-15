@@ -28,15 +28,16 @@ var area by rememberSaveable { mutableStateOf(0) }
 val listStates = List(4) { rememberLazyListState() }
 val scope = rememberCoroutineScope()
 val areas = listOf(
-    BottomNavigationItem("Home", BaseIcons.RoundedFilled.Home),
+    BottomNavigationItem("Home", BaseIcons.Outlined.Home, BaseIcons.Filled.Home),
     BottomNavigationItem(
         label = "Orders",
-        icon = BaseIcons.RoundedFilled.Receipt_long,
+        icon = BaseIcons.Outlined.Receipt_long,
+        selectedIcon = BaseIcons.Filled.Receipt_long,
         badgeCount = 2,
         badgeDescription = "2 open orders",
     ),
-    BottomNavigationItem("Offers", BaseIcons.RoundedFilled.Sell),
-    BottomNavigationItem("Account", BaseIcons.RoundedFilled.Person),
+    BottomNavigationItem("Offers", BaseIcons.Outlined.Sell, BaseIcons.Filled.Sell),
+    BottomNavigationItem("Account", BaseIcons.Outlined.Person, BaseIcons.Filled.Person),
 )
 
 Column(Modifier.fillMaxSize()) {
@@ -57,7 +58,7 @@ Column(Modifier.fillMaxSize()) {
 - `badgeCount`: a number above 0 shows the number, 0 shows a dot, `null` shows nothing. Pass `null`, not 0, when there is
   nothing new.
 - `badgeDescription`: what the badge means, for screen readers. MUST be set with every badge.
-- `selectedIcon`: another picture for the active item. Base uses the same one in both states, so leave it out.
+- `selectedIcon`: the filled version of `icon`, for the active item. MUST be set: without it only the color changes.
 - `onSelect` is also called for the active item. Use that to scroll to the top.
 - The bar adds the inset of the system navigation bar. Change it with `windowInsets`.
 
@@ -75,7 +76,9 @@ A bar with a line on top and 3 to 5 items of equal width. Each item: icon, label
 - MUST be opaque. The content scrolls behind the bar.
 - MUST keep what people did in an area, including the scroll position, when they switch away and back.
 - MUST scroll the area to its top when the active item is tapped.
-- MUST use filled icons of 20 in both states. Only the color marks the active item.
+- MUST pass the outlined icon as `icon` and its filled version as `selectedIcon`, both 20. Base's Selection page
+  (https://base.uber.com/6d2425e9f/p/464328) asks for it: color alone is not enough. The pictures on Base's older Bottom
+  navigation page still show filled icons in both states (the owner, 2026-12-15).
 - MUST NOT split related content into areas. Use [Tabs](tabs.md).
 - MUST make clear right after the tap why an item had a badge, and how to solve it when something is required.
 - SHOULD badge one item at a time.
@@ -99,7 +102,7 @@ A bar with a line on top and 3 to 5 items of equal width. Each item: icon, label
 | Line on top | 2, `borderOpaque` |
 | Item width | screen width divided by the number of items |
 | Item padding | 8 left and right, 12 top and bottom |
-| Icon | 20 x 20, filled |
+| Icon | 20 x 20, outlined; filled when active |
 | Icon to label | 2 |
 | Label | `labelXSmall`, one line; two above 130% text size. Grows with the text size to 200% |
 | Number badge | `NotificationBadge`, small: 16 high. Its center is on the top end corner of the icon |
@@ -112,8 +115,8 @@ On screens from 600 wide, the label stands next to the icon instead of below it.
 
 | State | Icon and label |
 |---|---|
-| Active | `contentPrimary` |
-| Inactive | `contentTertiary` |
+| Active | `contentPrimary`, filled icon |
+| Inactive | `contentTertiary`, outlined icon |
 | Pressed | black 8% over the item, see [states](../patterns/states.md) |
 
 Background of the bar: `backgroundPrimary`. The tokens switch with the theme.
@@ -136,5 +139,5 @@ Background of the bar: `backgroundPrimary`. The tokens switch with the theme.
 
 ## Pill, like Telegram
 
-The owner's decision of 2026-12-14, beyond Base: behind the picked tab a pill of 9% of its ink grows from 60% of its size
+The owner's decision of 2026-12-14, beyond Base: behind the picked tab a pill of `backgroundTertiary` grows from 60% of its size
 in 320, as Telegram's main tabs. See [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram).

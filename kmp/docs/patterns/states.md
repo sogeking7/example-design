@@ -88,7 +88,7 @@ fun SeatButton(name: String, taken: Boolean, selected: Boolean, onClick: () -> U
     Box(
         modifier = Modifier
             .size(48.dp)
-            .clip(BaseRadius.medium)
+            .clip(BaseRadius.radius8)
             .background(fill)
             .selectable(selected, interactionSource = null, layer, enabled = !taken, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,

@@ -1,5 +1,8 @@
 package io.baseui.components
 
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import io.baseui.foundation.withClickSound
 import io.baseui.foundation.singleTouch
 import io.baseui.theme.BaseMotionSpecs
@@ -99,16 +102,38 @@ public class NavigationHeaderState internal constructor() {
     public val collapsedFraction: Float
         get() = if (height == 0f) 0f else (-offset / height).coerceIn(0f, 1f)
 
+    // Called while measuring. A collapsed header stays collapsed when its large title gets another height, as after a
+    // rotation or with larger text.
+    internal fun measured(newHeight: Float) {
+        if (newHeight == height) return
+        offset = -collapsedFraction * newHeight
+        height = newHeight
+    }
+
     /**
      * Collapses the header before the content scrolls up, and expands it once the content is back at its top. When a
      * drag or fling ends with the header part way, it settles open or shut.
+     *
+     * Content that fits the screen does not move, and neither does the header: an open header first lets the content
+     * scroll one pixel, and collapses only if it did. A list that cannot scroll still reports every drag.
      */
     public val connection: NestedScrollConnection = object : NestedScrollConnection {
-        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
-            if (available.y < 0) consume(available.y) else Offset.Zero
+        // What an open header took from a drag before it knows whether the content can scroll.
+        private var held = 0f
 
-        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
-            if (available.y > 0) consume(available.y) else Offset.Zero
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+            held = 0f
+            if (available.y >= 0) return Offset.Zero
+            if (offset < 0f || height == 0f) return consume(available.y)
+            held = (available.y + 1f).coerceAtMost(0f)
+            return Offset(0f, held)
+        }
+
+        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+            if (held < 0f && consumed.y < 0f) consume(held)
+            held = 0f
+            return if (available.y > 0) consume(available.y) else Offset.Zero
+        }
 
         override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
             settle(available.y)
@@ -136,14 +161,25 @@ public class NavigationHeaderState internal constructor() {
         }
     }
 
-    private companion object {
-        const val SETTLE_VELOCITY = 600f
+    internal companion object {
+        private const val SETTLE_VELOCITY = 600f
+
+        // A header left part way comes back at the nearer end.
+        val Saver: Saver<NavigationHeaderState, Any> = listSaver(
+            save = { listOf(it.height, if (it.collapsedFraction < 0.5f) 0f else -it.height) },
+            restore = { (height, offset) -> NavigationHeaderState().also { it.height = height; it.offset = offset } },
+        )
     }
 }
 
-/** Creates the state of a [NavigationHeader] that collapses on scroll. */
+/**
+ * Creates the state of a [NavigationHeader] that collapses on scroll.
+ *
+ * It is saved like the position of a list: a screen that people come back to has both as they left them.
+ */
 @Composable
-public fun rememberNavigationHeaderState(): NavigationHeaderState = remember { NavigationHeaderState() }
+public fun rememberNavigationHeaderState(): NavigationHeaderState =
+    rememberSaveable(saver = NavigationHeaderState.Saver) { NavigationHeaderState() }
 
 /**
  * The bar at the top of a screen with its title, the way back and up to two actions.
@@ -268,7 +304,7 @@ public fun NavigationHeader(
         val row = maxOf(44.dp.roundToPx(), text.height) + gap
         // 8 stay under the bar when collapsed, so a pressed button's plate does not touch the header's bottom edge.
         val rest = BaseSizing.scale300.roundToPx()
-        state.height = (row - rest).toFloat()
+        state.measured((row - rest).toFloat())
         val fraction = state.collapsedFraction
         val visible = (row + state.offset).roundToInt().coerceIn(rest, row)
         val linePlaced = line.measure(loose)

@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Search
+import io.baseui.icons.outlined.Search
 import io.baseui.components.*
 import io.baseui.theme.BaseLightColors
 import io.baseui.theme.BaseTheme
@@ -62,7 +62,7 @@ class NavigationVariantsTest {
     /** The entry whose icon says [title]: as text on Apple platforms, else as a content description. */
     private fun ComposeUiTest.entry(title: String) = onNode(hasText(title) or hasContentDescription(title))
 
-    private val icon = BaseIcons.Rounded.Search
+    private val icon = BaseIcons.Outlined.Search
 
     @Test
     fun aFirstLevelIconPutsTheTitleAt56() = runComposeUiTest {

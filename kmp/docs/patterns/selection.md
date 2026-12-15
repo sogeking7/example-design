@@ -61,7 +61,7 @@ ButtonGroup(
     selected = active,
     onClick = { active = if (it in active) active - it else active + it },
     mode = ButtonGroupMode.Checkbox,
-    leading = { if (it in active) Icon(BaseIcons.Rounded.Check, contentDescription = null) },
+    leading = { if (it in active) Icon(BaseIcons.Outlined.Check, contentDescription = null) },
 )
 ```
 
@@ -87,7 +87,7 @@ ButtonGroup(
 | Underline | optional, tabs only | none | line below the tab |
 
 - The border keeps the same width in both states, at least 1. Width may differ between components; 1 is recommended.
-- Outlined and filled icons: `BaseIcons.Rounded.Star` and `BaseIcons.RoundedFilled.Star`.
+- Outlined and filled icons: `BaseIcons.Outlined.Star` and `BaseIcons.Filled.Star`.
 - Not in the library: the tokens `border-subtle` and `border-bold` and the 2.0 look as a whole. The components have the look
   of v1.0. Use the cues above for your own custom controls only.
 

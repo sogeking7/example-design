@@ -47,7 +47,7 @@ PaymentCardField(
     placeholder = "0000 0000 0000 0000",
     hint = cardError,
     status = if (cardError != null) FieldStatus.Error else FieldStatus.None,
-    leading = { Icon(BaseIcons.Rounded.Credit_card, contentDescription = null) },
+    leading = { Icon(BaseIcons.Outlined.Credit_card, contentDescription = null) },
 )
 ```
 
@@ -76,7 +76,7 @@ fun Flag(country: Country) {
 | Heights, padding, text, colors, states | as in a [text field](text-field.md) |
 | Country button | as wide as its content. Shows the artwork of `countryLeading`, the dial code and an arrow in `contentTertiary`, 16 apart; the arrow is `contentPrimary` while the list is open (the library's own). 8 before the number |
 | Direction | dial code, phone and card number read from left to right in every language, also in Arabic and Hebrew screens. Automatic, the library's own: Base has no rule for numbers in right-to-left languages |
-| Country list | 8 below the field (the library's own), corners 12 and shadow as in a [Menu](menu.md). 400 wide and 400 high as in Base Web; it scrolls. Narrower on a narrow screen, lower where the screen has less room above and below the field. Search field on top. Without results a message takes the place of the list |
+| Country list | 8 below the field (the library's own), corners 16 and shadow as in a [Menu](menu.md). 400 wide and 400 high as in Base Web; it scrolls. Narrower on a narrow screen, lower where the screen has less room above and below the field. Search field on top. Without results a message takes the place of the list |
 | Row in the list | name at the start, dial code at the end in `contentTertiary`, picked row filled gray as in the list of a [Select](select.md) (the library's own: Base shows no picked country). Rows are 56 high, see [Menu](menu.md) |
 
 ## Behavior

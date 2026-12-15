@@ -1,6 +1,5 @@
 package io.baseui.foundation
 
-import io.baseui.theme.telegramPalette
 import kotlinx.coroutines.flow.Flow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.isOutOfBounds
@@ -172,28 +171,9 @@ private fun Modifier.instantPress(target: MutableInteractionSource, relay: Press
 internal fun baseIndication(inverse: Boolean = false, pressLayer: Boolean = true, underContent: Boolean = false): BaseIndication =
     BaseTheme.colors.let {
         val hover = if (inverse) it.hoverOverlayInverseAlpha else it.hoverOverlayAlpha
-        // Telegram's press: its list color on plain ground, and the content's color at 10% on a fill (its buttons).
-        val pressed = telegramPress(if (inverse) it.pressedOverlayInverseAlpha else it.pressedOverlayAlpha, inverse)
+        val pressed = if (inverse) it.pressedOverlayInverseAlpha else it.pressedOverlayAlpha
         BaseIndication(hover, if (pressLayer) pressed else Color.Transparent, underContent)
     }
-
-/**
- * The press of a row of a list, as Telegram's: the same ripple, in Telegram's list color, black at 15/255 in light
- * themes and white at 13/255 in dark ones, a little lighter than Base's 8%. Hover stays Base's.
- */
-@Composable
-internal fun rowIndication(): BaseIndication = BaseIndication(BaseTheme.colors.hoverOverlayAlpha, telegramPalette.listSelector)
-
-/**
- * Telegram's pressed color for a layer that Base draws as [base]: light layers become white, dark ones black. On plain
- * ground it is Telegram's `listSelector`, black at 15/255 or white at 13/255 in dark themes; on a fill it is the
- * content's color at 10%, as `ButtonWithCounterView`.
- */
-internal fun telegramPress(base: Color, onFill: Boolean): Color {
-    val light = base.luminance() > 0.5f
-    val alpha = if (onFill) 0.10f else if (light) 13f / 255f else 15f / 255f
-    return (if (light) Color.White else Color.Black).copy(alpha = alpha)
-}
 
 /**
  * Whether content of this color needs the `inverse` layer. Light content sits on a dark fill and needs the light layer,

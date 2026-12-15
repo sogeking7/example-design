@@ -19,7 +19,7 @@ Column(Modifier.padding(horizontal = 16.dp)) {
 }
 ```
 
-Base uses the Uber Move fonts. They are not part of the library. `BaseTheme` shows Inter instead, on every platform, in the weights 400 and 500 (the owner, 2026-12-15); the picked floating tab is 800. Inter is the library's own pick: Base names no fallback for phones. It is bundled in the weights 400, 500, 700 and 800, because phone makers and owners replace the system font: on Android in `base-ui/src/androidMain/res/font`, for iOS and the desktop in the code (`InterData.kt`), so an app has no font file to add to its bundle. `tools/generate_fonts.py` cuts both from Inter's variable font, at the optical size 14 for every style. Inter has the Latin, Cyrillic (with Kazakh) and Greek letters and signs such as ₸; other scripts come from the phone. Italic is slanted by the system. Parts that the system draws itself, such as UIKit's tab bar on iOS, keep the font of the system. The mono styles use the monospace font of the system. Pass `FontFamily.SansSerif` for the phone's own font, or your own fonts once:
+Base uses the Uber Move fonts. They are not part of the library. `BaseTheme` shows Inter instead, on every platform, in the weights 400, 500 and 700; the picked floating tab is 800. Inter is the library's own pick: Base names no fallback for phones. It is bundled in the weights 400, 500, 700 and 800, because phone makers and owners replace the system font: on Android in `base-ui/src/androidMain/res/font`, for iOS and the desktop in the code (`InterData.kt`), so an app has no font file to add to its bundle. `tools/generate_fonts.py` cuts both from Inter's variable font, at the optical size 14 for every style. Inter has the Latin, Cyrillic (with Kazakh) and Greek letters and signs such as ₸; other scripts come from the phone. Italic is slanted by the system. Parts that the system draws itself, such as UIKit's tab bar on iOS, keep the font of the system. The mono styles use the monospace font of the system. Pass `FontFamily.SansSerif` for the phone's own font, or your own fonts once:
 
 ```kotlin
 // top level
@@ -55,16 +55,16 @@ Sizes are in sp. Letter spacing is 0, except for Heading XSmall. The last column
 
 | Style | Size | Line height | Weight | Letter spacing | Space below |
 |---|---|---|---|---|---|
-| `displayLarge` | 96 | 112 | 500 | 0 | 64 |
-| `displayMedium` | 52 | 64 | 500 | 0 | 32 |
-| `displaySmall` | 44 | 52 | 500 | 0 | 24 |
-| `displayXSmall` | 36 | 44 | 500 | 0 | 20 |
-| `headingXXLarge` | 40 | 52 | 500 | 0 | 24 |
-| `headingXLarge` | 36 | 44 | 500 | 0 | 24 |
-| `headingLarge` | 32 | 40 | 500 | 0 | 20 |
-| `headingMedium` | 28 | 36 | 500 | 0 | 16 |
-| `headingSmall` | 24 | 32 | 500 | 0 | 12 |
-| `headingXSmall` | 20 | 28 | 500 | 0.3 | 12 |
+| `displayLarge` | 96 | 112 | 700 | 0 | 64 |
+| `displayMedium` | 52 | 64 | 700 | 0 | 32 |
+| `displaySmall` | 44 | 52 | 700 | 0 | 24 |
+| `displayXSmall` | 36 | 44 | 700 | 0 | 20 |
+| `headingXXLarge` | 40 | 52 | 700 | 0 | 24 |
+| `headingXLarge` | 36 | 44 | 700 | 0 | 24 |
+| `headingLarge` | 32 | 40 | 700 | 0 | 20 |
+| `headingMedium` | 28 | 36 | 700 | 0 | 16 |
+| `headingSmall` | 24 | 32 | 700 | 0 | 12 |
+| `headingXSmall` | 20 | 28 | 700 | 0.3 | 12 |
 | `labelLarge` | 18 | 24 | 500 | 0 | 12 |
 | `labelMedium` | 16 | 20 | 500 | 0 | 8 |
 | `labelSmall` | 14 | 16 | 500 | 0 | 8 |
@@ -75,10 +75,10 @@ Sizes are in sp. Letter spacing is 0, except for Heading XSmall. The last column
 | `paragraphXSmall` | 12 | 20 | 400 | 0 | 28 |
 
 - Each style has a mono twin with the same size and line height: `monoDisplayLarge`, `monoHeadingMedium`, `monoLabelSmall`, `monoParagraphMedium` and so on.
-- Weights follow Telegram, not Base (the owner, 2026-12-15): its bold is Medium (500), for titles, names, buttons and
-  counts alike. Base gives headings and displays 700. Only the label of the picked tab in `FloatingNavigation` is
-  heavier, ExtraBold (800), also as in Telegram.
-- MUST NOT use `FontWeight.Bold` to stress a word: use `FontWeight.Medium`.
+- Weights are Base's: 700 for headings and displays, 500 for labels, 400 for paragraphs (the owner, 2026-12-15, after some
+  hours with Telegram's 500 for all titles). The label of the picked tab in `FloatingNavigation` is ExtraBold (800), as in
+  Telegram. Other elements that copy Telegram, such as `ListItemMainSwitch`, keep its 500.
+- MUST NOT use `FontWeight.Bold` to stress a word in a paragraph or label: use `FontWeight.Medium`.
 - Mono displays, headings and labels have weight 500, mono paragraphs 400.
 - Sizes follow a scale that starts at 14 and grows by 1.125. Line height is the size times 1.45, rounded to a step of 4.
 - The space below a text block is the line height minus the size, rounded to a step of 4. Paragraphs add one more line height. `Text` does not add this space. Components such as `SectionHeading` and `Dialog` set their own.

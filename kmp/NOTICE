@@ -10,7 +10,7 @@ Technologies, Inc. The Uber Move fonts, logos and images are not included.
 The library includes Material Symbols by Google
 (https://github.com/google/material-design-icons), licensed under Apache 2.0,
 https://www.apache.org/licenses/LICENSE-2.0. They are cut from the variable font
-at another weight and turned into Kotlin, in base-ui/src/commonMain/kotlin/io/baseui/icons.
+in the outlined style and turned into Kotlin, in base-ui/src/commonMain/kotlin/io/baseui/icons.
 
 The library depends on, and does not include, the Material Symbols packages of
 Composables (MIT), https://github.com/composablehorizons/composeicons. The

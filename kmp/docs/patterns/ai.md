@@ -18,7 +18,7 @@ val answers = listOf("My last trip", "A charge on my card", "Something else")
 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
-            imageVector = BaseIcons.RoundedFilled.Auto_awesome,
+            imageVector = BaseIcons.Filled.Auto_awesome,
             contentDescription = null,
             size = 16.dp,
             tint = BaseTheme.primitives.purple.c600,

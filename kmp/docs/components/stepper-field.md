@@ -87,7 +87,7 @@ start, then the icon of the state (spinner, complete, incomplete), then the two 
 |---|---|
 | Field, label, hint, states | as in a [text field](text-field.md) |
 | Number | 16 from the start of the field, `contentPrimary`; the placeholder `contentTertiary` |
-| Buttons | one block, fill `backgroundTertiary`, corners 4, 8 from the end of the field and centered in its height |
+| Buttons | one block, fill `backgroundTertiary`, corners 8, 8 from the end of the field and centered in its height |
 | Arrows | `Keyboard_arrow_up` above `Keyboard_arrow_down`, `contentTertiary`. Base names them `chevron_up_small` and `chevron_down_small` |
 | Between the text and the buttons | 8 |
 | Touch target of each button | 48 wide, and half the height of the field: 24 in Medium. The library's own: two buttons one above the other cannot both reach 48 inside one field |

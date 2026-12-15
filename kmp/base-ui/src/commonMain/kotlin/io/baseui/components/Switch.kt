@@ -1,5 +1,6 @@
 package io.baseui.components
 
+import io.baseui.theme.BaseLightPrimitives
 import io.baseui.foundation.rememberClickSound
 import io.baseui.foundation.singleTouch
 import androidx.compose.animation.animateColorAsState
@@ -19,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -120,4 +120,4 @@ public fun Switch(
 }
 
 private fun Modifier.flatKnobShadow(): Modifier =
-    cachedDropShadow(CircleShape, Shadow(4.dp, Color.Black, offset = DpOffset(0.dp, 1.dp), alpha = 0.16f))
+    cachedDropShadow(CircleShape, Shadow(4.dp, BaseLightPrimitives.black, offset = DpOffset(0.dp, 1.dp), alpha = 0.16f))

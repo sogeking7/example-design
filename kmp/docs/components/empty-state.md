@@ -66,7 +66,7 @@ fun TripsScreen(state: TripsState, onRetry: () -> Unit) {
                         kind = ButtonKind.Secondary,
                         size = ButtonSize.Small,
                         shape = ButtonShape.Rounded,
-                        leading = { Icon(BaseIcons.Rounded.Refresh, contentDescription = null) },
+                        leading = { Icon(BaseIcons.Outlined.Refresh, contentDescription = null) },
                     )
                 },
             )

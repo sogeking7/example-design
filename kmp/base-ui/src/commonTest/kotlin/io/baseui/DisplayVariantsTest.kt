@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.roundedfilled.Favorite
+import io.baseui.icons.filled.Favorite
 import io.baseui.components.*
 import io.baseui.theme.BaseLightColors
 import io.baseui.theme.BaseRadius
@@ -92,7 +92,7 @@ class DisplayVariantsTest {
                 "Home",
                 description = "1455 Market St",
                 loading = true,
-                leading = { Icon(BaseIcons.RoundedFilled.Favorite, null, size = 24.dp) },
+                leading = { Icon(BaseIcons.Filled.Favorite, null, size = 24.dp) },
                 trailing = { ListItemTrailingText("$8.40", description = "2 items") },
             )
         }
@@ -188,7 +188,7 @@ class DisplayVariantsTest {
             Card(
                 Modifier.testTag("card"),
                 bordered = false,
-                shape = BaseRadius.large,
+                shape = BaseRadius.radius16,
                 contentColor = BaseTheme.colors.contentOnColor,
                 background = { Box(Modifier.fillMaxSize().background(art)) },
             ) { CardHeader("Ride safely", description = "Share your trip") }

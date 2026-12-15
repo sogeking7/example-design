@@ -51,9 +51,9 @@ fun SavedPlaces(places: List<Pair<String, String>>?) {
 
 ```kotlin
 // A photo, a round button and a title
-Placeholder(Modifier.fillMaxWidth().height(142.dp), BaseRadius.large)
+Placeholder(Modifier.fillMaxWidth().height(142.dp), BaseRadius.radius16)
 Placeholder(Modifier.width(96.dp).height(36.dp), BaseRadius.pill)
-Placeholder(Modifier.width(160.dp).height(24.dp), BaseRadius.small)
+Placeholder(Modifier.width(160.dp).height(24.dp), BaseRadius.radius8)
 ```
 
 - `Placeholder` has no size of its own: without a size in `modifier` nothing is visible.
@@ -67,12 +67,12 @@ A container in the shape of the content, and a moving gradient. Both are require
 
 | Shape | Code | Stands for |
 |---|---|---|
-| Rectangle | `Placeholder(Modifier.size(...))`, corners 8 by default (the library's own) | Pictures, cards, buttons |
+| Rectangle | `Placeholder(Modifier.size(...))`, corners 8 by default (the library's own) | Pictures. Pass `BaseRadius.radius12` for a field or rectangular button, `BaseRadius.radius16` for a card |
 | Pill | `shape = BaseRadius.pill` | Chips and rounded buttons |
 | Circle | `shape = CircleShape` | Avatars |
 | Lines | `TextPlaceholder(lines = 3)` | Text: 2 lines by default and 16 high (the library's own), 8 apart, the last one 60% wide |
 
-Base gives no corners or line sizes. Its examples round text to 4 and cards to about 12. They draw the lines of a paragraph
+Base gives no corners or line sizes. Its examples round text to 4 and cards to about 12; the library takes 8 and 16, their steps in Corner radius 2.0. They draw the lines of a paragraph
 14 high and 8 apart, the last one about 60% wide, and the two lines of a list item 16 high and 2 apart.
 
 ## Rules
