@@ -69,9 +69,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Chevron_right
-import com.composables.icons.materialsymbols.rounded.Drag_handle
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Chevron_right
+import io.baseui.icons.rounded.Drag_handle
 import io.baseui.foundation.AnchoredPopup
 import io.baseui.foundation.LocalStateSpoken
 import io.baseui.foundation.PopupSide
@@ -197,7 +197,7 @@ public class MenuScope internal constructor(
                         Box(
                             modifier = Modifier.then(if (enabled) drag.handle else Modifier).height(height).padding(start = 16.dp),
                             contentAlignment = Alignment.Center,
-                        ) { Icon(MaterialSymbols.Rounded.Drag_handle, null) }
+                        ) { Icon(BaseIcons.Rounded.Drag_handle, null) }
                     }
                     // Figma draws the box as large as an icon of the size: 16, 20 or 24.
                     if (state != null && !switch) TriStateCheckbox(state, onClick = null, Modifier.scaled(size.icon / 24.dp), enabled = enabled)
@@ -215,7 +215,7 @@ public class MenuScope internal constructor(
                     if (trailingText != null) Text(trailingText, color = if (enabled) c.contentTertiary else c.contentStateDisabled)
                     trailing?.invoke()
                     if (checked != null && switch) MenuSwitch(checked, enabled, size.height)
-                    if (submenu) Icon(MaterialSymbols.Rounded.Chevron_right, null, tint = if (enabled) c.contentTertiary else c.contentStateDisabled)
+                    if (submenu) Icon(BaseIcons.Rounded.Chevron_right, null, tint = if (enabled) c.contentTertiary else c.contentStateDisabled)
                 }
             }
         }
@@ -480,7 +480,7 @@ private class MenuDrag {
  * Menu(
  *     expanded = open,
  *     onDismissRequest = { open = false },
- *     anchor = { IconButton(MaterialSymbols.Rounded.More_horiz, "More options", { open = true }) },
+ *     anchor = { IconButton(BaseIcons.Rounded.More_horiz, "More options", { open = true }) },
  * ) {
  *     Item("Edit", ::edit)
  *     Item("Delete", ::delete, destructive = true)

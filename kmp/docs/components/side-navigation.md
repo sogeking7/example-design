@@ -68,20 +68,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 var section by rememberSaveable { mutableStateOf("trips") }
 var collapsed by rememberSaveable { mutableStateOf(false) }
 val sections = listOf(
-    SideNavigationItem("dashboard", "Dashboard", icon = MaterialSymbols.Rounded.Dashboard),
-    SideNavigationItem("trips", "Trips", icon = MaterialSymbols.Rounded.Directions_car, trailingText = "2"),
+    SideNavigationItem("dashboard", "Dashboard", icon = BaseIcons.Rounded.Dashboard),
+    SideNavigationItem("trips", "Trips", icon = BaseIcons.Rounded.Directions_car, trailingText = "2"),
     SideNavigationItem(
         id = "help",
         title = "Help center",
-        icon = MaterialSymbols.Rounded.Help,
-        trailingIcon = MaterialSymbols.Rounded.Open_in_new,
+        icon = BaseIcons.Rounded.Help,
+        trailingIcon = BaseIcons.Rounded.Open_in_new,
     ),
 )
 
 Row(Modifier.fillMaxSize()) {
     Column(Modifier.width(if (collapsed) 52.dp else 280.dp)) {
         IconButton(
-            icon = MaterialSymbols.Rounded.Menu,
+            icon = BaseIcons.Rounded.Menu,
             contentDescription = if (collapsed) "Show section names" else "Hide section names",
             onClick = { collapsed = !collapsed },
             kind = ButtonKind.Tertiary,

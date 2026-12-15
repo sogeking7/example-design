@@ -8,11 +8,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.*
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Add
-import com.composables.icons.materialsymbols.rounded.Arrow_forward
-import com.composables.icons.materialsymbols.rounded.Favorite
-import com.composables.icons.materialsymbols.rounded.Filter_list
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Add
+import io.baseui.icons.rounded.Arrow_forward
+import io.baseui.icons.rounded.Favorite
+import io.baseui.icons.rounded.Filter_list
 import io.baseui.components.*
 import io.baseui.foundation.*
 import io.baseui.theme.*
@@ -40,9 +40,9 @@ internal val actionDemos = listOf(
         VariantGroup("Layout") {
             Example {
                 Flow {
-                    Button("Labeled", {}, leading = { Icon(MaterialSymbols.Rounded.Favorite, null) })
+                    Button("Labeled", {}, leading = { Icon(BaseIcons.Rounded.Favorite, null) })
                     Button("Label only", {})
-                    Variant("Icon only") { IconButton(MaterialSymbols.Rounded.Favorite, "Save as favorite", {}) }
+                    Variant("Icon only") { IconButton(BaseIcons.Rounded.Favorite, "Save as favorite", {}) }
                 }
             }
         }
@@ -65,12 +65,12 @@ internal val actionDemos = listOf(
             }
             Example("With icons") {
                 Flow {
-                    Button("Filter", {}, kind = ButtonKind.Secondary, leading = { Icon(MaterialSymbols.Rounded.Filter_list, null) })
-                    Button("Next", {}, trailing = { Icon(MaterialSymbols.Rounded.Arrow_forward, null) }, kind = ButtonKind.Primary)
+                    Button("Filter", {}, kind = ButtonKind.Secondary, leading = { Icon(BaseIcons.Rounded.Filter_list, null) })
+                    Button("Next", {}, trailing = { Icon(BaseIcons.Rounded.Arrow_forward, null) }, kind = ButtonKind.Primary)
                 }
             }
             Example("Icon only, primary") {
-                IconButton(MaterialSymbols.Rounded.Add, "Add", {}, kind = ButtonKind.Primary, shape = ButtonShape.Rectangular)
+                IconButton(BaseIcons.Rounded.Add, "Add", {}, kind = ButtonKind.Primary, shape = ButtonShape.Rectangular)
             }
         }
     },
@@ -107,8 +107,8 @@ internal val actionDemos = listOf(
             Example("Icons and a disabled option") {
                 ButtonGroup(
                     listOf(
-                        ButtonGroupItem("Filters", iconOnly = MaterialSymbols.Rounded.Filter_list),
-                        ButtonGroupItem("Next", trailing = { Icon(MaterialSymbols.Rounded.Arrow_forward, null) }),
+                        ButtonGroupItem("Filters", iconOnly = BaseIcons.Rounded.Filter_list),
+                        ButtonGroupItem("Next", trailing = { Icon(BaseIcons.Rounded.Arrow_forward, null) }),
                         ButtonGroupItem("Sold out", enabled = false),
                     ),
                     one, { one = setOf(it) },
@@ -215,7 +215,7 @@ private fun IconButtons(title: String, kind: ButtonKind, shape: ButtonShape) {
                     Variant(state.name) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             IconButton(
-                                MaterialSymbols.Rounded.Favorite, "Save as favorite", {},
+                                BaseIcons.Rounded.Favorite, "Save as favorite", {},
                                 kind = kind, shape = shape,
                                 enabled = state != ButtonState.Disabled,
                                 loading = state == ButtonState.Loading,
@@ -239,7 +239,7 @@ private fun IconButtons(title: String, kind: ButtonKind, shape: ButtonShape) {
         Example("Size") {
             Flow {
                 ButtonSize.entries.forEach {
-                    Variant(it.name) { IconButton(MaterialSymbols.Rounded.Favorite, "Save as favorite", {}, kind = kind, size = it, shape = shape) }
+                    Variant(it.name) { IconButton(BaseIcons.Rounded.Favorite, "Save as favorite", {}, kind = kind, size = it, shape = shape) }
                 }
             }
         }

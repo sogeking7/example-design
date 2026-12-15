@@ -1,7 +1,6 @@
 package io.baseui.components
 
 import io.baseui.theme.telegramPalette
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -86,9 +85,9 @@ internal fun Modifier.swipeAction(action: ListItemSwipeAction?, enabled: Boolean
     var armed by remember { mutableStateOf(false) }
     val painter = rememberVectorPainter(action.icon)
     val measurer = rememberTextMeasurer()
-    // Telegram's label: bold 13, at most 80 wide; bold 11 and 82 wide when it needs two lines.
+    // Telegram's label: its bold (weight 500) 13, at most 80 wide; bold 11 and 82 wide when it needs two lines.
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val label = BaseTheme.typography.labelXSmall.copy(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    val label = BaseTheme.typography.labelXSmall.copy(textAlign = TextAlign.Center)
     val big = with(density) { label.copy(fontSize = 13.dp.toSp(), lineHeight = 16.dp.toSp()) }
     val small = with(density) { label.copy(fontSize = 11.dp.toSp(), lineHeight = 14.dp.toSp()) }
     val tg = telegramPalette

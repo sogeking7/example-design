@@ -410,7 +410,7 @@ private fun FloatingTab(
 private fun Counter(text: String, shown: Float, error: Float, modifier: Modifier) {
     val c = BaseTheme.colors
     val fill = blendSrgb(c.backgroundAccent, c.backgroundNegative, error)
-    val style = BaseTheme.typography.labelXSmall.copy(fontSize = SmallLabel, fontWeight = FontWeight.Bold, color = c.contentOnColor)
+    val style = BaseTheme.typography.labelXSmall.copy(fontSize = SmallLabel, color = c.contentOnColor)
     Box(
         modifier
             // Telegram's place: its middle 11 right of the icon's middle, near the top of the tab.

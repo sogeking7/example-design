@@ -148,7 +148,7 @@ fun SpiceLevel(level: Int, onLevelChange: (Int) -> Unit) {
             val filled = index <= level
             Box(Modifier.size(48.dp).clickable { onLevelChange(index) }, Alignment.Center) {
                 Icon(
-                    if (filled) MaterialSymbols.RoundedFilled.Local_fire_department else MaterialSymbols.Rounded.Local_fire_department,
+                    if (filled) BaseIcons.RoundedFilled.Local_fire_department else BaseIcons.Rounded.Local_fire_department,
                     contentDescription = null,
                 )
             }

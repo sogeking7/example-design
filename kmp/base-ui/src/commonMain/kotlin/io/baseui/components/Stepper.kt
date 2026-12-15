@@ -36,9 +36,9 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Add
-import com.composables.icons.materialsymbols.rounded.Remove
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Add
+import io.baseui.icons.rounded.Remove
 import io.baseui.foundation.adjustable
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
@@ -160,10 +160,10 @@ internal fun StepperRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp, alignment),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StepperButton(MaterialSymbols.Rounded.Remove, buttonSize, enabled && value > range.first) { set(value - step) }
+        StepperButton(BaseIcons.Rounded.Remove, buttonSize, enabled && value > range.first) { set(value - step) }
         // The value gets what the buttons leave, so that long or large text never pushes one out.
         Box(Modifier.weight(1f, fill = false), Alignment.Center) { content(valueText(value)) }
-        StepperButton(MaterialSymbols.Rounded.Add, buttonSize, enabled && value < range.last) { set(value + step) }
+        StepperButton(BaseIcons.Rounded.Add, buttonSize, enabled && value < range.last) { set(value + step) }
     }
 }
 

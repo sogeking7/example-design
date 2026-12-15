@@ -29,7 +29,7 @@ Source: https://base.uber.com/6d2425e9f/p/63fdd3
 var hint by remember { mutableStateOf(true) }
 
 Tooltip("Compare prices for the next 24 hours", visible = hint, onDismissRequest = { hint = false }) {
-    IconButton(MaterialSymbols.Rounded.Calendar_today, "Choose a time", onClick = { hint = false })
+    IconButton(BaseIcons.Rounded.Calendar_today, "Choose a time", onClick = { hint = false })
 }
 ```
 
@@ -47,7 +47,7 @@ Tooltip(
     durationMillis = null,
     closeLabel = "Close",
 ) {
-    IconButton(MaterialSymbols.Rounded.Info, "About the waiting fee", onClick = { open = !open }, kind = ButtonKind.Tertiary)
+    IconButton(BaseIcons.Rounded.Info, "About the waiting fee", onClick = { open = !open }, kind = ButtonKind.Tertiary)
 }
 ```
 
@@ -59,7 +59,7 @@ Tooltip(
     text = "Your friends can see where you are",
     visible = tip,
     onDismissRequest = { tip = false },
-    actionIcon = MaterialSymbols.Rounded.Chevron_right,
+    actionIcon = BaseIcons.Rounded.Chevron_right,
     actionLabel = "Open sharing settings",
     onAction = { tip = false },
 ) {

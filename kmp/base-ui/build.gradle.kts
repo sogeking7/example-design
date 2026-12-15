@@ -16,6 +16,8 @@ kotlin {
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }
+        // Roboto, in res/font.
+        androidResources { enable = true }
     }
     iosArm64()
     iosSimulatorArm64()
@@ -40,7 +42,7 @@ kotlin {
             implementation(libs.navigationevent.compose)
             // LocalLifecycleOwner, to pause the hidden pages of FloatingTabsPager.
             implementation(libs.lifecycle.runtime.compose)
-            // Every Material Symbol, for the icons that Base does not ship.
+            // Every Material Symbol at weight 400, for apps that need an icon BaseIcons does not have.
             api(libs.material.symbols.rounded)
             api(libs.material.symbols.rounded.filled)
         }

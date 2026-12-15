@@ -36,7 +36,7 @@ val unread = 5
 
 BadgedBox(badge = { NotificationBadge(unread, size = BadgeSize.Small) }, inset = 8.dp) {
     IconButton(
-        icon = MaterialSymbols.Rounded.Chat,
+        icon = BaseIcons.Rounded.Chat,
         contentDescription = if (unread > 0) "Messages, $unread unread" else "Messages",
         onClick = { },
     )
@@ -46,7 +46,7 @@ BadgedBox(badge = { NotificationBadge(unread, size = BadgeSize.Small) }, inset =
 ListItem(
     text = "Payment",
     description = "Card declined",
-    trailing = { NotificationBadge(MaterialSymbols.RoundedFilled.Exclamation, color = BadgeColor.Negative) },
+    trailing = { NotificationBadge(BaseIcons.RoundedFilled.Exclamation, color = BadgeColor.Negative) },
     onClick = { },
 )
 ```
@@ -55,7 +55,7 @@ A dot with an outline, on both platforms:
 
 ```kotlin
 BadgedBox(badge = { HintBadge(outline = BaseTheme.colors.backgroundPrimary) }) {
-    Icon(MaterialSymbols.Rounded.Notifications, contentDescription = "Notifications, new activity")
+    Icon(BaseIcons.Rounded.Notifications, contentDescription = "Notifications, new activity")
 }
 ```
 

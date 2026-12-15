@@ -159,8 +159,8 @@ The group, artifact and version of the published library are set in `gradle.prop
 ```kotlin
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Arrow_back
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Arrow_back
 import io.baseui.components.*
 import io.baseui.theme.BaseTheme
 
@@ -170,7 +170,7 @@ fun App() = BaseTheme {
     var open by remember { mutableStateOf(false) }
 
     Column {
-        NavigationHeader("Account", navigation = { HeaderIcon(MaterialSymbols.Rounded.Arrow_back, "Back", onClick = {}) })
+        NavigationHeader("Account", navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onClick = {}) })
         TextField(email, { email = it }, label = "Email", hint = "We never share it")
         ListItem("Payment", description = "Visa ••••4242", trailing = { ListItemChevron() }, onClick = { open = true })
         Button("Save", onClick = {})
@@ -207,7 +207,7 @@ BaseTheme(strings = BaseStrings(close = "Закрыть", loading = "Загру�
 
 ### Fonts
 
-The Uber Move fonts are proprietary, so the library ships no font and uses the system font of the phone: San Francisco on iOS, and on Android Roboto or the font that the phone's maker or its owner has set. The mono styles use the monospace font of the system. If you have a license, or want another font, pass it in:
+The Uber Move fonts are proprietary, so the library uses other fonts: on Android Roboto, which it bundles so that text looks the same on every phone, and on iOS the system font, San Francisco. The mono styles use the monospace font of the system. If you have a license, or want another font, pass it in:
 
 ```kotlin
 BaseTheme(typography = baseTypography(headingFontFamily = myHeadings, textFontFamily = myText)) { App() }
@@ -215,16 +215,16 @@ BaseTheme(typography = baseTypography(headingFontFamily = myHeadings, textFontFa
 
 ### Icons
 
-All icons, also those inside the components, are [Material Symbols](https://fonts.google.com/icons). The library brings them in with the Rounded and Rounded Filled styles, from [Composables](https://composables.com/icons). Search for an icon there and write its name with a capital: `shopping_cart` is `Shopping_cart`.
+All icons, also those inside the components, are [Material Symbols](https://fonts.google.com/icons). `BaseIcons` holds the ones the library uses, rounded and rounded filled, with the line of Telegram's icons (weight 340). Write the name with a capital: `shopping_cart` is `Shopping_cart`. Every other icon is in `MaterialSymbols.Rounded`, from [Composables](https://composables.com/icons), at weight 400. See [Icons](docs/foundations/icons.md).
 
 ```kotlin
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Shopping_cart
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Shopping_cart
 
-Icon(MaterialSymbols.Rounded.Shopping_cart, contentDescription = "Cart")
+Icon(BaseIcons.Rounded.Shopping_cart, contentDescription = "Cart")
 ```
 
-Every icon is also in `MaterialSymbols.RoundedFilled`, which Base uses for selected items. `Icon` flips the common arrows and chevrons in right-to-left layouts; for other directional icons add `Modifier.mirrorInRtl()`. Turn on code shrinking (R8) in Android release builds to leave out the icons you do not use.
+Every icon is also in `BaseIcons.RoundedFilled`, which Base uses for selected items. `Icon` flips the common arrows and chevrons in right-to-left layouts; for other directional icons add `Modifier.mirrorInRtl()`. Turn on code shrinking (R8) in Android release builds to leave out the icons you do not use.
 
 For the other styles, add `com.composables:icons-material-symbols-outlined-cmp:2.2.1` or `…-sharp-cmp:2.2.1`.
 

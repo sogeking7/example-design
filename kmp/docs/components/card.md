@@ -42,7 +42,7 @@ fun PlaceCard(photo: Painter, onOpen: () -> Unit) {
 fun BalanceCard(onTopUp: () -> Unit) {
     // With a button: the card takes the tap, and CardButton only shows what it does.
     Card(Modifier.padding(horizontal = 16.dp), onClick = onTopUp) {
-        CardHeader("Travel balance", eyebrow = "Updated today", eyebrowIcon = MaterialSymbols.Rounded.Schedule)
+        CardHeader("Travel balance", eyebrow = "Updated today", eyebrowIcon = BaseIcons.Rounded.Schedule)
         CardBody {
             CardAmount("$48.20")
             Spacer(Modifier.height(12.dp))
@@ -338,7 +338,7 @@ Card(
     CardMedia {
         Box(Modifier.background(BaseTheme.colors.backgroundSecondary)) {
             IconButton(
-                icon = if (favorite) MaterialSymbols.RoundedFilled.Favorite else MaterialSymbols.Rounded.Favorite,
+                icon = if (favorite) BaseIcons.RoundedFilled.Favorite else BaseIcons.Rounded.Favorite,
                 contentDescription = action,
                 onClick = { favorite = !favorite },
                 modifier = Modifier.align(Alignment.TopEnd).padding(16.dp).clearAndSetSemantics { },

@@ -31,8 +31,8 @@ val transitions = BaseTheme.transitions
 Column {
     SegmentedControl(
         segments = listOf(
-            Segment("List", icon = MaterialSymbols.Rounded.List),
-            Segment("Map", icon = MaterialSymbols.Rounded.Map),
+            Segment("List", icon = BaseIcons.Rounded.List),
+            Segment("Map", icon = BaseIcons.Rounded.Map),
         ),
         selected = view,
         onSelect = { view = it },

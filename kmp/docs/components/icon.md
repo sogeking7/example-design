@@ -22,11 +22,11 @@ Source: the icon pages of the site are not public. See [Icons](../foundations/ic
 
 ```kotlin
 // Takes the color around it and a size of 24.
-Icon(MaterialSymbols.Rounded.Schedule, contentDescription = null)
+Icon(BaseIcons.Rounded.Schedule, contentDescription = null)
 
 // Own size and color, and a name because no text says the same.
 Icon(
-    imageVector = MaterialSymbols.RoundedFilled.Verified,
+    imageVector = BaseIcons.RoundedFilled.Verified,
     contentDescription = "Verified driver",
     size = 16.dp,
     tint = BaseTheme.colors.contentAccent,
@@ -43,12 +43,12 @@ fun CardBrand(logo: Painter) {
 }
 ```
 
-All Material Symbols come with the library, so no other dependency is needed. Import the object and each icon:
+The icons come with the library, see [Find an icon](../foundations/icons.md). Import the object and each icon:
 
 ```kotlin no-check
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Schedule
-import com.composables.icons.materialsymbols.roundedfilled.Verified
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Schedule
+import io.baseui.icons.roundedfilled.Verified
 ```
 
 ## Parameters

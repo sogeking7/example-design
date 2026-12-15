@@ -55,7 +55,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.roundedfilled.Error
+import io.baseui.icons.roundedfilled.Error
 import io.baseui.foundation.autofill
 import io.baseui.foundation.baseIndication
 import io.baseui.foundation.isApplePlatform

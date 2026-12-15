@@ -32,14 +32,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Close
-import com.composables.icons.materialsymbols.rounded.Refresh
-import com.composables.icons.materialsymbols.roundedfilled.Check_circle
-import com.composables.icons.materialsymbols.roundedfilled.Cloud_upload
-import com.composables.icons.materialsymbols.roundedfilled.Delete
-import com.composables.icons.materialsymbols.roundedfilled.Error
-import com.composables.icons.materialsymbols.roundedfilled.Photo_camera
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Close
+import io.baseui.icons.rounded.Refresh
+import io.baseui.icons.roundedfilled.Check_circle
+import io.baseui.icons.roundedfilled.Cloud_upload
+import io.baseui.icons.roundedfilled.Delete
+import io.baseui.icons.roundedfilled.Error
+import io.baseui.icons.roundedfilled.Photo_camera
 import io.baseui.foundation.Announcement
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
@@ -83,14 +83,14 @@ public fun FileUpload(
     uploadText: String = BaseTheme.strings.upload,
     onCapture: (() -> Unit)? = null,
     captureText: String = BaseTheme.strings.capture,
-    captureIcon: ImageVector = MaterialSymbols.RoundedFilled.Photo_camera,
+    captureIcon: ImageVector = BaseIcons.RoundedFilled.Photo_camera,
     enabled: Boolean = true,
     stretched: Boolean = false,
 ) {
     FormControl(label, modifier.padding(horizontal = 16.dp, vertical = 8.dp), hint, status = status, enabled = enabled) {
         Row(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(8.dp)) {
             GrayButton(
-                icon = MaterialSymbols.RoundedFilled.Cloud_upload,
+                icon = BaseIcons.RoundedFilled.Cloud_upload,
                 text = uploadText,
                 onClick = onUpload,
                 enabled = enabled,
@@ -216,8 +216,8 @@ public fun FileUploadItem(
         }
         Spacer(Modifier.width(beforeButtons))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (!compact || !retries) GrayIconButton(MaterialSymbols.RoundedFilled.Delete, removeLabel, onRemove, enabled)
-            if (failed && onRetry != null) GrayIconButton(MaterialSymbols.Rounded.Refresh, retryLabel, onRetry, enabled)
+            if (!compact || !retries) GrayIconButton(BaseIcons.RoundedFilled.Delete, removeLabel, onRemove, enabled)
+            if (failed && onRetry != null) GrayIconButton(BaseIcons.Rounded.Refresh, retryLabel, onRetry, enabled)
         }
     }
 }
@@ -277,7 +277,7 @@ public fun FileUploadMedia(
         if (uploading) {
             if (progress == null) Spinner() else ProgressCircle(progress)
             IconButton(
-                icon = MaterialSymbols.Rounded.Close,
+                icon = BaseIcons.Rounded.Close,
                 contentDescription = cancelLabel,
                 onClick = onRemove,
                 kind = ButtonKind.Tertiary,
@@ -285,10 +285,10 @@ public fun FileUploadMedia(
                 enabled = enabled,
             )
         } else {
-            GrayIconButton(MaterialSymbols.RoundedFilled.Delete, removeLabel, onRemove, enabled)
+            GrayIconButton(BaseIcons.RoundedFilled.Delete, removeLabel, onRemove, enabled)
         }
         if (failed) {
-            Icon(MaterialSymbols.RoundedFilled.Error, null, Modifier.align(Alignment.TopEnd).padding(8.dp), size = 18.dp, tint = c.contentNegative)
+            Icon(BaseIcons.RoundedFilled.Error, null, Modifier.align(Alignment.TopEnd).padding(8.dp), size = 18.dp, tint = c.contentNegative)
         }
     }
 }
@@ -296,7 +296,7 @@ public fun FileUploadMedia(
 private const val DisabledAlpha = 0.4f
 
 private fun UploadStatus.icon(): ImageVector =
-    if (this == UploadStatus.Error) MaterialSymbols.RoundedFilled.Error else MaterialSymbols.RoundedFilled.Check_circle
+    if (this == UploadStatus.Error) BaseIcons.RoundedFilled.Error else BaseIcons.RoundedFilled.Check_circle
 
 /** The secondary button with the darker gray of this component. */
 @Composable

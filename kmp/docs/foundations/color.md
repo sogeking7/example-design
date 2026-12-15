@@ -13,7 +13,7 @@ Row(Modifier.fillMaxWidth().background(colors.backgroundPrimary).padding(16.dp))
         Text("Visa ending in 4242", color = colors.contentPrimary)
         Text("Expired", color = colors.contentNegative, style = BaseTheme.typography.paragraphSmall)
     }
-    Icon(MaterialSymbols.RoundedFilled.Error, contentDescription = null, tint = colors.contentNegative)
+    Icon(BaseIcons.RoundedFilled.Error, contentDescription = null, tint = colors.contentNegative)
 }
 ```
 

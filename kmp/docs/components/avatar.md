@@ -40,7 +40,7 @@ Avatar(
 )
 
 // A business without a logo.
-Avatar(name = "Corner Bakery", icon = MaterialSymbols.RoundedFilled.Storefront)
+Avatar(name = "Corner Bakery", icon = BaseIcons.RoundedFilled.Storefront)
 ```
 
 Load photos with the image library of the app and pass the result as `image: Painter`. While it is `null`, the initials or the

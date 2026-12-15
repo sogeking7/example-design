@@ -32,7 +32,7 @@ Column {
     ListItem(
         text = "Payment methods",
         description = "Card ending in 2210",
-        leading = { Icon(MaterialSymbols.Rounded.Credit_card, contentDescription = null) },
+        leading = { Icon(BaseIcons.Rounded.Credit_card, contentDescription = null) },
         trailing = { ListItemChevron() },
         divider = true,
         onClick = { },
@@ -41,7 +41,7 @@ Column {
     ListItem(
         text = "Weekly summary",
         description = "Sent every Monday",
-        leading = { Icon(MaterialSymbols.Rounded.Mail, contentDescription = null) },
+        leading = { Icon(BaseIcons.Rounded.Mail, contentDescription = null) },
         trailing = { Switch(checked = weekly, onCheckedChange = null) },
         divider = true,
         modifier = Modifier.toggleable(weekly, role = Role.Switch) { weekly = it },
@@ -50,7 +50,7 @@ Column {
     ListItem(
         text = "Lemon soup",
         description = "Large",
-        leading = { Icon(MaterialSymbols.Rounded.Receipt_long, contentDescription = null) },
+        leading = { Icon(BaseIcons.Rounded.Receipt_long, contentDescription = null) },
         trailing = { ListItemTrailingText("$8.40", description = "2 items") },
     )
 }
@@ -65,8 +65,8 @@ ListItem(
     leading = { Avatar("Maya Ortiz", size = AvatarSize.Small, contentDescription = null) },
     trailing = {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconButton(MaterialSymbols.Rounded.Call, "Call", onClick = { }, size = ButtonSize.Small)
-            IconButton(MaterialSymbols.Rounded.Chat, "Message", onClick = { }, size = ButtonSize.Small)
+            IconButton(BaseIcons.Rounded.Call, "Call", onClick = { }, size = ButtonSize.Small)
+            IconButton(BaseIcons.Rounded.Chat, "Message", onClick = { }, size = ButtonSize.Small)
         }
     },
     onClick = { },
@@ -130,7 +130,7 @@ Column {
             text = name,
             description = address,
             loading = !loaded,
-            leading = { Icon(MaterialSymbols.Rounded.Location_on, contentDescription = null) },
+            leading = { Icon(BaseIcons.Rounded.Location_on, contentDescription = null) },
             trailing = { ListItemTrailingText("4 min", description = "1.2 mi") },
             divider = index < rows.lastIndex,
             onClick = { },

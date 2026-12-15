@@ -82,7 +82,7 @@ Row(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp), Alignment.Bottom) {
         message, { message = it }, Modifier.weight(1f), placeholder = "Write a message", singleLine = false, maxLines = 4,
         contentDescription = "Message to the courier", // there is no visible label
     )
-    IconButton(MaterialSymbols.RoundedFilled.Send, "Send", onClick = { message = "" }, kind = ButtonKind.Primary)
+    IconButton(BaseIcons.RoundedFilled.Send, "Send", onClick = { message = "" }, kind = ButtonKind.Primary)
 }
 ```
 

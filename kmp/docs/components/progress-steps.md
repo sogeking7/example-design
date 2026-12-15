@@ -72,10 +72,10 @@ fun RouteSteps(reached: Int) {
                 lineColor = colors.backgroundAccent,
                 marker = {
                     Box(Modifier.size(36.dp).background(colors.backgroundAccent, CircleShape), Alignment.Center) {
-                        Icon(MaterialSymbols.RoundedFilled.Directions_bus, null, size = 20.dp, tint = colors.contentOnColor)
+                        Icon(BaseIcons.RoundedFilled.Directions_bus, null, size = 20.dp, tint = colors.contentOnColor)
                     }
                 },
-                trailing = { Icon(MaterialSymbols.Rounded.Chevron_right, contentDescription = null) },
+                trailing = { Icon(BaseIcons.Rounded.Chevron_right, contentDescription = null) },
             ),
             ProgressStep("City Hall", marker = stop),
         ),
@@ -146,7 +146,7 @@ ProgressSteps(
 | Title, done | `labelMedium`, `contentSecondary` | `labelMedium`, `contentPrimary` |
 | Title, active | `labelMedium`, `contentPrimary` | same |
 | Title, not started | `labelMedium`, `contentTertiary` | same |
-| Alert triangle | 16, `MaterialSymbols.RoundedFilled.Warning` | same |
+| Alert triangle | 16, `BaseIcons.RoundedFilled.Warning` | same |
 
 - Base's spec labels the dot of a step not started `borderOpaque`, "to match the path", but draws it darker, about
   `contentTertiary`. The library follows the label.

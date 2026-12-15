@@ -46,9 +46,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Keyboard_arrow_down
-import com.composables.icons.materialsymbols.rounded.Keyboard_arrow_up
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Keyboard_arrow_down
+import io.baseui.icons.rounded.Keyboard_arrow_up
 import io.baseui.foundation.baseIndication
 import io.baseui.foundation.leftToRight
 import io.baseui.theme.BaseRadius
@@ -230,11 +230,11 @@ private fun StepperFieldButtons(
     Column(modifier.padding(end = end).width(48.dp).fillMaxHeight()) {
         val corner = BaseSizing.scale100
         StepperFieldButton(
-            MaterialSymbols.Rounded.Keyboard_arrow_up, increaseLabel, size, enabled, canRaise, onRaise,
+            BaseIcons.Rounded.Keyboard_arrow_up, increaseLabel, size, enabled, canRaise, onRaise,
             RoundedCornerShape(topStart = corner, topEnd = corner), Alignment.BottomCenter,
         )
         StepperFieldButton(
-            MaterialSymbols.Rounded.Keyboard_arrow_down, decreaseLabel, size, enabled, canLower, onLower,
+            BaseIcons.Rounded.Keyboard_arrow_down, decreaseLabel, size, enabled, canLower, onLower,
             RoundedCornerShape(bottomStart = corner, bottomEnd = corner), Alignment.TopCenter,
         )
     }

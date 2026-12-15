@@ -34,7 +34,7 @@ fun SortSheet(visible: Boolean, selected: Int, onSelect: (Int) -> Unit, onClose:
         onDismissRequest = onClose,
         title = "Sort restaurants",
         trailingAction = {
-            IconButton(MaterialSymbols.Rounded.Close, "Close", onClose, kind = ButtonKind.Tertiary)
+            IconButton(BaseIcons.Rounded.Close, "Close", onClose, kind = ButtonKind.Tertiary)
         },
         dock = {
             ButtonDock {
@@ -64,7 +64,7 @@ fun StopsSheet(visible: Boolean, stops: List<String>, onClose: () -> Unit) {
         title = "Stops on this route",
         description = "Tap a stop to see it on the map",
         trailingAction = {
-            IconButton(MaterialSymbols.Rounded.Close, "Close", onClose, kind = ButtonKind.Tertiary)
+            IconButton(BaseIcons.Rounded.Close, "Close", onClose, kind = ButtonKind.Tertiary)
         },
     ) {
         stops.forEach { ListItem(it, onClick = {}) }

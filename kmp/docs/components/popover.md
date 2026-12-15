@@ -36,7 +36,7 @@ Popover(
     primaryText = "Got it",
     onPrimaryClick = { open = false },
 ) {
-    IconButton(MaterialSymbols.Rounded.Info, "About this price", onClick = { open = true }, kind = ButtonKind.Tertiary)
+    IconButton(BaseIcons.Rounded.Info, "About this price", onClick = { open = true }, kind = ButtonKind.Tertiary)
 }
 ```
 

@@ -37,8 +37,8 @@ Column(Modifier.background(BaseTheme.colors.backgroundPrimary)) {
     NavigationHeader(
         title = "Saved places",
         state = header,
-        navigation = { HeaderIcon(MaterialSymbols.Rounded.Arrow_back, "Back", onClick = { /* go back */ }) },
-        actions = { HeaderIcon(MaterialSymbols.Rounded.Add, "Add a place", onClick = { /* open the form */ }) },
+        navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onClick = { /* go back */ }) },
+        actions = { HeaderIcon(BaseIcons.Rounded.Add, "Add a place", onClick = { /* open the form */ }) },
     )
     LazyColumn(Modifier.fillMaxSize().nestedScroll(header.connection)) {
         items(places) { ListItem(text = it, onClick = { /* open the place */ }) }
@@ -53,7 +53,7 @@ var name by remember { mutableStateOf("") }
 Column {
     NavigationHeader(
         title = "Edit profile",
-        navigation = { HeaderIcon(MaterialSymbols.Rounded.Close, "Close", onClick = { /* close */ }) },
+        navigation = { HeaderIcon(BaseIcons.Rounded.Close, "Close", onClick = { /* close */ }) },
         actions = { HeaderTextAction("Skip", onClick = { /* next step */ }) },
     )
     FormControl(label = "Name", modifier = Modifier.padding(16.dp)) {
@@ -68,11 +68,11 @@ Box(Modifier.fillMaxSize()) {
     // The map fills the box. Touches between the buttons reach it.
     FloatingHeader(
         navigation = {
-            FloatingHeaderButton(MaterialSymbols.Rounded.Arrow_back, "Back", onClick = { /* go back */ })
+            FloatingHeaderButton(BaseIcons.Rounded.Arrow_back, "Back", onClick = { /* go back */ })
         },
         actions = {
-            FloatingHeaderButton(MaterialSymbols.Rounded.Share, "Share trip", onClick = { /* share */ })
-            FloatingHeaderButton(MaterialSymbols.Rounded.My_location, "Show my location", onClick = { /* recenter */ })
+            FloatingHeaderButton(BaseIcons.Rounded.Share, "Share trip", onClick = { /* share */ })
+            FloatingHeaderButton(BaseIcons.Rounded.My_location, "Show my location", onClick = { /* recenter */ })
         },
     )
 }
@@ -87,7 +87,7 @@ NavigationHeader(
     state = rememberNavigationHeaderState(),
     containerColor = BaseTheme.colors.backgroundInversePrimary,
     contentColor = BaseTheme.colors.contentInversePrimary,
-    navigation = { HeaderIcon(MaterialSymbols.Rounded.Arrow_back, "Back", onClick = { /* go back */ }) },
+    navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onClick = { /* go back */ }) },
 )
 ```
 
@@ -143,7 +143,7 @@ top of the content: style `displayXSmall` (36/44), 8 below the bar, 16 from both
 Column {
     NavigationHeader(
         title = "",
-        navigation = { HeaderIcon(MaterialSymbols.Rounded.Arrow_back, "Back", onClick = { /* go back */ }) },
+        navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onClick = { /* go back */ }) },
     )
     LazyColumn {
         item {

@@ -49,10 +49,10 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Chevron_left
-import com.composables.icons.materialsymbols.rounded.Chevron_right
-import com.composables.icons.materialsymbols.rounded.Keyboard_arrow_down
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Chevron_left
+import io.baseui.icons.rounded.Chevron_right
+import io.baseui.icons.rounded.Keyboard_arrow_down
 import io.baseui.foundation.AnchoredPopup
 import io.baseui.foundation.PopupSide
 import io.baseui.foundation.baseClickable
@@ -146,7 +146,7 @@ public fun Pagination(
         val siblings = if (room >= 9) 2 else if (room >= 7) 1 else 0
         if (loading) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PageArrow(MaterialSymbols.Rounded.Chevron_left, previousLabel, enabled, page > 1, size, Modifier) { onPageChange(page - 1) }
+                PageArrow(BaseIcons.Rounded.Chevron_left, previousLabel, enabled, page > 1, size, Modifier) { onPageChange(page - 1) }
                 PlaceholderGroup {
                     Row {
                         repeat(2 * siblings + 4) { Placeholder(Modifier.padding((size.cell - size.square) / 2).size(size.square), BaseRadius.medium) }
@@ -158,7 +158,7 @@ public fun Pagination(
         Row(verticalAlignment = Alignment.CenterVertically) {
             // On the narrowest screens, the cells give up some of their width.
             val cell = Modifier.weight(1f, fill = false)
-            PageArrow(MaterialSymbols.Rounded.Chevron_left, previousLabel, enabled, page > 1, size, cell) { onPageChange(page - 1) }
+            PageArrow(BaseIcons.Rounded.Chevron_left, previousLabel, enabled, page > 1, size, cell) { onPageChange(page - 1) }
             visiblePages(page, pageCount, siblings).forEach { number ->
                 if (number == null) {
                     Box(cell.size(size.cell).clearAndSetSemantics {}, Alignment.Center) {
@@ -168,7 +168,7 @@ public fun Pagination(
                     PageNumber(number, pageLabel(number), number == page, enabled, size, cell) { onPageChange(number) }
                 }
             }
-            PageArrow(MaterialSymbols.Rounded.Chevron_right, nextLabel, enabled, page < pageCount, size, cell) { onPageChange(page + 1) }
+            PageArrow(BaseIcons.Rounded.Chevron_right, nextLabel, enabled, page < pageCount, size, cell) { onPageChange(page + 1) }
         }
     }
 }
@@ -348,7 +348,7 @@ private fun SelectFace(page: Int, ink: Color, size: PaginationSize, modifier: Mo
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("$page", color = ink, style = size.value, maxLines = 1)
-        Icon(MaterialSymbols.Rounded.Keyboard_arrow_down, null, size = size.icon, tint = ink)
+        Icon(BaseIcons.Rounded.Keyboard_arrow_down, null, size = size.icon, tint = ink)
     }
 }
 
@@ -394,9 +394,9 @@ private fun StepFace(text: String, forward: Boolean, ink: Color, size: Paginatio
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val arrow = if (chevron) Modifier else Modifier.drawWithContent {}
-        if (!forward) Icon(MaterialSymbols.Rounded.Chevron_left, null, arrow, size = size.icon, tint = ink)
+        if (!forward) Icon(BaseIcons.Rounded.Chevron_left, null, arrow, size = size.icon, tint = ink)
         Text(text, Modifier.weight(1f, fill = false), ink, size.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (forward) Icon(MaterialSymbols.Rounded.Chevron_right, null, arrow, size = size.icon, tint = ink)
+        if (forward) Icon(BaseIcons.Rounded.Chevron_right, null, arrow, size = size.icon, tint = ink)
     }
 }
 

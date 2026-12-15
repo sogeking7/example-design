@@ -19,7 +19,7 @@ Column(Modifier.padding(horizontal = 16.dp)) {
 }
 ```
 
-Base uses the Uber Move fonts. They are not part of the library. `BaseTheme` shows the system font of the phone instead, in the weights 400, 500 and 700: San Francisco on iOS, and on Android Roboto or the font that the phone's maker or its owner has set. So Android and iOS do not show the same letters, and the same text is not equally wide on every phone. On iOS the styles of the system font are as wide as a native label (`UIFont.systemFont`, SwiftUI `.system(size:)`). Left alone, Compose draws San Francisco in its small ("Text") design at every size and without Apple's tracking, so text is up to 10% wider than native from 14 up. So on iOS each style of `baseTypography()` carries its own font family, San Francisco at the optical size of that style, and Apple's tracking for that size as letter spacing (`SystemFont.ios.kt`). Apple gives no API for the tracking: the table is measured, on an iPhone 12 with iOS 26.5 and Compose 1.11.1 on 2026-12-13, and each of the 18 styles came out within 0.002 pt of the native width over a line of 41 letters. Three limits: a copy of a style with another `fontSize` keeps the optical size and tracking of the size it came from; a larger text size set on the phone scales the letters and the tracking but not the optical size; fonts you pass to `baseTypography(...)` are left as they are. The mono styles use the monospace font of the system. The system font is the library's own pick, the fallback of Base Web: Base names no fallback for phones. The library ships no font (the owner, 2026-12-13; it shipped Inter before). Pass your own fonts once:
+Base uses the Uber Move fonts. They are not part of the library. `BaseTheme` shows Roboto on Android and the system font San Francisco on iOS instead, in the weights 400 and 500 (the owner, 2026-12-15). Roboto is bundled, in the weights 400, 500, 700 and 800 (`base-ui/src/androidMain/res/font`), because phone makers and owners replace the system font; pass `FontFamily.SansSerif` to show theirs. Italic is slanted by the system, and a sign that Roboto lacks, such as ₸, comes from the phone. So Android and iOS do not show the same letters, and the same text is not equally wide on both. On iOS the styles of the system font are as wide as a native label (`UIFont.systemFont`, SwiftUI `.system(size:)`). Left alone, Compose draws San Francisco in its small ("Text") design at every size and without Apple's tracking, so text is up to 10% wider than native from 14 up. So on iOS each style of `baseTypography()` carries its own font family, San Francisco at the optical size of that style, and Apple's tracking for that size as letter spacing (`SystemFont.ios.kt`). Apple gives no API for the tracking: the table is measured, on an iPhone 12 with iOS 26.5 and Compose 1.11.1 on 2026-12-13, and each of the 18 styles came out within 0.002 pt of the native width over a line of 41 letters. Three limits: a copy of a style with another `fontSize` keeps the optical size and tracking of the size it came from; a larger text size set on the phone scales the letters and the tracking but not the optical size; fonts you pass to `baseTypography(...)` are left as they are. The mono styles use the monospace font of the system. Both fonts are the library's own pick: Base names no fallback for phones. Pass your own fonts once:
 
 ```kotlin
 // top level
@@ -55,16 +55,16 @@ Sizes are in sp. Letter spacing is 0, except for Heading XSmall. The last column
 
 | Style | Size | Line height | Weight | Letter spacing | Space below |
 |---|---|---|---|---|---|
-| `displayLarge` | 96 | 112 | 700 | 0 | 64 |
-| `displayMedium` | 52 | 64 | 700 | 0 | 32 |
-| `displaySmall` | 44 | 52 | 700 | 0 | 24 |
-| `displayXSmall` | 36 | 44 | 700 | 0 | 20 |
-| `headingXXLarge` | 40 | 52 | 700 | 0 | 24 |
-| `headingXLarge` | 36 | 44 | 700 | 0 | 24 |
-| `headingLarge` | 32 | 40 | 700 | 0 | 20 |
-| `headingMedium` | 28 | 36 | 700 | 0 | 16 |
-| `headingSmall` | 24 | 32 | 700 | 0 | 12 |
-| `headingXSmall` | 20 | 28 | 700 | 0.3 | 12 |
+| `displayLarge` | 96 | 112 | 500 | 0 | 64 |
+| `displayMedium` | 52 | 64 | 500 | 0 | 32 |
+| `displaySmall` | 44 | 52 | 500 | 0 | 24 |
+| `displayXSmall` | 36 | 44 | 500 | 0 | 20 |
+| `headingXXLarge` | 40 | 52 | 500 | 0 | 24 |
+| `headingXLarge` | 36 | 44 | 500 | 0 | 24 |
+| `headingLarge` | 32 | 40 | 500 | 0 | 20 |
+| `headingMedium` | 28 | 36 | 500 | 0 | 16 |
+| `headingSmall` | 24 | 32 | 500 | 0 | 12 |
+| `headingXSmall` | 20 | 28 | 500 | 0.3 | 12 |
 | `labelLarge` | 18 | 24 | 500 | 0 | 12 |
 | `labelMedium` | 16 | 20 | 500 | 0 | 8 |
 | `labelSmall` | 14 | 16 | 500 | 0 | 8 |
@@ -75,6 +75,10 @@ Sizes are in sp. Letter spacing is 0, except for Heading XSmall. The last column
 | `paragraphXSmall` | 12 | 20 | 400 | 0 | 28 |
 
 - Each style has a mono twin with the same size and line height: `monoDisplayLarge`, `monoHeadingMedium`, `monoLabelSmall`, `monoParagraphMedium` and so on.
+- Weights follow Telegram, not Base (the owner, 2026-12-15): its bold is Medium (500), for titles, names, buttons and
+  counts alike. Base gives headings and displays 700. Only the label of the picked tab in `FloatingNavigation` is
+  heavier, ExtraBold (800), also as in Telegram.
+- MUST NOT use `FontWeight.Bold` to stress a word: use `FontWeight.Medium`.
 - Mono displays, headings and labels have weight 500, mono paragraphs 400.
 - Sizes follow a scale that starts at 14 and grows by 1.125. Line height is the size times 1.45, rounded to a step of 4.
 - The space below a text block is the line height minus the size, rounded to a step of 4. Paragraphs add one more line height. `Text` does not add this space. Components such as `SectionHeading` and `Dialog` set their own.

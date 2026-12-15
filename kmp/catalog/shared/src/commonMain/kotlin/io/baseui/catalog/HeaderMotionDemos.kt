@@ -11,20 +11,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Accessibility_new
-import com.composables.icons.materialsymbols.rounded.Arrow_back
-import com.composables.icons.materialsymbols.rounded.Home
-import com.composables.icons.materialsymbols.rounded.Language
-import com.composables.icons.materialsymbols.rounded.Light_mode
-import com.composables.icons.materialsymbols.rounded.Lock
-import com.composables.icons.materialsymbols.rounded.Logout
-import com.composables.icons.materialsymbols.rounded.Notifications
-import com.composables.icons.materialsymbols.rounded.Payments
-import com.composables.icons.materialsymbols.rounded.Shield
-import com.composables.icons.materialsymbols.rounded.Smartphone
-import com.composables.icons.materialsymbols.rounded.Star
-import com.composables.icons.materialsymbols.rounded.Work
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Accessibility_new
+import io.baseui.icons.rounded.Arrow_back
+import io.baseui.icons.rounded.Home
+import io.baseui.icons.rounded.Language
+import io.baseui.icons.rounded.Light_mode
+import io.baseui.icons.rounded.Lock
+import io.baseui.icons.rounded.Logout
+import io.baseui.icons.rounded.Notifications
+import io.baseui.icons.rounded.Payments
+import io.baseui.icons.rounded.Shield
+import io.baseui.icons.rounded.Smartphone
+import io.baseui.icons.rounded.Star
+import io.baseui.icons.rounded.Work
 import io.baseui.components.Avatar
 import io.baseui.components.HeaderIcon
 import io.baseui.components.Icon
@@ -37,22 +37,22 @@ import io.baseui.components.rememberNavigationHeaderState
 private class Row(val icon: ImageVector, val text: String, val description: String? = null)
 
 private val places = listOf(
-    Row(MaterialSymbols.Rounded.Home, "Home", "Add a home address"),
-    Row(MaterialSymbols.Rounded.Work, "Work", "Add a work address"),
-    Row(MaterialSymbols.Rounded.Star, "Saved places"),
+    Row(BaseIcons.Rounded.Home, "Home", "Add a home address"),
+    Row(BaseIcons.Rounded.Work, "Work", "Add a work address"),
+    Row(BaseIcons.Rounded.Star, "Saved places"),
 )
 private val preferences = listOf(
-    Row(MaterialSymbols.Rounded.Shield, "Security", "Protect your account with 2-step verification"),
-    Row(MaterialSymbols.Rounded.Lock, "Privacy", "Manage what you share"),
-    Row(MaterialSymbols.Rounded.Notifications, "Notifications", "Choose how we reach you and what about"),
-    Row(MaterialSymbols.Rounded.Smartphone, "Simple mode"),
-    Row(MaterialSymbols.Rounded.Light_mode, "Appearance", "Light"),
-    Row(MaterialSymbols.Rounded.Accessibility_new, "Accessibility", "Manage your accessibility settings"),
-    Row(MaterialSymbols.Rounded.Language, "Language", "English"),
+    Row(BaseIcons.Rounded.Shield, "Security", "Protect your account with 2-step verification"),
+    Row(BaseIcons.Rounded.Lock, "Privacy", "Manage what you share"),
+    Row(BaseIcons.Rounded.Notifications, "Notifications", "Choose how we reach you and what about"),
+    Row(BaseIcons.Rounded.Smartphone, "Simple mode"),
+    Row(BaseIcons.Rounded.Light_mode, "Appearance", "Light"),
+    Row(BaseIcons.Rounded.Accessibility_new, "Accessibility", "Manage your accessibility settings"),
+    Row(BaseIcons.Rounded.Language, "Language", "English"),
 )
 private val trips = listOf(
-    Row(MaterialSymbols.Rounded.Payments, "Tip automatically", "Set an amount to add to every trip"),
-    Row(MaterialSymbols.Rounded.Logout, "Sign out"),
+    Row(BaseIcons.Rounded.Payments, "Tip automatically", "Set an amount to add to every trip"),
+    Row(BaseIcons.Rounded.Logout, "Sign out"),
 )
 
 /**
@@ -65,7 +65,7 @@ internal val headerMotionDemos = listOf(
         val back = LocalDemoBack.current
         val header = rememberNavigationHeaderState()
         Column(Modifier.fillMaxSize().nestedScroll(header.connection)) {
-            NavigationHeader("Settings", state = header, navigation = { HeaderIcon(MaterialSymbols.Rounded.Arrow_back, "Back", back) })
+            NavigationHeader("Settings", state = header, navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", back) })
             LazyColumn(contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
                 item {
                     ListItem(

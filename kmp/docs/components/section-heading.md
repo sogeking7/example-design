@@ -38,7 +38,7 @@ SectionHeading(
 
 SectionHeading(
     text = "Filters",
-    trailing = { IconButton(MaterialSymbols.Rounded.Tune, "Edit filters", onClick = { }, size = ButtonSize.Small) },
+    trailing = { IconButton(BaseIcons.Rounded.Tune, "Edit filters", onClick = { }, size = ButtonSize.Small) },
 )
 
 // A note in place of a button: a label, and a paragraph next to the sub heading.

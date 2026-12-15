@@ -47,7 +47,7 @@ PaymentCardField(
     placeholder = "0000 0000 0000 0000",
     hint = cardError,
     status = if (cardError != null) FieldStatus.Error else FieldStatus.None,
-    leading = { Icon(MaterialSymbols.Rounded.Credit_card, contentDescription = null) },
+    leading = { Icon(BaseIcons.Rounded.Credit_card, contentDescription = null) },
 )
 ```
 

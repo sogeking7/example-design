@@ -37,8 +37,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Close
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Close
 import io.baseui.foundation.Announcement
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.screenReaderRuns
@@ -177,7 +177,7 @@ public fun Toast(
         }
         if (onClose != null) {
             Box(Modifier.size(24.dp).clip(CircleShape).baseClickable(null, role = Role.Button, inverse = true, onClick = onClose), Alignment.Center) {
-                Icon(MaterialSymbols.Rounded.Close, closeLabel, size = 16.dp, tint = ink)
+                Icon(BaseIcons.Rounded.Close, closeLabel, size = 16.dp, tint = ink)
             }
         }
     }

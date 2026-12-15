@@ -64,7 +64,7 @@ Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.s
     Banner(
         title = "A service fee applies here",
         trailing = {
-            IconButton(MaterialSymbols.Rounded.Chevron_right, "About the service fee", {}, kind = ButtonKind.Tertiary)
+            IconButton(BaseIcons.Rounded.Chevron_right, "About the service fee", {}, kind = ButtonKind.Tertiary)
         },
     )
 
@@ -73,7 +73,7 @@ Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.s
         title = AnnotatedString("New opening hours"),
         message = buildAnnotatedString {
             append("Open until ")
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("midnight") }
+            withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append("midnight") }
             append(" on weekends")
         },
     )

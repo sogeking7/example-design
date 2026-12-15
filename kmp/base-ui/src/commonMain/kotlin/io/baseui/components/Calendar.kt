@@ -79,11 +79,11 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Calendar_today
-import com.composables.icons.materialsymbols.rounded.Chevron_left
-import com.composables.icons.materialsymbols.rounded.Chevron_right
-import com.composables.icons.materialsymbols.rounded.Keyboard_arrow_down
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Calendar_today
+import io.baseui.icons.rounded.Chevron_left
+import io.baseui.icons.rounded.Chevron_right
+import io.baseui.icons.rounded.Keyboard_arrow_down
 import io.baseui.foundation.AnchoredPopup
 import io.baseui.foundation.Announcement
 import io.baseui.foundation.PopupSide
@@ -361,7 +361,7 @@ private fun MonthYearSelector(
         },
         content = {
             Box(Modifier.layoutId(SelectorPart.Back)) {
-                CalendarArrow(MaterialSymbols.Rounded.Chevron_left, strings.previousMonth, canGoBack, size) {
+                CalendarArrow(BaseIcons.Rounded.Chevron_left, strings.previousMonth, canGoBack, size) {
                     close()
                     onShow(shown.plus(-1, DateTimeUnit.MONTH))
                 }
@@ -383,7 +383,7 @@ private fun MonthYearSelector(
                 null -> {}
             }
             Box(Modifier.layoutId(SelectorPart.Next)) {
-                CalendarArrow(MaterialSymbols.Rounded.Chevron_right, strings.nextMonth, canGoOn, size) {
+                CalendarArrow(BaseIcons.Rounded.Chevron_right, strings.nextMonth, canGoOn, size) {
                     close()
                     onShow(shown.plus(1, DateTimeUnit.MONTH))
                 }
@@ -459,7 +459,7 @@ private fun SelectorButton(text: String, open: Boolean, size: CalendarSize, modi
             },
         kind = ButtonKind.Tertiary,
         size = size.selector,
-        trailing = { Icon(MaterialSymbols.Rounded.Keyboard_arrow_down, contentDescription = null) },
+        trailing = { Icon(BaseIcons.Rounded.Keyboard_arrow_down, contentDescription = null) },
         maxLines = 1,
     )
 }
@@ -607,7 +607,7 @@ private fun CalendarHeader(
     onMove: (Int) -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        CalendarArrow(MaterialSymbols.Rounded.Chevron_left, previous, canGoBack, size) { onMove(-1) }
+        CalendarArrow(BaseIcons.Rounded.Chevron_left, previous, canGoBack, size) { onMove(-1) }
         Announcement(spoken, atOnce = false)
         Heading(
             text = title,
@@ -619,7 +619,7 @@ private fun CalendarHeader(
             style = size.title,
             textAlign = TextAlign.Center,
         )
-        CalendarArrow(MaterialSymbols.Rounded.Chevron_right, next, canGoOn, size) { onMove(1) }
+        CalendarArrow(BaseIcons.Rounded.Chevron_right, next, canGoOn, size) { onMove(1) }
     }
 }
 
@@ -762,7 +762,7 @@ public fun DatePicker(
         open = open,
         onClick = { open = true },
         valueText = text,
-        trailing = { Icon(MaterialSymbols.Rounded.Calendar_today, contentDescription = null) },
+        trailing = { Icon(BaseIcons.Rounded.Calendar_today, contentDescription = null) },
         popup = {
             AnchoredPopup(
                 visible = open,

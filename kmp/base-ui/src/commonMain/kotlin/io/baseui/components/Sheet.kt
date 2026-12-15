@@ -110,8 +110,8 @@ import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Close
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Close
 import io.baseui.foundation.ModalHost
 import io.baseui.foundation.isApplePlatform
 import io.baseui.foundation.roomyLines
@@ -846,7 +846,7 @@ public fun FullScreenModal(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val header = @Composable { insets: Modifier ->
-        ModalHeader(title, insets, navigation ?: { HeaderIcon(MaterialSymbols.Rounded.Close, closeLabel, onDismissRequest) }, actions)
+        ModalHeader(title, insets, navigation ?: { HeaderIcon(BaseIcons.Rounded.Close, closeLabel, onDismissRequest) }, actions)
     }
     if (stacked) {
         SheetSurface(

@@ -14,11 +14,11 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Arrow_back
-import com.composables.icons.materialsymbols.rounded.Calendar_today
-import com.composables.icons.materialsymbols.rounded.Close
-import com.composables.icons.materialsymbols.rounded.Restaurant
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Arrow_back
+import io.baseui.icons.rounded.Calendar_today
+import io.baseui.icons.rounded.Close
+import io.baseui.icons.rounded.Restaurant
 import io.baseui.components.*
 import io.baseui.foundation.*
 import io.baseui.theme.*
@@ -64,7 +64,7 @@ internal val surfaceDemos = listOf(
         VariantGroup("Line items") {
             Example("Eyebrow, heading, currency, paragraph, progress bar") {
                 Card {
-                    CardHeader("Weekly earnings", eyebrow = "This week", eyebrowIcon = MaterialSymbols.Rounded.Calendar_today)
+                    CardHeader("Weekly earnings", eyebrow = "This week", eyebrowIcon = BaseIcons.Rounded.Calendar_today)
                     CardBody {
                         CardAmount("$1,234.50")
                         Text("6 more trips to reach your goal", Modifier.padding(top = 12.dp))
@@ -83,7 +83,7 @@ internal val surfaceDemos = listOf(
                     items.forEachIndexed { index, (name, price) ->
                         ListItem(
                             name, size = ListItemSize.Compact, divider = index < items.lastIndex,
-                            leading = { Icon(MaterialSymbols.Rounded.Restaurant, null) }, trailing = { ListItemTrailingText(price) },
+                            leading = { Icon(BaseIcons.Rounded.Restaurant, null) }, trailing = { ListItemTrailingText(price) },
                         )
                     }
                 }
@@ -352,12 +352,12 @@ private fun HeaderSheet(variant: SheetHeaderVariant, visible: Boolean, onClose: 
             title = "Choose a ride".takeIf { variant.layout != SheetHeaderLayout.HintOnly },
             description = "Prices include taxes and fees".takeIf { variant.layout != SheetHeaderLayout.TitleOnly },
             leadingAction = if (variant.buttons) {
-                { IconButton(MaterialSymbols.Rounded.Arrow_back, "Back", onClose, kind = ButtonKind.Tertiary, size = size) }
+                { IconButton(BaseIcons.Rounded.Arrow_back, "Back", onClose, kind = ButtonKind.Tertiary, size = size) }
             } else {
                 null
             },
             trailingAction = if (variant.buttons) {
-                { IconButton(MaterialSymbols.Rounded.Close, "Close", onClose, kind = ButtonKind.Tertiary, size = size) }
+                { IconButton(BaseIcons.Rounded.Close, "Close", onClose, kind = ButtonKind.Tertiary, size = size) }
             } else {
                 null
             },

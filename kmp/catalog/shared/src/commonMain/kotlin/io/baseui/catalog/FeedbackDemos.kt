@@ -8,18 +8,18 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.*
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Call
-import com.composables.icons.materialsymbols.rounded.Chat
-import com.composables.icons.materialsymbols.rounded.Chevron_right
-import com.composables.icons.materialsymbols.rounded.Refresh
-import com.composables.icons.materialsymbols.roundedfilled.Check_circle
-import com.composables.icons.materialsymbols.roundedfilled.Directions_car
-import com.composables.icons.materialsymbols.roundedfilled.Home
-import com.composables.icons.materialsymbols.roundedfilled.Package_2
-import com.composables.icons.materialsymbols.roundedfilled.Person
-import com.composables.icons.materialsymbols.roundedfilled.Shopping_bag
-import com.composables.icons.materialsymbols.roundedfilled.Storefront
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Call
+import io.baseui.icons.rounded.Chat
+import io.baseui.icons.rounded.Chevron_right
+import io.baseui.icons.rounded.Refresh
+import io.baseui.icons.roundedfilled.Check_circle
+import io.baseui.icons.roundedfilled.Directions_car
+import io.baseui.icons.roundedfilled.Home
+import io.baseui.icons.roundedfilled.Package_2
+import io.baseui.icons.roundedfilled.Person
+import io.baseui.icons.roundedfilled.Shopping_bag
+import io.baseui.icons.roundedfilled.Storefront
 import io.baseui.components.*
 import io.baseui.foundation.*
 import io.baseui.theme.*
@@ -162,7 +162,7 @@ internal val feedbackDemos = listOf(
                         Snackbar("Message archived", actionText = "Undo")
                     }
                     Example("Leading content icon") {
-                        val check = @Composable { Icon(MaterialSymbols.RoundedFilled.Check_circle, null) }
+                        val check = @Composable { Icon(BaseIcons.RoundedFilled.Check_circle, null) }
                         Snackbar("Home address saved", leading = check)
                         Snackbar("Home address saved", actionText = "Undo", leading = check)
                     }
@@ -217,7 +217,7 @@ internal val feedbackDemos = listOf(
         Example("With an action") {
             Tooltip(
                 "Your friends see where you are", open == "chevron", { closeIf("chevron") }, actionLabel = "Open sharing settings",
-                onAction = { closeIf("chevron") }, actionIcon = MaterialSymbols.Rounded.Chevron_right,
+                onAction = { closeIf("chevron") }, actionIcon = BaseIcons.Rounded.Chevron_right,
             ) { Button("With a chevron", { toggle("chevron") }, kind = ButtonKind.Secondary) }
         }
         Example("Popover") {
@@ -346,7 +346,7 @@ internal val feedbackDemos = listOf(
                     action = {
                         Button(
                             "Try again", {}, kind = ButtonKind.Secondary, size = ButtonSize.Small, shape = ButtonShape.Rounded,
-                            leading = { Icon(MaterialSymbols.Rounded.Refresh, null) },
+                            leading = { Icon(BaseIcons.Rounded.Refresh, null) },
                         )
                     },
                 )
@@ -394,20 +394,20 @@ private val stepLayouts = listOf(
     StepLayout("Chevron + label trailing", "On the way") { ListItemTrailingText("6:40 PM", description = "2 min late", chevron = true) },
     StepLayout("Icon buttons", "Your courier is nearby") {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconButton(MaterialSymbols.Rounded.Call, "Call", {}, size = ButtonSize.Small)
-            IconButton(MaterialSymbols.Rounded.Chat, "Message", {}, size = ButtonSize.Small)
+            IconButton(BaseIcons.Rounded.Call, "Call", {}, size = ButtonSize.Small)
+            IconButton(BaseIcons.Rounded.Chat, "Message", {}, size = ButtonSize.Small)
         }
     },
     StepLayout("Text button", "Drop-off at your door") { Button("Edit", {}, size = ButtonSize.Small, shape = ButtonShape.Rounded) },
 )
 
 private val stepIcons = listOf(
-    MaterialSymbols.RoundedFilled.Shopping_bag,
-    MaterialSymbols.RoundedFilled.Storefront,
-    MaterialSymbols.RoundedFilled.Package_2,
-    MaterialSymbols.RoundedFilled.Directions_car,
-    MaterialSymbols.RoundedFilled.Person,
-    MaterialSymbols.RoundedFilled.Home,
+    BaseIcons.RoundedFilled.Shopping_bag,
+    BaseIcons.RoundedFilled.Storefront,
+    BaseIcons.RoundedFilled.Package_2,
+    BaseIcons.RoundedFilled.Directions_car,
+    BaseIcons.RoundedFilled.Person,
+    BaseIcons.RoundedFilled.Home,
 )
 
 /** The layouts of Figma's compact listed progress elements: one line, without buttons. */

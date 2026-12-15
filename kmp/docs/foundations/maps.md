@@ -25,11 +25,11 @@ fun MapOverlay(onRecenter: () -> Unit, onSafety: () -> Unit, modifier: Modifier 
             kind = ButtonKind.Secondary,
             size = ButtonSize.Small,
             shape = ButtonShape.Rounded,
-            leading = { Icon(MaterialSymbols.Rounded.Shield, contentDescription = null) },
+            leading = { Icon(BaseIcons.Rounded.Shield, contentDescription = null) },
             backgroundSafe = true,
         )
         IconButton(
-            icon = MaterialSymbols.Rounded.My_location,
+            icon = BaseIcons.Rounded.My_location,
             contentDescription = "Show my location",
             onClick = onRecenter,
             backgroundSafe = true,

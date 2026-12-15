@@ -74,8 +74,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Chevron_right
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Chevron_right
 import io.baseui.foundation.LocalEnabled
 import io.baseui.foundation.LocalStateSpoken
 import io.baseui.foundation.baseClickable
@@ -428,7 +428,7 @@ private fun ValueLoading(loading: Boolean, content: @Composable () -> Unit) {
  */
 @Composable
 public fun ListItemChevron(modifier: Modifier = Modifier) {
-    Icon(MaterialSymbols.Rounded.Chevron_right, null, modifier.trailingCenter(), 24.dp, BaseTheme.colors.contentStateDisabled)
+    Icon(BaseIcons.Rounded.Chevron_right, null, modifier.trailingCenter(), 24.dp, BaseTheme.colors.contentStateDisabled)
 }
 
 @Composable

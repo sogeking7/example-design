@@ -21,8 +21,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Chevron_right
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Chevron_right
 import io.baseui.foundation.collectIsShownPressedAsState
 import io.baseui.foundation.focusRing
 import io.baseui.theme.BaseRadius
@@ -65,7 +65,7 @@ public fun Breadcrumbs(items: List<Breadcrumb>, modifier: Modifier = Modifier) {
                     style = if (click == null) type else type.copy(textDecoration = TextDecoration.Underline),
                 )
                 if (index != items.lastIndex) {
-                    Icon(MaterialSymbols.Rounded.Chevron_right, null, size = 16.dp, tint = c.contentTertiary)
+                    Icon(BaseIcons.Rounded.Chevron_right, null, size = 16.dp, tint = c.contentTertiary)
                 }
             }
         }

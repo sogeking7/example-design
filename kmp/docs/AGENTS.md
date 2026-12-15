@@ -37,15 +37,14 @@ fun App() {
   `enableEdgeToEdge()`. `BaseTheme(strings = …)` translates every built-in word.
 - `import io.baseui.components.*` and `io.baseui.theme.*`. MUST NOT mix in `androidx.compose.material` or `material3` parts:
   `Text`, `Icon`, `Button`, `Checkbox` and others have the same names there.
-- The font is the system font of the phone: San Francisco on iOS, and on Android Roboto or the font that the phone's maker
-  or its owner has set. The library ships no font, so Android and iOS do not show the same letters, and text widths differ
-  between phones: MUST NOT lay text out by a measured width. Use a style of `BaseTheme.typography`; for a style of your
+- The font is Roboto on Android, bundled with the library, and the system font San Francisco on iOS. So Android and iOS do
+  not show the same letters, and text widths differ between them: MUST NOT lay text out by a measured width. Use a style of `BaseTheme.typography`; for a style of your
   own, copy one of them, so that the family follows `baseTypography(...)` when an app passes its own fonts. On iOS a
   style of the system font holds the optical size and Apple's tracking of its own size (`SystemFont.ios.kt`): copy the
   style whose size you need; MUST NOT change `fontSize` on a copy, the letters then keep the shapes and spacing of the
   old size.
-- Icons: `MaterialSymbols.Rounded.Search`, filled ones `MaterialSymbols.RoundedFilled.Star`. Each icon needs its own import,
-  for example `com.composables.icons.materialsymbols.rounded.Search`. Names start with a capital and keep the underscores. See
+- Icons: `BaseIcons.Rounded.Search`, filled ones `BaseIcons.RoundedFilled.Star`. Each icon needs its own import,
+  for example `io.baseui.icons.rounded.Search`. Names start with a capital and keep the underscores. See
   [Icons](foundations/icons.md).
 
 ## Rules that are broken most often

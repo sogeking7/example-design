@@ -51,8 +51,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Close
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Close
 import io.baseui.foundation.ModalHost
 import io.baseui.foundation.baseClickable
 import io.baseui.theme.BaseBreakpoints
@@ -237,7 +237,7 @@ public fun Dialog(
                                 .background(c.backgroundPrimary.copy(alpha = 0.6f))
                                 .baseClickable(null, role = Role.Button, onClick = onDismissRequest),
                             Alignment.Center,
-                        ) { Icon(MaterialSymbols.Rounded.Close, closeLabel, size = 20.dp, tint = c.contentPrimary) }
+                        ) { Icon(BaseIcons.Rounded.Close, closeLabel, size = 20.dp, tint = c.contentPrimary) }
                     }
                 }
             }

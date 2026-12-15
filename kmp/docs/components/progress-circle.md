@@ -57,7 +57,7 @@ ProgressPill(
     label = "Ends in ${left}s",
     size = ProgressCircleSize.Small,
     // Optional: a small picture before the label.
-    leading = { Icon(MaterialSymbols.Rounded.Sell, contentDescription = null, size = 16.dp) },
+    leading = { Icon(BaseIcons.Rounded.Sell, contentDescription = null, size = 16.dp) },
 )
 ```
 

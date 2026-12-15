@@ -28,15 +28,15 @@ var area by rememberSaveable { mutableStateOf(0) }
 val listStates = List(4) { rememberLazyListState() }
 val scope = rememberCoroutineScope()
 val areas = listOf(
-    BottomNavigationItem("Home", MaterialSymbols.RoundedFilled.Home),
+    BottomNavigationItem("Home", BaseIcons.RoundedFilled.Home),
     BottomNavigationItem(
         label = "Orders",
-        icon = MaterialSymbols.RoundedFilled.Receipt_long,
+        icon = BaseIcons.RoundedFilled.Receipt_long,
         badgeCount = 2,
         badgeDescription = "2 open orders",
     ),
-    BottomNavigationItem("Offers", MaterialSymbols.RoundedFilled.Sell),
-    BottomNavigationItem("Account", MaterialSymbols.RoundedFilled.Person),
+    BottomNavigationItem("Offers", BaseIcons.RoundedFilled.Sell),
+    BottomNavigationItem("Account", BaseIcons.RoundedFilled.Person),
 )
 
 Column(Modifier.fillMaxSize()) {

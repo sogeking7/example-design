@@ -1,24 +1,26 @@
 # Icons
 
-Small pictures with one color that support a label or stand for an action. Code: `Icon` in `io.baseui.components` with `MaterialSymbols`. For the parameters see [Icon](../components/icon.md).
+Small pictures with one color that support a label or stand for an action. Code: `Icon` in `io.baseui.components` with `BaseIcons`. For the parameters see [Icon](../components/icon.md).
 
 Source: the icon pages of the site (https://base.uber.com/6d2425e9f/p/16184c) are not public. The sizes come from https://base.uber.com/6d2425e9f/p/11f0a4 and https://base.uber.com/6d2425e9f/p/598458, the other rules from the component and accessibility pages.
 
 The own icons of Base are not used. The library draws Material Symbols in the rounded style instead.
 
+The line is as thick as in Telegram for Android, not as Base's (the owner, 2026-12-15): about 1.7 dp at a size of 24, which is weight 340. The back arrow and the plus have 2 dp, weight 400, also as in Telegram. The forward arrow and the minus have 2 dp too, so that they match their partners: the library's own choice.
+
 ## Code
 
 ```kotlin
 // Next to a label the icon is decorative.
-Button("Share trip", onClick = {}, leading = { Icon(MaterialSymbols.Rounded.Share, contentDescription = null) })
+Button("Share trip", onClick = {}, leading = { Icon(BaseIcons.Rounded.Share, contentDescription = null) })
 
 // On its own it needs a name.
-IconButton(MaterialSymbols.Rounded.Share, contentDescription = "Share trip", onClick = {})
+IconButton(BaseIcons.Rounded.Share, contentDescription = "Share trip", onClick = {})
 
 // Outlined means not selected, filled means selected.
 var saved by remember { mutableStateOf(false) }
 IconButton(
-    icon = if (saved) MaterialSymbols.RoundedFilled.Favorite else MaterialSymbols.Rounded.Favorite,
+    icon = if (saved) BaseIcons.RoundedFilled.Favorite else BaseIcons.Rounded.Favorite,
     contentDescription = if (saved) "Remove from favorites" else "Add to favorites",
     onClick = { saved = !saved },
     selected = saved,
@@ -28,8 +30,13 @@ IconButton(
 ## Find an icon
 
 1. Search at https://fonts.google.com/icons.
-2. Write the name with a capital letter: `shopping_cart` is `MaterialSymbols.Rounded.Shopping_cart`.
-3. The filled version is `MaterialSymbols.RoundedFilled.Shopping_cart`.
+2. Write the name with a capital letter: `shopping_cart` is `BaseIcons.Rounded.Shopping_cart`.
+3. The filled version is `BaseIcons.RoundedFilled.Shopping_cart`.
+
+`BaseIcons` holds only the icons that the components, the catalog and these guides use, listed in `tools/icons.txt`. For another one:
+
+- In the library: add its name to `tools/icons.txt` and run `tools/generate_icons.py`.
+- In an app: `MaterialSymbols.Rounded` of the package `com.composables.icons.materialsymbols` comes with the library and has every icon, but at weight 400, so its lines are a little thicker. SHOULD NOT put both next to each other.
 
 - Turn on R8, so that unused icons do not end up in the app.
 - Other styles need one more dependency: `com.composables:icons-material-symbols-outlined-cmp:2.2.1` or `com.composables:icons-material-symbols-sharp-cmp:2.2.1`.
@@ -75,7 +82,7 @@ Icons that point along the reading direction turn around in right-to-left langua
 - For another icon with a direction add `Modifier.mirrorInRtl()`:
 
 ```kotlin
-Icon(MaterialSymbols.Rounded.Directions_bike, contentDescription = null, modifier = Modifier.mirrorInRtl())
+Icon(BaseIcons.Rounded.Directions_bike, contentDescription = null, modifier = Modifier.mirrorInRtl())
 ```
 
 ## Large text
@@ -85,7 +92,7 @@ With a font larger than 130% an `IconButton` grows by itself, up to one and a ha
 ```kotlin
 val size = with(LocalDensity.current) { 16.sp.toDp() }
 Row(verticalAlignment = Alignment.CenterVertically) {
-    Icon(MaterialSymbols.RoundedFilled.Star, contentDescription = null, size = size)
+    Icon(BaseIcons.RoundedFilled.Star, contentDescription = null, size = size)
     Text("4.9", Modifier.padding(start = 4.dp), style = BaseTheme.typography.labelMedium)
 }
 ```
