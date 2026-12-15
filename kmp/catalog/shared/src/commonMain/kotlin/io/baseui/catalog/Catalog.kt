@@ -53,7 +53,7 @@ class Demo(
 /** Leaves the open page, for a [Demo] without the catalog's header. */
 internal val LocalDemoBack = staticCompositionLocalOf<() -> Unit> { {} }
 
-val demos: List<Demo> = actionDemos + inputDemos + displayDemos + feedbackDemos + navigationDemos + headerMotionDemos + surfaceDemos + colorDemos + foundationDemos + logoDemos + motionDemos + motionLabDemos + labDemos
+val demos: List<Demo> = fontDemos + actionDemos + inputDemos + displayDemos + feedbackDemos + navigationDemos + headerMotionDemos + surfaceDemos + colorDemos + foundationDemos + logoDemos + motionDemos + motionLabDemos + labDemos
 
 /**
  * The app: a list of all components and a page for each.
@@ -71,24 +71,34 @@ fun Catalog(page: String? = null, rtl: Boolean = false, fontScale: Float = 1f) {
     ) { App(page) }
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun App(page: String?) {
     val system = isSystemInDarkTheme()
     var chosen by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var open by rememberSaveable { mutableStateOf(page) }
     val dark = chosen ?: system
-    BaseTheme(darkTheme = dark) {
-        Box(Modifier.fillMaxSize().background(BaseTheme.colors.backgroundPrimary)) {
-            BackHandler(enabled = open != null) { open = null }
-            val transitions = BaseTheme.transitions
-            val pages = rememberSaveableStateHolder()
-            AnimatedContent(open, transitionSpec = { if (targetState == null) transitions.drillBack() else transitions.drillForward() }) { name ->
-                pages.SaveableStateProvider(name.orEmpty()) {
-                    val demo = demos.find { it.name == name }
-                    Box(Modifier.fillMaxSize().background(BaseTheme.colors.backgroundPrimary)) {
-                        if (demo == null) Home(dark, { chosen = it }) { open = it.name } else DemoPage(demo) { open = null }
-                    }
+    var font by rememberSaveable { mutableStateOf(CatalogFont.Library) }
+    // Kept between recompositions: a new value of a static local would draw every page again on each navigation.
+    val fontChoice = remember(font) { FontChoice(font) { font = it } }
+    CompositionLocalProvider(LocalFontChoice provides fontChoice) {
+        BaseTheme(darkTheme = dark, typography = catalogTypography(font)) {
+            Pages(open, { open = it }, dark) { chosen = it }
+        }
+    }
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun Pages(open: String?, onOpen: (String?) -> Unit, dark: Boolean, onDarkChange: (Boolean) -> Unit) {
+    Box(Modifier.fillMaxSize().background(BaseTheme.colors.backgroundPrimary)) {
+        BackHandler(enabled = open != null) { onOpen(null) }
+        val transitions = BaseTheme.transitions
+        val pages = rememberSaveableStateHolder()
+        AnimatedContent(open, transitionSpec = { if (targetState == null) transitions.drillBack() else transitions.drillForward() }) { name ->
+            pages.SaveableStateProvider(name.orEmpty()) {
+                val demo = demos.find { it.name == name }
+                Box(Modifier.fillMaxSize().background(BaseTheme.colors.backgroundPrimary)) {
+                    if (demo == null) Home(dark, onDarkChange) { onOpen(it.name) } else DemoPage(demo) { onOpen(null) }
                 }
             }
         }
@@ -103,8 +113,10 @@ private fun Home(dark: Boolean, onDarkChange: (Boolean) -> Unit, onOpen: (Demo) 
         LazyColumn(contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
             item { ListItem("Dark theme", trailing = { Switch(dark, null) }, onClick = { onDarkChange(!dark) }) }
             demos.groupBy { it.group }.forEach { (group, pages) ->
-                item(group) { SectionHeading(group) }
-                items(pages, { it.name }) { ListItem(it.name, trailing = { ListItemChevron() }, onClick = { onOpen(it) }) }
+                // Groups and pages key apart: a page may share its group's name, as "Design test" does, and a key
+                // used twice in a lazy list crashes the app at launch.
+                item("group:$group") { SectionHeading(group) }
+                items(pages, { "page:${it.name}" }) { ListItem(it.name, trailing = { ListItemChevron() }, onClick = { onOpen(it) }) }
             }
         }
     }

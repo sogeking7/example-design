@@ -122,9 +122,8 @@ o += """
  * Creates the Base type scale.
  *
  * Uber's typefaces (Uber Move and Uber Move Text) are proprietary and are not part of this library. The defaults
- * are the library's own: Roboto on Android, bundled so that it is the same on every phone, and the system font San
- * Francisco on iOS (the owner, 2026-12-15). [FontFamily.Default] stands for them; pass [FontFamily.SansSerif] for the
- * font that the phone's maker or its owner has set on Android.
+ * are the library's own: Inter, bundled so that text is the same on every phone and platform (the owner, 2026-12-15).
+ * [FontFamily.Default] stands for it; pass [FontFamily.SansSerif] for the font of the phone.
  *
  * Headings and displays have weight 500, Telegram's bold, in place of Base's 700 (the owner, 2026-12-15).
  *
@@ -150,15 +149,12 @@ for k in roles:
 o += """)
 
 private fun baseStyle(family: FontFamily, weight: Int, size: Int, lineHeight: Int, letterSpacing: Float = 0f): TextStyle {
-    // Roboto on Android; on iOS San Francisco with its optical size and Apple's tracking, as in a native label.
-    val system = if (family == FontFamily.Default) systemFontAt(size) else null
-    val spacing = letterSpacing + (system?.letterSpacing ?: 0f)
     return TextStyle(
-        fontFamily = system?.family ?: family,
+        fontFamily = if (family == FontFamily.Default) InterFamily else family,
         fontWeight = FontWeight(weight),
         fontSize = size.sp,
         lineHeight = lineHeight.sp,
-        letterSpacing = if (spacing == 0f) TextUnit.Unspecified else spacing.sp,
+        letterSpacing = if (letterSpacing == 0f) TextUnit.Unspecified else letterSpacing.sp,
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
 }

@@ -37,12 +37,9 @@ fun App() {
   `enableEdgeToEdge()`. `BaseTheme(strings = …)` translates every built-in word.
 - `import io.baseui.components.*` and `io.baseui.theme.*`. MUST NOT mix in `androidx.compose.material` or `material3` parts:
   `Text`, `Icon`, `Button`, `Checkbox` and others have the same names there.
-- The font is Roboto on Android, bundled with the library, and the system font San Francisco on iOS. So Android and iOS do
-  not show the same letters, and text widths differ between them: MUST NOT lay text out by a measured width. Use a style of `BaseTheme.typography`; for a style of your
-  own, copy one of them, so that the family follows `baseTypography(...)` when an app passes its own fonts. On iOS a
-  style of the system font holds the optical size and Apple's tracking of its own size (`SystemFont.ios.kt`): copy the
-  style whose size you need; MUST NOT change `fontSize` on a copy, the letters then keep the shapes and spacing of the
-  old size.
+- The font is Inter, bundled with the library, the same on Android and iOS. MUST NOT lay text out by a measured width:
+  apps pass their own fonts and people enlarge text. Use a style of `BaseTheme.typography`; for a style of your own, copy
+  one of them, so that the family follows `baseTypography(...)` when an app passes its own fonts.
 - Icons: `BaseIcons.Rounded.Search`, filled ones `BaseIcons.RoundedFilled.Star`. Each icon needs its own import,
   for example `io.baseui.icons.rounded.Search`. Names start with a capital and keep the underscores. See
   [Icons](foundations/icons.md).
@@ -80,6 +77,9 @@ fun App() {
   from `InputDemos.kt`: an open part takes the back gesture, so the page would not close. The iOS test
   `testBackSwipeAndRotation` caught this on the Calendar page. UI tests MUST read a page's elements from one
   `app.snapshot()`: a loading shimmer changes the tree while it is read element by element.
+- MUST give every item of a lazy list a key that no other item uses, groups and rows alike. The catalog's home list
+  prefixes them (`group:`, `page:`), because the page "Design test" shares its group's name. A key used twice crashed
+  the app at launch; `HomeKeysTest` guards it.
 - MUST use sentence case: "Add payment method", not "Add Payment Method". No full stop in buttons, titles and labels.
 - MUST NOT draw a press effect by hand, such as a circle that grows from the finger. `BaseIndication`, `baseClickable` and
   plain `Modifier.clickable` inside `BaseTheme` show the phone's own: the ripple of the system on Android, the highlight of

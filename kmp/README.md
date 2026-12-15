@@ -207,7 +207,7 @@ BaseTheme(strings = BaseStrings(close = "Закрыть", loading = "Загру�
 
 ### Fonts
 
-The Uber Move fonts are proprietary, so the library uses other fonts: on Android Roboto, which it bundles so that text looks the same on every phone, and on iOS the system font, San Francisco. The mono styles use the monospace font of the system. If you have a license, or want another font, pass it in:
+The Uber Move fonts are proprietary, so the library uses Inter, which it bundles: text looks the same on every phone, on Android and iOS. Your app has nothing to set up. For the phone's own font pass `FontFamily.SansSerif`. The mono styles use the monospace font of the system. If you have a license, or want another font, pass it in:
 
 ```kotlin
 BaseTheme(typography = baseTypography(headingFontFamily = myHeadings, textFontFamily = myText)) { App() }
