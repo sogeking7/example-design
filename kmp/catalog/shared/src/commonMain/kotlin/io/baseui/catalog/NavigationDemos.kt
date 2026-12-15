@@ -592,7 +592,7 @@ private fun FloatingTabsScreen() {
         FloatingNavigationItem("Account", BaseIcons.Rounded.Person, BaseIcons.RoundedFilled.Person, counter = "!", counterError = true, counterDescription = "needs attention"),
     )
     Box(Modifier.fillMaxWidth().height(520.dp).background(BaseTheme.colors.backgroundSecondary)) {
-        // The pages slide as Telegram's main tabs when a tab is tapped; no finger swipes between them. They stay built: the
+        // A tap on a tab shows its page at once; no finger swipes between them. They stay built: the
         // count under the buttons stays at 1 however often you switch.
         val pager = rememberFloatingTabsPagerState()
         val builds = remember { IntArray(items.size) }

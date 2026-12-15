@@ -3,9 +3,13 @@ package io.baseui.catalog
 import io.baseui.components.ButtonKind
 import io.baseui.components.Button
 import io.baseui.components.FieldStatus
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.*
 import androidx.compose.runtime.*
@@ -26,6 +30,7 @@ import io.baseui.icons.rounded.Search
 import io.baseui.components.*
 import io.baseui.foundation.*
 import io.baseui.theme.*
+import kotlinx.coroutines.launch
 import kotlinx.datetime.*
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
@@ -168,6 +173,19 @@ internal val inputDemos = listOf(
                 listOf(Segment("Search", icon = BaseIcons.Rounded.Search), Segment("Updates", dot = true), Segment("Inbox", badge = { NotificationBadge(3, size = BadgeSize.Small) })),
                 a, { a = it },
             )
+        }
+        Example("Above pages") {
+            val pager = rememberPagerState { 3 }
+            val scope = rememberCoroutineScope()
+            SegmentedControl(
+                listOf("Day", "Week", "Month"), pager.targetPage,
+                // Telegram's time and curve for pages after a tap, as the tile's own.
+                { scope.launch { pager.animateScrollToPage(it, animationSpec = tween(540, easing = CubicBezierEasing(0.23f, 1f, 0.32f, 1f))) } },
+                pagePosition = { pager.currentPage + pager.currentPageOffsetFraction },
+            )
+            HorizontalPager(pager, Modifier.fillMaxWidth().height(120.dp)) { n ->
+                Box(Modifier.fillMaxSize(), Alignment.Center) { Text("Page ${n + 1}", style = BaseTheme.typography.headingSmall) }
+            }
         }
     },
     Demo("Stepper and rating", GROUP) {

@@ -109,7 +109,7 @@ internal object BaseMotionSpecs {
     /** The overshoot of a small control that springs back: Telegram's 1.5. */
     const val SmallPressTension: Float = 1.5f
 
-    /** How much a tab or a segment shrinks while pressed: Telegram's tab strip, 0.025, tension 1.2. */
+    /** How much a tab shrinks while pressed: Telegram's tab strip, 0.025, tension 1.2. */
     const val TabPressShrink: Float = 0.025f
 
     /** The overshoot of the button of a snackbar: Telegram's bulletin, 0.02 with a tension of 1.5. */
@@ -267,8 +267,8 @@ internal object BaseMotionSpecs {
     /** A radio button that is selected or cleared: Telegram's 200, Android's default curve. */
     fun radioToggle(): FiniteAnimationSpec<Float> = tween(BaseMotion.timing200, easing = AccelerateDecelerate)
 
-    /** The tile of a segmented control: as the highlight of tabs. */
-    fun <T> segmentMove(): FiniteAnimationSpec<T> = selectionMove()
+    /** The tile of a segmented control: Telegram's filled tabs move with the pages after a tap, 540, ease out quint. */
+    fun <T> segmentMove(): FiniteAnimationSpec<T> = tween(540, easing = EaseOutQuint)
 
     /** The highlight of tabs after a tap: Telegram's 250, `DEFAULT`. */
     fun <T> selectionMove(): FiniteAnimationSpec<T> = tween(BaseMotion.timing250, easing = Ease)
@@ -357,9 +357,6 @@ internal object BaseMotionSpecs {
      * would take at its speed for the way left, between 150 and 600. Without speed 200.
      */
     fun pageSettle(): FiniteAnimationSpec<Float> = VelocityTween(QuinticOut)
-
-    /** The pages behind floating tabs after a tap on a tab: Telegram's main tabs, 320, quintic ease out. */
-    fun <T> tabPageSlide(): FiniteAnimationSpec<T> = tween(320, easing = QuinticOut)
 
     // Modal surfaces: sheet, full screen modal, drawer. Reduced motion: [reducedFade].
 

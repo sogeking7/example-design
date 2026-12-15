@@ -205,15 +205,11 @@ public fun FloatingNavigation(
                         transformOrigin = pivot
                     }
                     // Telegram's main tabs glass: a shadow of 2.667 blur, 0.85 down, black at 0x20 (a faint white glow at
-                    // 0x04 in a dark theme), and a 0.4 rim from black 0x11 at the top to 0x20 at the bottom (white 0x06 to
-                    // 0x11 in a dark theme).
+                    // 0x04 in a dark theme). Its 0.4 rim is too faint without Telegram's frosted glass, so the border is an
+                    // even 1 instead.
                     .dropShadow(CircleShape, Shadow(radius = 2.667.dp, color = if (dark) TabBarShadowDark else TabBarShadowLight, offset = DpOffset(0.dp, 0.85.dp)))
                     .background(c.backgroundPrimary, CircleShape)
-                    .border(
-                        0.4.dp,
-                        Brush.verticalGradient(if (dark) listOf(TabBarRimTopDark, TabBarRimBottomDark) else listOf(TabBarRimTopLight, TabBarRimBottomLight)),
-                        CircleShape,
-                    )
+                    .border(1.dp, c.contentPrimary.copy(alpha = TabBarBorderAlpha), CircleShape)
                     .padding(inset)
                     .drawWithContent {
                         if (barPill) {
@@ -537,13 +533,12 @@ private fun blendSrgb(from: Color, to: Color, fraction: Float): Color {
     )
 }
 
+// The library's own: borderTransparent, at 8%, is lost on a gray page.
+private const val TabBarBorderAlpha = 0.16f
+
 // Telegram's BlurredBackgroundProviderImpl.mainTabs, light and dark.
 private val TabBarShadowLight = Color(0x20000000)
 private val TabBarShadowDark = Color(0x04FFFFFF)
-private val TabBarRimTopLight = Color(0x11000000)
-private val TabBarRimBottomLight = Color(0x20000000)
-private val TabBarRimTopDark = Color(0x06FFFFFF)
-private val TabBarRimBottomDark = Color(0x11FFFFFF)
 
 // Telegram's BlurredBackgroundWithFadeDrawable as MainTabsActivity sets it: 0, 0x60, 0xB0 and 0xE8 of 285, evenly spaced.
 private val TabBarFadeHeight = 60.dp
