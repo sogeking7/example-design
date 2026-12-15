@@ -40,9 +40,9 @@ In the root of your project:
 
 ```bash
 git submodule add https://github.com/sogeking7/example-design.git external/base-ui
-git -C external/base-ui checkout v1.3.2
+git -C external/base-ui checkout v1.4.0
 git add .gitmodules external/base-ui
-git commit -m "Add Base UI 1.3.2"
+git commit -m "Add Base UI 1.4.0"
 ```
 
 The repository is public. Use the HTTPS address: then everyone who clones your project gets the library, also CI, without an SSH key or a sign-in.
@@ -69,7 +69,7 @@ In `build.gradle.kts` of your shared module:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.baseui:base-ui:1.3.2")
+            implementation("io.baseui:base-ui:1.4.0")
         }
     }
 }
@@ -103,9 +103,9 @@ In the project that uses the library:
 
 ```bash
 git -C external/base-ui fetch --tags
-git -C external/base-ui checkout v1.3.2
+git -C external/base-ui checkout v1.4.0
 git add external/base-ui
-git commit -m "Update Base UI to 1.3.0"
+git commit -m "Update Base UI to 1.4.0"
 ```
 
 Change the version in the dependency line to the same number.
@@ -114,7 +114,7 @@ Change the version in the dependency line to the same number.
 
 Changes to the files in `external/base-ui/kmp` are in the next build of your project. Nothing has to be published.
 
-After `checkout v1.3.2` the submodule is not on a branch. Before you change files, go to a branch, and push from there:
+After `checkout v1.4.0` the submodule is not on a branch. Before you change files, go to a branch, and push from there:
 
 ```bash
 git -C external/base-ui switch main
@@ -127,7 +127,7 @@ Then commit the new submodule commit in your project too.
 In this repository:
 
 1. Change `VERSION_NAME` in `gradle.properties`. In `catalog/androidApp/build.gradle.kts`, change `versionName` to the same number and add 1 to `versionCode`.
-2. Commit, then tag and push: `git tag -a v1.3.2 -m "v1.3.2"` and `git push origin main v1.3.2`.
+2. Commit, then tag and push: `git tag -a v1.4.0 -m "v1.4.0"` and `git push origin main v1.4.0`.
 
 ### Without a submodule
 
