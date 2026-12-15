@@ -67,6 +67,8 @@ for name, dark in (("Light", False), ("Dark", True)):
 
 # --- Semantic colors ---------------------------------------------------------------------------
 lc, dc = L["colors"], D["colors"]
+# Telegram's main text color on light themes, in place of Base's black (the owner, 2026-12-15).
+lc["contentPrimary"] = "#1A1D21"
 keys = list(lc)
 sem = [k for k in keys[keys.index("backgroundPrimary"):] if k in dc]
 end = sem.index("membership")
