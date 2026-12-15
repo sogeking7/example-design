@@ -197,7 +197,7 @@ Base has ready cells for common content. `cell` takes any composable, so build t
 @Composable
 fun Change(value: String, percent: Int) {
     val color = if (percent < 0) BaseTheme.colors.contentNegative else BaseTheme.colors.contentPositive
-    val arrow = if (percent < 0) BaseIcons.Rounded.Arrow_downward else BaseIcons.Rounded.Arrow_upward
+    val arrow = if (percent < 0) BaseIcons.Outlined.Arrow_downward else BaseIcons.Outlined.Arrow_upward
     Row(
         modifier = Modifier.semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,

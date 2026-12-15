@@ -17,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.input.pointer.pointerInput
 import io.baseui.theme.BaseElevatedTheme
@@ -76,8 +75,8 @@ internal fun ModalHost(
         val transition = rememberTransition(state, label = "modal")
         Box(Modifier.fillMaxSize()) {
             if (scrim && modal) {
-                // Telegram's dims: black of 0.5 behind a dialog, in and out over 220; black of 51 in 255 behind a sheet or
-                // drawer, which comes with the sheet in 400 and goes with it in 250.
+                // Base's overlay color with Telegram's times: behind a dialog in and out over 220; behind a sheet or drawer
+                // it comes with the sheet in 400 and goes with it in 250.
                 val alpha by transition.animateFloat({
                     when {
                         dialogDim -> BaseMotionSpecs.dialogDim()
@@ -86,7 +85,7 @@ internal fun ModalHost(
                         else -> BaseMotionSpecs.scrimOut()
                     }
                 }) { if (it) 1f else 0f }
-                val color = Color.Black.copy(alpha = if (dialogDim) BaseMotionSpecs.DialogDimAlpha else BaseMotionSpecs.SheetDimAlpha)
+                val color = BaseTheme.colors.backgroundOverlay
                 Spacer(
                     Modifier
                         .fillMaxSize()

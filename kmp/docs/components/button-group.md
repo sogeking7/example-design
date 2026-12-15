@@ -47,7 +47,7 @@ ButtonGroup(
 )
 
 // Related actions: nothing stays selected.
-val icons = listOf(BaseIcons.Rounded.Group_add, BaseIcons.Rounded.Calendar_month)
+val icons = listOf(BaseIcons.Outlined.Group_add, BaseIcons.Outlined.Calendar_month)
 ButtonGroup(
     labels = listOf("Group order", "Schedule"),
     selected = emptySet(),
@@ -63,9 +63,9 @@ When the buttons differ in more than their label, pass `items`:
 // A filter bar. Each button opens a menu or sheet, the filters in use are selected.
 ButtonGroup(
     items = listOf(
-        ButtonGroupItem("All filters", iconOnly = BaseIcons.Rounded.Tune),
-        ButtonGroupItem("Price", trailing = { Icon(BaseIcons.Rounded.Keyboard_arrow_down, contentDescription = null) }),
-        ButtonGroupItem("Distance", trailing = { Icon(BaseIcons.Rounded.Keyboard_arrow_down, contentDescription = null) }),
+        ButtonGroupItem("All filters", iconOnly = BaseIcons.Outlined.Tune),
+        ButtonGroupItem("Price", trailing = { Icon(BaseIcons.Outlined.Keyboard_arrow_down, contentDescription = null) }),
+        ButtonGroupItem("Distance", trailing = { Icon(BaseIcons.Outlined.Keyboard_arrow_down, contentDescription = null) }),
         ButtonGroupItem("Open now", enabled = false),
     ),
     selected = setOf(1),

@@ -1,11 +1,11 @@
 package io.baseui.components
 
-import io.baseui.theme.telegramPalette
+import io.baseui.foundation.baseIndication
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.layout.offset
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.runtime.State
 import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -16,7 +16,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.PressInteraction
-import io.baseui.foundation.rowIndication
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.rememberUpdatedState
@@ -75,7 +74,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Chevron_right
+import io.baseui.icons.outlined.Chevron_right
 import io.baseui.foundation.LocalEnabled
 import io.baseui.foundation.LocalStateSpoken
 import io.baseui.foundation.baseClickable
@@ -250,12 +249,6 @@ private fun ListItemRow(
     val currentClick by rememberUpdatedState(onClick)
     // Telegram's rows can be long pressed or double tapped without a tap action, as a row that only opens a menu.
     val tappable = onClick != null || onLongClick != null || onDoubleClick != null
-    // Telegram's rows that are turned off keep their colors at half strength, and fade to it and back in 300.
-    val fade = animateFloatAsState(
-        if (enabled) 1f else 0.5f,
-        if (BaseTheme.reducedMotion) snap() else BaseMotionSpecs.rowEnable(),
-        label = "enabled",
-    )
     // Telegram's highlightRow: a row the screen points at (found by a search, opened from a link) shows its press for
     // 700, then lets it fade as after a touch.
     var flashSize by remember { mutableStateOf(Size.Zero) }
@@ -270,7 +263,7 @@ private fun ListItemRow(
         }
     }
     val standard = size == ListItemSize.Standard
-    val shape = if (inset) BaseRadius.large else BaseRadius.none
+    val shape = if (inset) BaseRadius.radius16 else BaseRadius.none
     val outline = when {
         selected == true -> BorderStroke(3.dp, if (enabled) c.borderSelected else c.borderStateDisabled)
         inset -> BorderStroke(2.dp, if (enabled) c.borderOpaque else c.borderStateDisabled)
@@ -282,7 +275,6 @@ private fun ListItemRow(
         LocalStateSpoken provides (selected != null && onClick != null),
         LocalLineGap provides if (standard) 4.dp else 0.dp,
         LocalLoadingLine provides if (!loading) null else if (standard) 24.dp else 20.dp,
-        LocalFadedRow provides true,
     ) {
         CellLayout(
             modifier = modifier
@@ -296,12 +288,11 @@ private fun ListItemRow(
                     when {
                         // The placeholders say nothing, and the hidden content must not be read.
                         loading -> Modifier.clearAndSetSemantics { contentDescription = loadingText }
-                        // Telegram's row press: its ripple color, and the action runs 64 after the finger lifts, so that the
+                        // Telegram's row press: the action runs 64 after the finger lifts, so that the
                         // press shows before the screen changes.
                         tappable -> Modifier
                             .baseClickable(
                                 source, enabled, role,
-                                indication = rowIndication(),
                                 onLongClick = onLongClick,
                                 onDoubleClick = onDoubleClick,
                             ) {
@@ -312,7 +303,7 @@ private fun ListItemRow(
                             }
                             .semantics { if (selected != null) this.selected = selected }
                         else -> Modifier
-                            .then(if (highlighted) Modifier.indication(source, rowIndication()) else Modifier)
+                            .then(if (highlighted) Modifier.indication(source, baseIndication()) else Modifier)
                             .semantics(mergeDescendants = true) {}
                     },
                 ),
@@ -320,11 +311,11 @@ private fun ListItemRow(
             verticalPadding = if (standard) 12.dp else 8.dp,
             divider = divider && !inset,
             alignTop = alignArtworkTop,
-            leading = leading?.let { { Faded(fade) { RowCheckOver(checked) { DimmedWhen(!enabled, it) } } } }
+            leading = leading?.let { { RowCheckOver(checked) { DimmedWhen(!enabled, it) } } }
                 ?: if (checked != null) ({ RowCheckOver(checked, alone = true) {} }) else null,
-            trailing = trailing?.let { { Faded(fade) { DimmedWhen(!enabled, it) } } },
-            support = support?.let { { Faded(fade, it) } },
-            content = { Faded(fade, content) },
+            trailing = trailing?.let { { DimmedWhen(!enabled, it) } },
+            support = support,
+            content = content,
         )
     }
 }
@@ -347,7 +338,7 @@ public fun ListItemTrailingText(
     valueLoading: Boolean = false,
 ) {
     val c = BaseTheme.colors
-    val enabled = LocalEnabled.current || LocalFadedRow.current
+    val enabled = LocalEnabled.current
     val loadingLine = LocalLoadingLine.current
     if (loadingLine != null) {
         // Figma's loading row: a block of 80 for the label and one of 64 for the paragraph, level with the lines.
@@ -371,7 +362,7 @@ public fun ListItemTrailingText(
                         text = part,
                         modifier = partModifier,
                         style = style,
-                        color = if (enabled) c.contentPrimary else c.contentStateDisabled,
+                        color = enabledInk(enabled, c.contentPrimary),
                         textAlign = TextAlign.End,
                     )
                 }
@@ -380,7 +371,7 @@ public fun ListItemTrailingText(
                 Text(
                     text = description,
                     style = BaseTheme.typography.paragraphSmall,
-                    color = if (enabled) c.contentSecondary else c.contentStateDisabled,
+                    color = enabledInk(enabled, c.contentSecondary),
                     textAlign = TextAlign.End,
                 )
             }
@@ -428,7 +419,7 @@ private fun ValueLoading(loading: Boolean, content: @Composable () -> Unit) {
  */
 @Composable
 public fun ListItemChevron(modifier: Modifier = Modifier) {
-    Icon(BaseIcons.Rounded.Chevron_right, null, modifier.trailingCenter(), 24.dp, BaseTheme.colors.contentStateDisabled)
+    Icon(BaseIcons.Outlined.Chevron_right, null, modifier.trailingCenter(), 24.dp, BaseTheme.colors.contentStateDisabled)
 }
 
 @Composable
@@ -445,7 +436,7 @@ internal fun CellText(
         Text(
             text = text,
             style = BaseTheme.typography.labelMedium,
-            color = if (enabled || LocalFadedRow.current) c.contentPrimary else c.contentStateDisabled,
+            color = enabledInk(enabled, c.contentPrimary),
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
         )
@@ -459,7 +450,7 @@ internal fun CellSupport(text: String, gap: Dp, enabled: Boolean, maxLines: Int 
         text = text,
         modifier = Modifier.padding(top = gap),
         style = BaseTheme.typography.paragraphSmall,
-        color = if (enabled || LocalFadedRow.current) BaseTheme.colors.contentSecondary else BaseTheme.colors.contentStateDisabled,
+        color = enabledInk(enabled, BaseTheme.colors.contentSecondary),
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
     )
@@ -470,25 +461,27 @@ internal fun CellSupport(text: String, gap: Dp, enabled: Boolean, maxLines: Int 
 public fun Modifier.mirrorInRtl(): Modifier =
     if (LocalLayoutDirection.current == LayoutDirection.Rtl) graphicsLayer { scaleX = -1f } else this
 
+/** [ink], or Base's disabled color when turned off. It fades from one to the other, as Telegram's rows do. */
+@Composable
+private fun enabledInk(enabled: Boolean, ink: Color): Color {
+    val on by animateFloatAsState(
+        if (enabled) 1f else 0f,
+        if (BaseTheme.reducedMotion) snap() else BaseMotionSpecs.rowEnable(),
+        label = "enabled",
+    )
+    return lerp(BaseTheme.colors.contentStateDisabled, ink, on)
+}
+
 /** Grays out icons and text, and tells pictures to dim themselves. */
 @Composable
 internal fun DimmedWhen(disabled: Boolean, content: @Composable () -> Unit) {
-    val color = if (disabled && !LocalFadedRow.current) BaseTheme.colors.contentStateDisabled else LocalContentColor.current
+    val color = enabledInk(!disabled, LocalContentColor.current)
     CompositionLocalProvider(LocalContentColor provides color, LocalEnabled provides !disabled, content = content)
 }
 
-/** True inside a [ListItem], whose parts fade to half when turned off in place of taking the disabled colors. */
-internal val LocalFadedRow = staticCompositionLocalOf { false }
-
-/** The parts of a row at the strength of [fade]: read while drawing. */
-@Composable
-private fun Faded(fade: State<Float>, content: @Composable () -> Unit) {
-    Box(Modifier.graphicsLayer { alpha = fade.value }) { content() }
-}
-
 /**
- * Telegram's check of a row in selection (`CheckBox2` of 21 on its chats): a disc of `checkbox` in a ring of
- * `windowBackgroundWhite` fills from the middle in the first half of 200, then the white mark draws. On the bottom end corner of the
+ * Telegram's check of a row in selection (`CheckBox2` of 21 on its chats) in the colors of [Checkbox]: a disc in a ring
+ * of the ground fills from the middle in the first half of 200, then the mark draws. On the bottom end corner of the
  * leading artwork, or [alone] at the start of a row without one, where an empty ring shows when not checked.
  */
 @Composable
@@ -504,11 +497,10 @@ private fun RowCheckOver(checked: Boolean?, alone: Boolean = false, content: @Co
         val to = if (checked) 1f else 0f
         if (reduced) progress.snapTo(to) else progress.animateTo(to, BaseMotionSpecs.rowCheck())
     }
-    val tg = telegramPalette
-    val ground = tg.checkRing
-    val fill = tg.check
-    val ring = tg.checkEmpty
-    val mark = tg.checkMark
+    val ground = c.backgroundPrimary
+    val fill = c.contentPrimary
+    val ring = c.contentTertiary
+    val mark = c.contentInversePrimary
     Box(if (alone) Modifier.size(24.dp) else Modifier) {
         content()
         Spacer(
@@ -547,7 +539,7 @@ internal val LocalLineGap = compositionLocalOf { 0.dp }
 internal val LocalLoadingLine = compositionLocalOf<Dp?> { null }
 
 /**
- * The lines of a loading [ListItem], as Figma's List / Core draws them: blocks of 16 high with corners of 4, 80 wide for
+ * The lines of a loading [ListItem], as Figma's List / Core draws them: blocks of 16 high with corners of 8, 80 wide for
  * the label and 100 for the lines below it. A standard row puts 12 between the blocks and 16 above and below them, so it
  * is 76 high with two lines and 64 with one. Compact rows keep the height of their text (the library's own).
  */
@@ -561,7 +553,7 @@ private fun LoadingLines(count: Int, standard: Boolean) {
 
 @Composable
 private fun LoadingLine(height: Dp, width: Dp) {
-    Box(Modifier.height(height), contentAlignment = Alignment.Center) { Placeholder(Modifier.size(width, 16.dp), BaseRadius.small) }
+    Box(Modifier.height(height), contentAlignment = Alignment.Center) { Placeholder(Modifier.size(width, 16.dp), BaseRadius.radius8) }
 }
 
 /** Marks placeholders that stand in the trailing content of a loading row. Other trailing content is hidden. */

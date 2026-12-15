@@ -67,8 +67,6 @@ for name, dark in (("Light", False), ("Dark", True)):
 
 # --- Semantic colors ---------------------------------------------------------------------------
 lc, dc = L["colors"], D["colors"]
-# Telegram's main text color on light themes, in place of Base's black (the owner, 2026-12-15).
-lc["contentPrimary"] = "#1A1D21"
 keys = list(lc)
 sem = [k for k in keys[keys.index("backgroundPrimary"):] if k in dc]
 end = sem.index("membership")
@@ -125,7 +123,7 @@ o += """
  * are the library's own: Inter, bundled so that text is the same on every phone and platform (the owner, 2026-12-15).
  * [FontFamily.Default] stands for it; pass [FontFamily.SansSerif] for the font of the phone.
  *
- * Headings and displays have weight 500, Telegram's bold, in place of Base's 700 (the owner, 2026-12-15).
+ * Weights are Base's: 700 for headings and displays, 500 for labels and for mono headings and displays.
  *
  * @param headingFontFamily font of headings and displays (Uber Move on Uber's products).
  * @param textFontFamily font of paragraphs and labels (Uber Move Text on Uber's products).
@@ -141,8 +139,8 @@ px = lambda v: int(v.replace("px", ""))
 for k in roles:
     s = T[k]
     fam = "monoFontFamily" if k.startswith("Mono") else ("headingFontFamily" if re.match("Heading|Display", k) else "textFontFamily")
-    # Headings and displays are 700 in Base. Telegram's bold is 500 everywhere (the owner, 2026-12-15).
-    w = 400 if s["fontWeight"] == "normal" else min(int(s["fontWeight"]), 500)
+    # Base Web has 700 for mono headings and displays too. The page "Typography 1.0" gives them 500, and the site wins.
+    w = 400 if s["fontWeight"] == "normal" else 500 if k.startswith("Mono") else int(s["fontWeight"])
     # The file had 0.3 sp on HeadingXSmall by hand before 2026-12-13; the generator keeps it.
     extra = ", letterSpacing = 0.3f" if k == "HeadingXSmall" else ""
     o += f"    {low(k)} = baseStyle({fam}, {w}, {px(s['fontSize'])}, {px(s['lineHeight'])}{extra}),\n"

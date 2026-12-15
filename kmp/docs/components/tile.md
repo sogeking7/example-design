@@ -38,7 +38,7 @@ Row(
             modifier = Modifier.weight(1f).fillMaxHeight(),
             lines = listOf(item.price, item.note),
             selected = plan == index,
-            leading = { Icon(BaseIcons.Rounded.Pedal_bike, contentDescription = null) },
+            leading = { Icon(BaseIcons.Outlined.Pedal_bike, contentDescription = null) },
             trailing = { Radio(selected = plan == index, onClick = null) },
         )
     }
@@ -71,7 +71,7 @@ Tile(
     onClick = { },
     modifier = Modifier.fillMaxWidth(),
     lines = listOf("12 trips this month"),
-    leading = { Icon(BaseIcons.Rounded.History, contentDescription = null) },
+    leading = { Icon(BaseIcons.Outlined.History, contentDescription = null) },
     trailing = { ListItemChevron() },
 )
 ```
@@ -205,7 +205,7 @@ A badge can sit in the row like any other item, or lie on the corner or center o
 | Part | Value |
 |---|---|
 | Padding | 16 on all sides |
-| Corner radius | 12 |
+| Corner radius | 16 |
 | Space between the top row and the label | 16 |
 | Space between `leading` and `trailing` | 8, the library's own: the 8 of Base's picture is between a trailing label and its chevron |
 | Width of `trailing` next to a `leading` at the start | at most 2/3 of the row, the library's own: Base gives no limit |
@@ -219,7 +219,7 @@ A badge can sit in the row like any other item, or lie on the corner or center o
 | Tiles that scroll sideways | fixed width, or a part of the screen width with a minimum, such as 152 |
 | Loading: label | a bar of 80 by 16, at the top of its line of 20 (Figma 21154:306578) |
 | Loading: each detail | a bar of 100 by 16, in the middle of its line of 20 (Figma 21154:306578) |
-| Loading: `leading`, `trailing`, `media`, `content` | a placeholder of the size of the part, corner radius 4 (Figma 21154:306578: 24 for an icon and a control, 52 by 32 for a switch, 8 for a dot). A picture in `media` keeps square corners |
+| Loading: `leading`, `trailing`, `media`, `content` | a placeholder of the size of the part, corner radius 8 (Figma 21154:306578: 24 for an icon and a control, 52 by 32 for a switch, 8 for a dot). A picture in `media` keeps square corners |
 | Loading: a text label in `trailing` | one placeholder of the size of the label, the library's own: Figma draws a bar of 80 by 16 and one of 60 by 16 |
 
 Base also allows other text styles for a detail line (`headingSmall` for a large number) and other colors. The library has no parameters for these. Put text with its own style in `content`.

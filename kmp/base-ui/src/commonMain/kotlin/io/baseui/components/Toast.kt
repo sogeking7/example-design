@@ -38,7 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Close
+import io.baseui.icons.outlined.Close
 import io.baseui.foundation.Announcement
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.screenReaderRuns
@@ -160,7 +160,7 @@ public fun Toast(
 ) {
     val c = BaseTheme.colors
     val ink = if (status == Status.Warning) c.contentPrimary else c.contentOnColor
-    val shape = BaseRadius.large
+    val shape = BaseRadius.radius16
     Announcement(listOfNotNull(title, text).joinToString())
     Row(
         modifier = modifier
@@ -177,7 +177,7 @@ public fun Toast(
         }
         if (onClose != null) {
             Box(Modifier.size(24.dp).clip(CircleShape).baseClickable(null, role = Role.Button, inverse = true, onClick = onClose), Alignment.Center) {
-                Icon(BaseIcons.Rounded.Close, closeLabel, size = 16.dp, tint = ink)
+                Icon(BaseIcons.Outlined.Close, closeLabel, size = 16.dp, tint = ink)
             }
         }
     }

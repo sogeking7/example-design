@@ -37,8 +37,8 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Arrow_back
-import io.baseui.icons.rounded.Search
+import io.baseui.icons.outlined.Arrow_back
+import io.baseui.icons.outlined.Search
 import io.baseui.components.*
 import io.baseui.components.Avatar
 import io.baseui.components.AvatarSize
@@ -546,7 +546,7 @@ class ComponentTest {
 
     @Test
     fun headerIconsHighlightACircle() = runComposeUiTest {
-        setContent { BaseTheme { Box(Modifier.size(64.dp).testTag("bar")) { HeaderIcon(BaseIcons.Rounded.Search, "Search", {}) } } }
+        setContent { BaseTheme { Box(Modifier.size(64.dp).testTag("bar")) { HeaderIcon(BaseIcons.Outlined.Search, "Search", {}) } } }
         val calm = onNodeWithTag("bar").captureToImage().toPixelMap()
         onNode(hasClickAction()).performTouchInput { down(center) }
         waitForIdle()
@@ -600,11 +600,11 @@ class ComponentTest {
         setContent {
             BaseTheme {
                 Column {
-                    Icon(BaseIcons.Rounded.Arrow_back, null, Modifier.testTag("back"))
-                    Icon(BaseIcons.Rounded.Search, null, Modifier.testTag("search"))
+                    Icon(BaseIcons.Outlined.Arrow_back, null, Modifier.testTag("back"))
+                    Icon(BaseIcons.Outlined.Search, null, Modifier.testTag("search"))
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                        Icon(BaseIcons.Rounded.Arrow_back, null, Modifier.testTag("back rtl"))
-                        Icon(BaseIcons.Rounded.Search, null, Modifier.testTag("search rtl"))
+                        Icon(BaseIcons.Outlined.Arrow_back, null, Modifier.testTag("back rtl"))
+                        Icon(BaseIcons.Outlined.Search, null, Modifier.testTag("search rtl"))
                     }
                 }
             }

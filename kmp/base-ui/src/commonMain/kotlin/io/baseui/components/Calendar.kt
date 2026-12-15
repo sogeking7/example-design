@@ -80,10 +80,10 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Calendar_today
-import io.baseui.icons.rounded.Chevron_left
-import io.baseui.icons.rounded.Chevron_right
-import io.baseui.icons.rounded.Keyboard_arrow_down
+import io.baseui.icons.outlined.Calendar_today
+import io.baseui.icons.outlined.Chevron_left
+import io.baseui.icons.outlined.Chevron_right
+import io.baseui.icons.outlined.Keyboard_arrow_down
 import io.baseui.foundation.AnchoredPopup
 import io.baseui.foundation.Announcement
 import io.baseui.foundation.PopupSide
@@ -361,7 +361,7 @@ private fun MonthYearSelector(
         },
         content = {
             Box(Modifier.layoutId(SelectorPart.Back)) {
-                CalendarArrow(BaseIcons.Rounded.Chevron_left, strings.previousMonth, canGoBack, size) {
+                CalendarArrow(BaseIcons.Outlined.Chevron_left, strings.previousMonth, canGoBack, size) {
                     close()
                     onShow(shown.plus(-1, DateTimeUnit.MONTH))
                 }
@@ -383,7 +383,7 @@ private fun MonthYearSelector(
                 null -> {}
             }
             Box(Modifier.layoutId(SelectorPart.Next)) {
-                CalendarArrow(BaseIcons.Rounded.Chevron_right, strings.nextMonth, canGoOn, size) {
+                CalendarArrow(BaseIcons.Outlined.Chevron_right, strings.nextMonth, canGoOn, size) {
                     close()
                     onShow(shown.plus(1, DateTimeUnit.MONTH))
                 }
@@ -459,7 +459,7 @@ private fun SelectorButton(text: String, open: Boolean, size: CalendarSize, modi
             },
         kind = ButtonKind.Tertiary,
         size = size.selector,
-        trailing = { Icon(BaseIcons.Rounded.Keyboard_arrow_down, contentDescription = null) },
+        trailing = { Icon(BaseIcons.Outlined.Keyboard_arrow_down, contentDescription = null) },
         maxLines = 1,
     )
 }
@@ -477,7 +477,7 @@ private fun SelectorMenu(
     enabled: (Int) -> Boolean,
     onPick: (Int) -> Unit,
 ) {
-    val shape = BaseRadius.large
+    val shape = BaseRadius.radius16
     val row = maxOf(size.menu.height, 48.dp)
     val start = with(LocalDensity.current) { (picked - 1).coerceAtLeast(0) * row.roundToPx() }
     val scroll = rememberScrollState(start)
@@ -607,7 +607,7 @@ private fun CalendarHeader(
     onMove: (Int) -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        CalendarArrow(BaseIcons.Rounded.Chevron_left, previous, canGoBack, size) { onMove(-1) }
+        CalendarArrow(BaseIcons.Outlined.Chevron_left, previous, canGoBack, size) { onMove(-1) }
         Announcement(spoken, atOnce = false)
         Heading(
             text = title,
@@ -619,7 +619,7 @@ private fun CalendarHeader(
             style = size.title,
             textAlign = TextAlign.Center,
         )
-        CalendarArrow(BaseIcons.Rounded.Chevron_right, next, canGoOn, size) { onMove(1) }
+        CalendarArrow(BaseIcons.Outlined.Chevron_right, next, canGoOn, size) { onMove(1) }
     }
 }
 
@@ -762,14 +762,14 @@ public fun DatePicker(
         open = open,
         onClick = { open = true },
         valueText = text,
-        trailing = { Icon(BaseIcons.Rounded.Calendar_today, contentDescription = null) },
+        trailing = { Icon(BaseIcons.Outlined.Calendar_today, contentDescription = null) },
         popup = {
             AnchoredPopup(
                 visible = open,
                 onDismissRequest = { open = false },
                 side = PopupSide.Bottom,
                 gap = 8.dp,
-                shape = BaseRadius.large,
+                shape = BaseRadius.radius16,
                 elevation = BaseElevation.ShallowBelow,
                 alignStart = true,
             ) {

@@ -52,16 +52,16 @@ var view by remember { mutableStateOf(0) }
 
 Tabs(
     tabs = listOf(
-        Tab("Rides", icon = BaseIcons.Rounded.Directions_car),
+        Tab("Rides", icon = BaseIcons.Outlined.Directions_car),
         Tab(
             label = "Orders",
-            icon = BaseIcons.Rounded.Receipt_long,
+            icon = BaseIcons.Outlined.Receipt_long,
             badge = { NotificationBadge(2) },
             badgeDescription = "2 new items",
         ),
         Tab(
             label = "Offers",
-            icon = BaseIcons.Rounded.Sell,
+            icon = BaseIcons.Outlined.Sell,
             badge = { HintBadge() },
             badgeDescription = "new items",
         ),
@@ -99,10 +99,10 @@ var mode by remember { mutableStateOf(0) }
 
 Tabs(
     tabs = listOf(
-        Tab("Car", BaseIcons.Rounded.Directions_car),
-        Tab("Bike", BaseIcons.Rounded.Pedal_bike),
-        Tab("Bus", BaseIcons.Rounded.Directions_bus),
-        Tab("Rail", BaseIcons.Rounded.Train),
+        Tab("Car", BaseIcons.Outlined.Directions_car),
+        Tab("Bike", BaseIcons.Outlined.Pedal_bike),
+        Tab("Bus", BaseIcons.Outlined.Directions_bus),
+        Tab("Rail", BaseIcons.Outlined.Train),
     ),
     selected = mode,
     onSelect = { mode = it },

@@ -142,11 +142,8 @@ internal object BaseMotionSpecs {
      */
     fun <T> fieldChange(): SpringSpec<T> = spring(dampingRatio = 1f, stiffness = 500f)
 
-    /** The pill behind the picked tab of a bottom bar: Telegram's glass tabs, from 60% of its size and 9% of the ink. */
+    /** The pill behind the picked tab of a bottom bar: Telegram's glass tabs, from 60% of its size. */
     const val TabPillStartScale: Float = 0.6f
-
-    /** How strong the pill behind the picked tab is, as a part of the picked ink: Telegram's 0.09. */
-    const val TabPillAlpha: Float = 0.09f
 
     /** The press of a link: Telegram's link ripple grows from the touch in 180, its default curve. */
     fun linkPress(): FiniteAnimationSpec<Float> = tween(180, easing = Ease)
@@ -163,7 +160,7 @@ internal object BaseMotionSpecs {
     /** How far a changing title moves: Telegram's 20. */
     val TitleTravel: Dp = 20.dp
 
-    /** A row that is turned on or off: its text and controls fade to half and back, Android's 300 that Telegram keeps. */
+    /** A row that is turned on or off: its text and icons fade to Base's disabled color and back, Android's 300 that Telegram keeps. */
     fun rowEnable(): FiniteAnimationSpec<Float> = tween(300, easing = AccelerateDecelerate)
 
     /** The ground of a main switch row that changes: Telegram's circle from the touch, 240, ease out. */
@@ -334,9 +331,6 @@ internal object BaseMotionSpecs {
     /** A swipe back that is cancelled: 320 for the whole width, less for less, at least 120. In units of progress. */
     fun navigationCancel(): FiniteAnimationSpec<Float> = DistanceTween(320f, 120, 320, AccelerateDecelerate)
 
-    /** The dim over the screen below a swipe back, at most: Telegram's 120 of 255 times 0.8. */
-    const val SwipeDimAlpha: Float = 120f / 255f
-
     /** The part of the width that a swipe back must pass to complete when the finger lifts slowly. Telegram: a third. */
     const val SwipeCompleteFraction: Float = 1f / 3f
 
@@ -435,12 +429,6 @@ internal object BaseMotionSpecs {
 
     /** The dim behind a dialog, in and out with it: Telegram's 220, ease both. */
     fun <T> dialogDim(): FiniteAnimationSpec<T> = tween(220, easing = EaseBoth)
-
-    /** How dark the dim behind a dialog is: Telegram's 0.5 of black. */
-    const val DialogDimAlpha: Float = 0.5f
-
-    /** How dark the dim behind a sheet is: Telegram's 51 of 255. */
-    const val SheetDimAlpha: Float = 51f / 255f
 
     /**
      * The shake of something that refuses an input, a dialog or a code: Telegram's `shakeViewSpring`, a kick of 100

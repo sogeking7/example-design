@@ -28,7 +28,7 @@ FlowRow(
     verticalArrangement = Arrangement.spacedBy(8.dp),
 ) {
     Tag("New", color = BaseHue.Green, kind = TagKind.Primary)
-    Tag("Vegetarian", color = BaseHue.Green, leading = { Icon(BaseIcons.RoundedFilled.Eco, contentDescription = null) })
+    Tag("Vegetarian", color = BaseHue.Green, leading = { Icon(BaseIcons.Filled.Eco, contentDescription = null) })
     Tag("12 min walk")
 }
 ```
@@ -61,7 +61,7 @@ FlowRow(
     verticalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     cities.forEach { city -> Tag(city, onDismiss = { cities = cities - city }) }
-    IconButton(BaseIcons.Rounded.Add, "Add a city", onClick = { }, size = ButtonSize.XSmall)
+    IconButton(BaseIcons.Outlined.Add, "Add a city", onClick = { }, size = ButtonSize.XSmall)
 }
 ```
 
@@ -116,7 +116,7 @@ Magenta. Teal and Lime are extra in the library.
 ## Specs
 
 The website names small, medium and large but gives no numbers for them. The record of the Figma file (`DesignTest.kt`) holds
-the width that the cross adds: gap plus icon, 16, 20, 24 and 32. Base's Corner radius page gives 4 for tags. The other values
+the width that the cross adds: gap plus icon, 16, 20, 24 and 32. Base's Corner radius 2.0 page gives 6 for tags. The other values
 are the library's own:
 
 | `TagSize` | Height | Padding at the sides | Gap | Icon | Border, selected | Radius | Text |

@@ -36,7 +36,7 @@ Popover(
     primaryText = "Got it",
     onPrimaryClick = { open = false },
 ) {
-    IconButton(BaseIcons.Rounded.Info, "About this price", onClick = { open = true }, kind = ButtonKind.Tertiary)
+    IconButton(BaseIcons.Outlined.Info, "About this price", onClick = { open = true }, kind = ButtonKind.Tertiary)
 }
 ```
 
@@ -142,7 +142,7 @@ Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.
 | Part | Value |
 |---|---|
 | Padding | 16 |
-| Corners | 12 |
+| Corners | 16 |
 | Background | `backgroundPrimary`, shadow `BaseElevation.ShallowBelow` |
 | Pointer | 16 wide, 8 high (measured from Base's pictures, which give no number), at least 16 from a corner (the library's own), 4 from the element, at the start, center or end of the edge (beside: top, middle, bottom). The library points it at the center of the element |
 | Narrowest | 272 |
@@ -169,7 +169,7 @@ button. Not in the library: those options.
 - A cut-out shows the explained element, which is the `anchor`. Wrap: the shape of the element plus 8 on each side, for a
   larger group. This is the default. Row: the whole row, no padding, for a small part inside a component: put the row into
   `anchor` and pass `spotlightPadding = 0.dp`.
-- The cut-out corners are one step rounder than the element: 4 becomes 8, 8 becomes 12, 12 becomes 16, pill stays pill.
+- The cut-out corners are one step rounder than the element: 6 becomes 8, 8 becomes 12, 12 becomes 16, 16 becomes 24, pill stays pill.
   Without a known radius use 16, the default of `spotlightRadius`.
 
 ## Behavior

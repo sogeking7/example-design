@@ -34,8 +34,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Star
-import io.baseui.icons.roundedfilled.Star
+import io.baseui.icons.outlined.Star
+import io.baseui.icons.filled.Star
 import io.baseui.foundation.adjustable
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
@@ -118,7 +118,7 @@ public fun StarRating(
                 EmptyLargeStar(color, size.star, tap)
             } else {
                 Icon(
-                    imageVector = if (filled) BaseIcons.RoundedFilled.Star else BaseIcons.Rounded.Star,
+                    imageVector = if (filled) BaseIcons.Filled.Star else BaseIcons.Outlined.Star,
                     contentDescription = null,
                     modifier = tap,
                     size = size.star,
@@ -135,7 +135,7 @@ public fun StarRating(
  */
 @Composable
 private fun EmptyLargeStar(color: Color, size: Dp, modifier: Modifier) {
-    val star = BaseIcons.RoundedFilled.Star
+    val star = BaseIcons.Filled.Star
     val shape = remember(star) {
         Path().apply { star.root.forEach { node -> if (node is VectorPath) node.pathData.toPath(this) } }
     }
@@ -174,7 +174,7 @@ public fun DescriptiveRating(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(rating, color = color, style = style)
-        Icon(BaseIcons.RoundedFilled.Star, contentDescription = null, size = star, tint = color)
+        Icon(BaseIcons.Filled.Star, contentDescription = null, size = star, tint = color)
         if (trailingText != null) Text(trailingText, color = color, style = style)
     }
 }

@@ -125,7 +125,7 @@ changes only the text in the field, "May 14, 2026" with a short month by default
 | Part | Value |
 |---|---|
 | Field | a [text field](text-field.md) with a calendar icon at the end: `size` 36, 48 or 56 high. One line; with text above 130% it gets a second line before it is cut. The 130% and the 2 lines are the library's own: Base's text field may cut or wrap its input |
-| Calendar in the popup of the field | up to 344 wide, 8 below the field, corners 12 |
+| Calendar in the popup of the field | up to 344 wide, 8 below the field, corners 16 |
 | `Calendar` on its own | full width, padding 12, fill `backgroundPrimary` |
 | Title | `labelLarge`, centered between two arrow buttons of 48. The arrows have no fill, also while disabled. Small: `labelMedium` and arrows of 36 with 6 of space around them, so that they still take 48 |
 | Title of a month | "May 2026" (video) |
@@ -157,7 +157,7 @@ The sizes above are `CalendarSize.Medium`, the default. `CalendarSize.Small` (Fi
 | Part | Value |
 |---|---|
 | Buttons | tertiary [buttons](button.md) with a chevron down at the end, one line, centered between the arrows. Medium calendar: `ButtonSize.Medium` (48). Small: `ButtonSize.Small` (36), which may take the 6 of space around the arrows. Both are the library's own, one size below the Figma file (Large and Medium): the Figma sizes do not fit "September 2026" between the arrows of a phone |
-| Menu | directly below the buttons, as wide as both, corners 12, `backgroundPrimary` of the elevated theme, shadow `ShallowBelow` (0 4 16, 12%) |
+| Menu | directly below the buttons, as wide as both, corners 16, `backgroundPrimary` of the elevated theme, shadow `ShallowBelow` (0 4 16, 12%) |
 | Options | rows of a [menu](menu.md): `paragraphMedium`, or `paragraphSmall` in a Small calendar. Rows of 48, the library's own: the Small menu of the Figma file has rows of 36 |
 | Height of the menu | 4 rows, then it scrolls with a bar of 4 at the end. It opens with the shown month or year in the second row |
 | Shown month or year | filled with the gray of a picked option in a [Select](select.md) list (Figma: 8% black) |

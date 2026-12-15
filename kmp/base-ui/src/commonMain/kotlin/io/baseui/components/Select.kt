@@ -18,7 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Keyboard_arrow_down
+import io.baseui.icons.outlined.Keyboard_arrow_down
 import io.baseui.foundation.roomyLines
 import io.baseui.theme.BaseTheme
 
@@ -209,7 +209,7 @@ private fun <T> SelectField(
         interactionSource = interactionSource,
         trailing = {
             val ink = if (!enabled) c.contentStateDisabled else if (open) c.contentPrimary else c.contentTertiary
-            Icon(BaseIcons.Rounded.Keyboard_arrow_down, null, tint = ink)
+            Icon(BaseIcons.Outlined.Keyboard_arrow_down, null, tint = ink)
         },
         popup = {
             MenuPopup(

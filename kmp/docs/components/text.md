@@ -33,7 +33,7 @@ Set color and style for a whole group, for example on a dark surface:
 Column(Modifier.background(BaseTheme.colors.backgroundInversePrimary).padding(16.dp)) {
     ProvideContentStyle(BaseTheme.colors.contentInversePrimary, BaseTheme.typography.paragraphSmall) {
         Text("Your driver is here")
-        Icon(BaseIcons.Rounded.Directions_car, contentDescription = null)
+        Icon(BaseIcons.Outlined.Directions_car, contentDescription = null)
     }
 }
 ```

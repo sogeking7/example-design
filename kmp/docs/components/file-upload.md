@@ -39,7 +39,7 @@ fun Receipts(files: List<Attachment>, onPick: () -> Unit, onPhoto: () -> Unit, o
             captureText = "Take photo",
             enabled = files.size < 5,
         )
-        Column(Modifier.padding(horizontal = 16.dp).border(2.dp, BaseTheme.colors.borderOpaque, BaseRadius.large)) {
+        Column(Modifier.padding(horizontal = 16.dp).border(2.dp, BaseTheme.colors.borderOpaque, BaseRadius.radius16)) {
             files.forEachIndexed { index, file ->
                 if (index > 0) Divider()
                 FileUploadItem(
@@ -72,7 +72,7 @@ if (file == null) {
     FileUpload(onUpload = { contract = "contract.pdf" }, label = "Contract", hint = "One PDF, up to 10 MB")
 } else {
     FormControl(label = "Contract", modifier = Modifier.padding(16.dp), hint = "One PDF, up to 10 MB") {
-        Box(Modifier.border(2.dp, BaseTheme.colors.borderOpaque, BaseRadius.large)) {
+        Box(Modifier.border(2.dp, BaseTheme.colors.borderOpaque, BaseRadius.radius16)) {
             FileUploadItem(file, onRemove = { contract = null }, status = UploadStatus.Success)
         }
     }
@@ -159,7 +159,7 @@ Several files:
 
 | Layout | For | Details |
 |---|---|---|
-| List | list items | one box around all items: outline 2 in `borderOpaque`, corners 12 |
+| List | list items | one box around all items: outline 2 in `borderOpaque`, corners 16 |
 | Grid | media items | 2 or 3 in a row, never more than 3 on a phone, all the same size, 8 apart |
 | Carousel | media items, when height is short | scrolls sideways, 8 apart. At least 16 of the next item stays visible |
 
@@ -192,7 +192,7 @@ Standard list item, 96 high with artwork. Without it at least 72 in the library:
 
 Compact list item, 52 high: padding 16, name, a state icon or a progress circle of 24, then the action (36 in a touch target of 48).
 
-Media item: square (1:1) by default, or 4:3. Corners 12, a round button of 36 in the center.
+Media item: square (1:1) by default, or 4:3. Corners 16, a round button of 36 in the center.
 
 ## States
 

@@ -2,12 +2,12 @@ package io.baseui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -25,10 +26,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
@@ -36,11 +38,12 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Keyboard_arrow_down
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.outlined.Keyboard_arrow_down
 import io.baseui.theme.BaseMotion
 import io.baseui.theme.BaseMotionSpecs
 import io.baseui.theme.BaseRadius
@@ -86,14 +89,16 @@ public fun Accordion(
     val reduced = BaseTheme.reducedMotion
     val grouped = LocalGrouped.current
     val angle by animateFloatAsState(if (expanded) -180f else 0f, if (reduced) snap() else BaseMotionSpecs.chevronTurn())
+    // Base 2.0: a container that opens goes from corners of 16 to 24.
+    val corner by animateDpAsState(if (expanded) 24.dp else 16.dp, if (reduced) snap() else resize())
     Column(
         modifier
             .fillMaxWidth()
-            .then(if (inset && !grouped) Modifier.insetOutline() else Modifier),
+            .then(if (inset && !grouped) Modifier.insetOutline { corner } else Modifier),
     ) {
         Row(
             modifier = Modifier
-                .focusRing(source, if (inset || grouped) BaseRadius.large else BaseRadius.none)
+                .focusRing(source, if (grouped) BaseRadius.radius16 else if (!inset) BaseRadius.none else if (expanded) BaseRadius.radius24 else BaseRadius.radius16)
                 .baseClickable(source, enabled, Role.Button) { onExpandedChange(!expanded) }
                 .spokenState { if (expanded) strings.expanded else strings.collapsed }
                 .semantics {
@@ -128,7 +133,7 @@ public fun Accordion(
             }
             Box(Modifier.width(64.dp), Alignment.Center) {
                 Icon(
-                    imageVector = BaseIcons.Rounded.Keyboard_arrow_down,
+                    imageVector = BaseIcons.Outlined.Keyboard_arrow_down,
                     contentDescription = null,
                     modifier = Modifier.graphicsLayer { rotationZ = angle },
                     size = 24.dp,
@@ -152,8 +157,22 @@ public fun Accordion(
 
 private val LocalGrouped = compositionLocalOf { false }
 
+/** Clips to round corners and draws the outline inside them. [corner] is read while drawing, so that it can move without recomposing. */
 @Composable
-private fun Modifier.insetOutline(): Modifier = clip(BaseRadius.large).border(2.dp, BaseTheme.colors.borderOpaque, BaseRadius.large)
+private fun Modifier.insetOutline(corner: () -> Dp): Modifier {
+    val color = BaseTheme.colors.borderOpaque
+    return graphicsLayer {
+        clip = true
+        shape = RoundedCornerShape(corner())
+    }.drawWithContent {
+        drawContent()
+        val line = 2.dp.toPx()
+        drawRoundRect(
+            color, Offset(line / 2, line / 2), Size(size.width - line, size.height - line),
+            CornerRadius(corner().toPx() - line / 2), Stroke(line),
+        )
+    }
+}
 
 /**
  * One rounded box around related accordions, with lines between them.
@@ -168,7 +187,7 @@ public fun AccordionGroup(modifier: Modifier = Modifier, content: @Composable ()
         content = { CompositionLocalProvider(LocalGrouped provides true, content = content) },
         modifier = modifier
             .fillMaxWidth()
-            .insetOutline()
+            .insetOutline { 16.dp }
             .drawWithContent {
                 drawContent()
                 edges.forEach { drawRect(line, Offset(0f, it.toFloat()), Size(size.width, 1.dp.toPx())) }

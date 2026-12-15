@@ -51,12 +51,12 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Chevron_right
-import io.baseui.icons.rounded.Close
-import io.baseui.icons.roundedfilled.Check_circle
-import io.baseui.icons.roundedfilled.Error
-import io.baseui.icons.roundedfilled.Info
-import io.baseui.icons.roundedfilled.Warning
+import io.baseui.icons.outlined.Chevron_right
+import io.baseui.icons.outlined.Close
+import io.baseui.icons.filled.Check_circle
+import io.baseui.icons.filled.Error
+import io.baseui.icons.filled.Info
+import io.baseui.icons.filled.Warning
 import io.baseui.foundation.Announcement
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.roomyLines
@@ -190,7 +190,7 @@ public fun Banner(
     } else {
         ButtonColors(buttonFill, buttonInk, buttonInk, buttonFill, inverseOverlay = high && status != Status.Warning)
     }
-    val shape = if (nested) BaseRadius.medium else BaseRadius.large
+    val shape = if (nested) BaseRadius.radius12 else BaseRadius.radius16
 
     Announcement(listOfNotNull(title, message).joinToString().ifEmpty { null }, atOnce = false)
     ProvideContentStyle(ink, BaseTheme.typography.paragraphMedium) {
@@ -231,7 +231,7 @@ public fun Banner(
             }
             when {
                 trailing != null -> Box(Modifier.size(48.dp), Alignment.Center) { trailing() }
-                onDismiss != null -> IconTarget(BaseIcons.Rounded.Close, dismissLabel, onDismiss, tint = ink)
+                onDismiss != null -> IconTarget(BaseIcons.Outlined.Close, dismissLabel, onDismiss, tint = ink)
 
                 actionText != null && !actionBelow -> BannerButton(actionText, colors, onAction, Modifier.padding(end = 16.dp))
             }
@@ -260,10 +260,10 @@ private fun BannerButton(text: String, colors: ButtonColors, onClick: () -> Unit
 @Composable
 internal fun StatusGlyph(status: Status, tint: Color) {
     when (status) {
-        Status.Positive -> Icon(BaseIcons.RoundedFilled.Check_circle, contentDescription = null, size = 24.dp, tint = tint)
-        Status.Negative -> Icon(BaseIcons.RoundedFilled.Error, contentDescription = null, size = 24.dp, tint = tint)
-        Status.Information -> Icon(BaseIcons.RoundedFilled.Info, contentDescription = null, size = 24.dp, tint = tint)
-        Status.Warning -> Icon(BaseIcons.RoundedFilled.Warning, contentDescription = null, size = 24.dp, tint = tint)
+        Status.Positive -> Icon(BaseIcons.Filled.Check_circle, contentDescription = null, size = 24.dp, tint = tint)
+        Status.Negative -> Icon(BaseIcons.Filled.Error, contentDescription = null, size = 24.dp, tint = tint)
+        Status.Information -> Icon(BaseIcons.Filled.Info, contentDescription = null, size = 24.dp, tint = tint)
+        Status.Warning -> Icon(BaseIcons.Filled.Warning, contentDescription = null, size = 24.dp, tint = tint)
     }
 }
 
@@ -335,7 +335,7 @@ public fun SystemBanner(
                     style = BaseTheme.typography.labelSmall,
                 )
                 if (onClick != null && onDismiss == null) {
-                    Box(Modifier.width(64.dp), Alignment.Center) { Icon(BaseIcons.Rounded.Chevron_right, null, Modifier, 16.dp, ink) }
+                    Box(Modifier.width(64.dp), Alignment.Center) { Icon(BaseIcons.Outlined.Chevron_right, null, Modifier, 16.dp, ink) }
                 } else if (onDismiss == null) {
                     Spacer(Modifier.width(16.dp))
                 }
@@ -344,7 +344,7 @@ public fun SystemBanner(
                 Box(
                     Modifier.size(64.dp, 48.dp).baseClickable(null, role = Role.Button, inverse = status != Status.Warning, onClick = onDismiss),
                     Alignment.Center,
-                ) { Icon(BaseIcons.Rounded.Close, dismissLabel, Modifier, 16.dp, ink) }
+                ) { Icon(BaseIcons.Outlined.Close, dismissLabel, Modifier, 16.dp, ink) }
             }
         }
     }

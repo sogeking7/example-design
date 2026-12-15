@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Home
+import io.baseui.icons.outlined.Home
 import io.baseui.components.*
 import io.baseui.foundation.isApplePlatform
 import io.baseui.theme.BaseLightColors
@@ -79,7 +79,7 @@ class MenuVariantsTest {
             runComposeUiTest {
                 show {
                     OpenMenu(size) {
-                        Item("Home", {}, Modifier.testTag("row"), leading = { Icon(BaseIcons.Rounded.Home, null, Modifier.testTag("icon")) })
+                        Item("Home", {}, Modifier.testTag("row"), leading = { Icon(BaseIcons.Outlined.Home, null, Modifier.testTag("icon")) })
                         Header("Saved", Modifier.testTag("header"))
                         Paragraph("Text", Modifier.testTag("paragraph"))
                         Divider(Modifier.testTag("divider"))

@@ -25,11 +25,11 @@ fun MapOverlay(onRecenter: () -> Unit, onSafety: () -> Unit, modifier: Modifier 
             kind = ButtonKind.Secondary,
             size = ButtonSize.Small,
             shape = ButtonShape.Rounded,
-            leading = { Icon(BaseIcons.Rounded.Shield, contentDescription = null) },
+            leading = { Icon(BaseIcons.Outlined.Shield, contentDescription = null) },
             backgroundSafe = true,
         )
         IconButton(
-            icon = BaseIcons.Rounded.My_location,
+            icon = BaseIcons.Outlined.My_location,
             contentDescription = "Show my location",
             onClick = onRecenter,
             backgroundSafe = true,
@@ -42,8 +42,8 @@ fun MapCallout(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         modifier = modifier
-            .baseShadow(BaseElevation.ShallowBelow, BaseRadius.medium)
-            .clip(BaseRadius.medium)
+            .baseShadow(BaseElevation.ShallowBelow, BaseRadius.radius12)
+            .clip(BaseRadius.radius12)
             .background(BaseTheme.colors.backgroundPrimary)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         style = BaseTheme.typography.labelSmall,

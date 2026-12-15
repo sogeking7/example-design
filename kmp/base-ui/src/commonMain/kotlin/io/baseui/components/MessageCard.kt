@@ -38,8 +38,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Arrow_forward
-import io.baseui.icons.rounded.Close
+import io.baseui.icons.outlined.Arrow_forward
+import io.baseui.icons.outlined.Close
 import io.baseui.foundation.BaseIndication
 import io.baseui.foundation.focusRing
 import io.baseui.foundation.isApplePlatform
@@ -94,13 +94,14 @@ public fun MessageCard(
     val dark = color.luminance() < 0.3f
     val white = color == c.backgroundAlwaysLight
     val ink = if (dark) c.contentOnColor else c.contentOnColorInverse
-    val shape = BaseRadius.large
+    val shape = BaseRadius.radius16
     val source = remember { MutableInteractionSource() }
     val loadingText = BaseTheme.strings.loading
     // These follow the fill, which does not change with the theme.
     val blocks = if (dark) BaseDarkColors else BaseLightColors
-    val overlay = if (dark) Color.White else Color.Black
-    val indication = BaseIndication(overlay.copy(alpha = if (dark) 0.1f else 0.04f), overlay.copy(alpha = if (dark) 0.2f else 0.08f))
+    val indication = with(BaseLightColors) {
+        if (dark) BaseIndication(hoverOverlayInverseAlpha, pressedOverlayInverseAlpha) else BaseIndication(hoverOverlayAlpha, pressedOverlayAlpha)
+    }
     val trailingArtwork = artwork != null && artworkPlacement == MessageCardArtwork.Trailing
     val textEnd = if (trailingArtwork) 8.dp else 16.dp
     val text = @Composable { textModifier: Modifier ->
@@ -108,13 +109,13 @@ public fun MessageCard(
             if (loading) {
                 CompositionLocalProvider(LocalBaseColors provides blocks) {
                     // As high as the card with its content, so that nothing jumps.
-                    Placeholder(Modifier.fillMaxWidth().height(28.dp), BaseRadius.small)
-                    if (description != null) Placeholder(Modifier.padding(top = 4.dp).fillMaxWidth().height(40.dp), BaseRadius.small)
+                    Placeholder(Modifier.fillMaxWidth().height(28.dp), BaseRadius.radius8)
+                    if (description != null) Placeholder(Modifier.padding(top = 4.dp).fillMaxWidth().height(40.dp), BaseRadius.radius8)
                     if (buttonText != null) {
                         // The picture of the loading card draws the block of the pill button square.
                         Placeholder(
                             if (tertiaryButton) Modifier.padding(top = 14.dp, bottom = 10.dp).size(53.dp, 16.dp) else Modifier.padding(top = 12.dp).size(60.dp, 36.dp),
-                            if (tertiaryButton) BaseRadius.small else BaseRadius.none,
+                            if (tertiaryButton) BaseRadius.radius8 else BaseRadius.none,
                         )
                     }
                 }
@@ -144,7 +145,7 @@ public fun MessageCard(
                         maxLines = roomyLines(),
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (tertiaryButton) Icon(BaseIcons.Rounded.Arrow_forward, null, size = ButtonSize.Small.artwork, tint = buttonInk)
+                    if (tertiaryButton) Icon(BaseIcons.Outlined.Arrow_forward, null, size = ButtonSize.Small.artwork, tint = buttonInk)
                 }
             }
         }
@@ -208,7 +209,7 @@ public fun MessageCard(
                     .clip(CircleShape)
                     .background(scrim),
                 contentAlignment = Alignment.Center,
-            ) { Icon(BaseIcons.Rounded.Close, dismissLabel, size = 16.dp, tint = ink) }
+            ) { Icon(BaseIcons.Outlined.Close, dismissLabel, size = 16.dp, tint = ink) }
         }
     }
 }

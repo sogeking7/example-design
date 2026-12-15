@@ -2,7 +2,6 @@ package io.baseui.components
 
 import io.baseui.foundation.withClickSound
 import io.baseui.foundation.singleTouch
-import io.baseui.theme.telegramPalette
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
 import io.baseui.theme.BaseMotionSpecs
@@ -68,7 +67,7 @@ public fun Link(
     val pressed by interactionSource.collectIsShownPressedAsState()
     val color = when {
         !enabled -> colors.contentStateDisabled
-        hovered || visited -> colors.contentSecondary
+        hovered || pressed || visited -> colors.contentSecondary
         else -> colors.contentPrimary
     }
     val style = with(BaseTheme.typography) {
@@ -81,8 +80,8 @@ public fun Link(
     Text(
         text = text,
         modifier = modifier
-            .focusRing(interactionSource, BaseRadius.small, 2.dp)
-            .linkPress(interactionSource, telegramPalette.linkSelection)
+            .focusRing(interactionSource, BaseRadius.radius8, 2.dp)
+            .linkPress(interactionSource, colors.pressedOverlayAlpha)
             .singleTouch().clickable(interactionSource, null, enabled, onClick = withClickSound(onClick)),
         color = color,
         style = style.copy(textDecoration = TextDecoration.Underline, hyphens = Hyphens.Auto),
@@ -90,8 +89,8 @@ public fun Link(
 }
 
 /**
- * Telegram's link press: a rounded box of its link selection color (`windowBackgroundWhiteLinkSelection`) grows from the touch over the text in 180, and when the
- * finger lifts it stays 75 more, then fades in 100. Drawn: the text does not change.
+ * Telegram's link press: a rounded box of Base's pressed layer grows from the touch over the text in 180, and when the
+ * finger lifts it stays 75 more, then fades in 100.
  */
 @Composable
 private fun Modifier.linkPress(source: MutableInteractionSource, selection: Color): Modifier {
@@ -123,7 +122,7 @@ private fun Modifier.linkPress(source: MutableInteractionSource, selection: Colo
         val pad = 2.5.dp.toPx()
         val corner = CornerRadius(4.dp.toPx())
         val box = Rect(-pad, 0f, size.width + pad, size.height)
-        // Telegram's two layers of its link selection color: the whole box at 0.2, in within the first fifth of the press,
+        // Telegram's two layers: the whole box at 0.2, in within the first fifth of the press,
         // and the ripple at 0.8, a circle from the touch that covers the box at the end of the press.
         val g = grow.value
         val whole = selection.copy(alpha = selection.alpha * 0.2f * minOf(1f, g * 5f) * a)
@@ -144,13 +143,11 @@ private fun Modifier.linkPress(source: MutableInteractionSource, selection: Colo
 @Composable
 public fun linkStyles(): TextLinkStyles {
     val colors = BaseTheme.colors
-    val selection = telegramPalette.linkSelection
-    return remember(colors, selection) {
+    return remember(colors) {
         TextLinkStyles(
             style = SpanStyle(color = colors.contentPrimary, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline),
             hoveredStyle = SpanStyle(color = colors.contentSecondary),
-            // Telegram keeps the link's color while pressed and draws its link selection color behind.
-            pressedStyle = SpanStyle(background = selection),
+            pressedStyle = SpanStyle(color = colors.contentSecondary, background = colors.pressedOverlayAlpha),
         )
     }
 }

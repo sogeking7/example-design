@@ -15,10 +15,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Arrow_back
-import io.baseui.icons.rounded.Calendar_today
-import io.baseui.icons.rounded.Close
-import io.baseui.icons.rounded.Restaurant
+import io.baseui.icons.outlined.Arrow_back
+import io.baseui.icons.outlined.Calendar_today
+import io.baseui.icons.outlined.Close
+import io.baseui.icons.outlined.Restaurant
 import io.baseui.components.*
 import io.baseui.foundation.*
 import io.baseui.theme.*
@@ -64,7 +64,7 @@ internal val surfaceDemos = listOf(
         VariantGroup("Line items") {
             Example("Eyebrow, heading, currency, paragraph, progress bar") {
                 Card {
-                    CardHeader("Weekly earnings", eyebrow = "This week", eyebrowIcon = BaseIcons.Rounded.Calendar_today)
+                    CardHeader("Weekly earnings", eyebrow = "This week", eyebrowIcon = BaseIcons.Outlined.Calendar_today)
                     CardBody {
                         CardAmount("$1,234.50")
                         Text("6 more trips to reach your goal", Modifier.padding(top = 12.dp))
@@ -83,7 +83,7 @@ internal val surfaceDemos = listOf(
                     items.forEachIndexed { index, (name, price) ->
                         ListItem(
                             name, size = ListItemSize.Compact, divider = index < items.lastIndex,
-                            leading = { Icon(BaseIcons.Rounded.Restaurant, null) }, trailing = { ListItemTrailingText(price) },
+                            leading = { Icon(BaseIcons.Outlined.Restaurant, null) }, trailing = { ListItemTrailingText(price) },
                         )
                     }
                 }
@@ -287,7 +287,7 @@ private fun LayoutCard(layout: CardLayout, feed: Boolean = false) {
         Card(
             onClick = {},
             bordered = false,
-            shape = if (feed) BaseRadius.none else BaseRadius.large,
+            shape = if (feed) BaseRadius.none else BaseRadius.radius16,
             contentColor = BaseTheme.colors.contentOnColor,
             background = { Box(Modifier.background(BaseTheme.colors.backgroundAlwaysDark)) },
         ) {
@@ -352,12 +352,12 @@ private fun HeaderSheet(variant: SheetHeaderVariant, visible: Boolean, onClose: 
             title = "Choose a ride".takeIf { variant.layout != SheetHeaderLayout.HintOnly },
             description = "Prices include taxes and fees".takeIf { variant.layout != SheetHeaderLayout.TitleOnly },
             leadingAction = if (variant.buttons) {
-                { IconButton(BaseIcons.Rounded.Arrow_back, "Back", onClose, kind = ButtonKind.Tertiary, size = size) }
+                { IconButton(BaseIcons.Outlined.Arrow_back, "Back", onClose, kind = ButtonKind.Tertiary, size = size) }
             } else {
                 null
             },
             trailingAction = if (variant.buttons) {
-                { IconButton(BaseIcons.Rounded.Close, "Close", onClose, kind = ButtonKind.Tertiary, size = size) }
+                { IconButton(BaseIcons.Outlined.Close, "Close", onClose, kind = ButtonKind.Tertiary, size = size) }
             } else {
                 null
             },
@@ -416,8 +416,8 @@ internal val foundationDemos = listOf(
         Example {
             BaseElevation.entries.forEach {
                 Box(
-                    Modifier.padding(12.dp).fillMaxWidth().baseShadow(it, BaseRadius.large)
-                        .background(BaseTheme.colors.backgroundPrimary, BaseRadius.large).padding(16.dp),
+                    Modifier.padding(12.dp).fillMaxWidth().baseShadow(it, BaseRadius.radius16)
+                        .background(BaseTheme.colors.backgroundPrimary, BaseRadius.radius16).padding(16.dp),
                 ) { Text(it.name, color = BaseTheme.colors.contentPrimary) }
             }
         }

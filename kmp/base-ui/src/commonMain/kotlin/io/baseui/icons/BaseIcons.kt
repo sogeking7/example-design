@@ -7,17 +7,25 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
 /**
- * The icons of the library: Material Symbols in the rounded style, with the line of Telegram's icons, about 1.7 dp at a
- * size of 24 (weight 340). The back and forward arrows, plus and minus have 2 dp (weight 400).
+ * The icons of the library: Material Symbols in the outlined style at weight 400: lines of 2 dp at a size of 24 with
+ * square ends, as Uber's own icons, which are not public.
  *
- * It holds the icons that the components, the catalog and the guides use. `MaterialSymbols.Rounded` has every icon, at
- * weight 400. Each icon needs its own import, for example `io.baseui.icons.rounded.Search`.
+ * It holds the icons that the components, the catalog and the guides use. `MaterialSymbols.Outlined` has every icon in the
+ * same style and weight. Each icon needs its own import, for example `io.baseui.icons.outlined.Search`.
  */
 public object BaseIcons {
     /** Outlined icons, for an item that is not selected. */
-    public object Rounded
+    public object Outlined
 
     /** Filled icons, for a selected item and inside badges. */
+    public object Filled
+
+    /** The old name of [Outlined]. */
+    @Deprecated("The icons are outlined now", ReplaceWith("BaseIcons.Outlined"))
+    public object Rounded
+
+    /** The old name of [Filled]. */
+    @Deprecated("The icons are outlined now", ReplaceWith("BaseIcons.Filled"))
     public object RoundedFilled
 }
 

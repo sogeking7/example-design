@@ -42,7 +42,7 @@ fun PlaceCard(photo: Painter, onOpen: () -> Unit) {
 fun BalanceCard(onTopUp: () -> Unit) {
     // With a button: the card takes the tap, and CardButton only shows what it does.
     Card(Modifier.padding(horizontal = 16.dp), onClick = onTopUp) {
-        CardHeader("Travel balance", eyebrow = "Updated today", eyebrowIcon = BaseIcons.Rounded.Schedule)
+        CardHeader("Travel balance", eyebrow = "Updated today", eyebrowIcon = BaseIcons.Outlined.Schedule)
         CardBody {
             CardAmount("$48.20")
             Spacer(Modifier.height(12.dp))
@@ -111,7 +111,7 @@ fun RoomPhotos(photos: List<Painter>, names: List<String>) {
             Image(
                 photos[index],
                 contentDescription = "${names[index]}, ${BaseTheme.strings.itemOf(index + 1, photos.size)}",
-                modifier = Modifier.fillMaxWidth().height(142.dp).clip(BaseRadius.medium),
+                modifier = Modifier.fillMaxWidth().height(142.dp).clip(BaseRadius.radius12),
                 contentScale = ContentScale.Crop,
             )
         }
@@ -131,7 +131,7 @@ fun SafetyCard(artwork: Painter, onOpen: () -> Unit) {
         modifier = Modifier.padding(horizontal = 16.dp),
         onClick = onOpen,
         bordered = false,
-        shape = BaseRadius.large,
+        shape = BaseRadius.radius16,
         contentColor = BaseTheme.colors.contentOnColor,
         background = { Image(artwork, contentDescription = null, contentScale = ContentScale.Crop) },
     ) {
@@ -191,9 +191,9 @@ An amount belongs between heading and paragraph. Then put the paragraph in `Card
 
 | Variant | Look | Code |
 |---|---|---|
-| Isolated | Margin of 16 left and right, corners 12, border 2 `borderOpaque`, 16 between cards | `Card(Modifier.padding(horizontal = 16.dp))` |
+| Isolated | Margin of 16 left and right, corners 16, border 2 `borderOpaque`, 16 between cards | `Card(Modifier.padding(horizontal = 16.dp))` |
 | Feed | Full width, no border, corners square, `Divider(size = DividerSize.Module)` (4 high) between cards | `Card(bordered = false)` |
-| No border, round corners | For a card on a colored or photo background | `Card(bordered = false, shape = BaseRadius.large)` |
+| No border, round corners | For a card on a colored or photo background | `Card(bordered = false, shape = BaseRadius.radius16)` |
 | Selected | Border 3 `borderSelected` | `Card(selected = true, onClick = ...)`. Pass `false`, not `null`, to the others that can be chosen |
 | Media to the edges | Media touches the card edges | `CardMedia { }`. As the last part: `Card(bottomPadding = false)` |
 | Inset media | 16 on each side of the media | `CardMedia(inset = true) { }` |
@@ -238,7 +238,7 @@ Choose isolated for a card among other components, and feed for a long scrolling
 | Part | Value |
 |---|---|
 | Padding | 16 on all sides, part of the library |
-| Corners | 12 (isolated) |
+| Corners | 16 (isolated) |
 | Eyebrow row | icon 16 in `contentPrimary`, 8, text `labelSmall` in `contentTertiary`, 8, close icon 24 at the end |
 | Eyebrow row to what follows | 8 |
 | Logo | 36 high, then 12 to the heading. `logo` sets the height |
@@ -249,12 +249,12 @@ Choose isolated for a card among other components, and feed for a long scrolling
 | Paragraph | `paragraphMedium`, `contentPrimary` |
 | Picture at the end | 56 x 56, 16 from the text, starts below the eyebrow row. In the library it starts level with the eyebrow |
 | Media to the tier above or below | 16 |
-| Corners of inset media | 12 in a feed, square in an isolated card. The library always uses 8 |
+| Corners of inset media | 12 in a feed, square in an isolated card. The library always uses 12, the step for nested containers |
 | Action on media | circle of 36, 16 from the top and end edge |
 | Video | play button in the center: circle of 56 in `backgroundSecondary`, filled play icon of 24 in `contentPrimary` |
 | Carousel | items as wide as the media minus 48, 16 before the first and between them, 16 above and below; the next item peeks in by 16 |
 | Carousel with dots | items as wide as the media minus 32, [PageControl](page-control.md) 8 below them and 8 above the edge (the library's own) |
-| Artwork background | fills the card, which takes the height of its content; corners 12 and no border when isolated |
+| Artwork background | fills the card, which takes the height of its content; corners 16 and no border when isolated |
 | Tags | 8 apart, in both directions |
 | Progress bar | 8 high, its text below |
 | Text to button | 16 |
@@ -338,7 +338,7 @@ Card(
     CardMedia {
         Box(Modifier.background(BaseTheme.colors.backgroundSecondary)) {
             IconButton(
-                icon = if (favorite) BaseIcons.RoundedFilled.Favorite else BaseIcons.Rounded.Favorite,
+                icon = if (favorite) BaseIcons.Filled.Favorite else BaseIcons.Outlined.Favorite,
                 contentDescription = action,
                 onClick = { favorite = !favorite },
                 modifier = Modifier.align(Alignment.TopEnd).padding(16.dp).clearAndSetSemantics { },

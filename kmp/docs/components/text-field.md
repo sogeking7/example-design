@@ -82,7 +82,7 @@ Row(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp), Alignment.Bottom) {
         message, { message = it }, Modifier.weight(1f), placeholder = "Write a message", singleLine = false, maxLines = 4,
         contentDescription = "Message to the courier", // there is no visible label
     )
-    IconButton(BaseIcons.RoundedFilled.Send, "Send", onClick = { message = "" }, kind = ButtonKind.Primary)
+    IconButton(BaseIcons.Filled.Send, "Send", onClick = { message = "" }, kind = ButtonKind.Primary)
 }
 ```
 
@@ -239,7 +239,7 @@ Enhancers:
 |---|---|
 | Space from the field to the screen edge | 16, add it yourself |
 | Label, field, hint | 8 apart |
-| Corner radius | 8. Search field: fully round |
+| Corner radius | 12. Search field: fully round |
 | Outline in states | 3 |
 | Hint | `paragraphSmall`, `contentTertiary`, icon 14, 4 before the text |
 | Label color | `contentPrimary` |

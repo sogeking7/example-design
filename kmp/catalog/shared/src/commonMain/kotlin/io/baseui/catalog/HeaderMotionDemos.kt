@@ -12,19 +12,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Accessibility_new
-import io.baseui.icons.rounded.Arrow_back
-import io.baseui.icons.rounded.Home
-import io.baseui.icons.rounded.Language
-import io.baseui.icons.rounded.Light_mode
-import io.baseui.icons.rounded.Lock
-import io.baseui.icons.rounded.Logout
-import io.baseui.icons.rounded.Notifications
-import io.baseui.icons.rounded.Payments
-import io.baseui.icons.rounded.Shield
-import io.baseui.icons.rounded.Smartphone
-import io.baseui.icons.rounded.Star
-import io.baseui.icons.rounded.Work
+import io.baseui.icons.outlined.Accessibility_new
+import io.baseui.icons.outlined.Arrow_back
+import io.baseui.icons.outlined.Home
+import io.baseui.icons.outlined.Language
+import io.baseui.icons.outlined.Light_mode
+import io.baseui.icons.outlined.Lock
+import io.baseui.icons.outlined.Logout
+import io.baseui.icons.outlined.Notifications
+import io.baseui.icons.outlined.Payments
+import io.baseui.icons.outlined.Shield
+import io.baseui.icons.outlined.Smartphone
+import io.baseui.icons.outlined.Star
+import io.baseui.icons.outlined.Work
 import io.baseui.components.Avatar
 import io.baseui.components.HeaderIcon
 import io.baseui.components.Icon
@@ -37,22 +37,22 @@ import io.baseui.components.rememberNavigationHeaderState
 private class Row(val icon: ImageVector, val text: String, val description: String? = null)
 
 private val places = listOf(
-    Row(BaseIcons.Rounded.Home, "Home", "Add a home address"),
-    Row(BaseIcons.Rounded.Work, "Work", "Add a work address"),
-    Row(BaseIcons.Rounded.Star, "Saved places"),
+    Row(BaseIcons.Outlined.Home, "Home", "Add a home address"),
+    Row(BaseIcons.Outlined.Work, "Work", "Add a work address"),
+    Row(BaseIcons.Outlined.Star, "Saved places"),
 )
 private val preferences = listOf(
-    Row(BaseIcons.Rounded.Shield, "Security", "Protect your account with 2-step verification"),
-    Row(BaseIcons.Rounded.Lock, "Privacy", "Manage what you share"),
-    Row(BaseIcons.Rounded.Notifications, "Notifications", "Choose how we reach you and what about"),
-    Row(BaseIcons.Rounded.Smartphone, "Simple mode"),
-    Row(BaseIcons.Rounded.Light_mode, "Appearance", "Light"),
-    Row(BaseIcons.Rounded.Accessibility_new, "Accessibility", "Manage your accessibility settings"),
-    Row(BaseIcons.Rounded.Language, "Language", "English"),
+    Row(BaseIcons.Outlined.Shield, "Security", "Protect your account with 2-step verification"),
+    Row(BaseIcons.Outlined.Lock, "Privacy", "Manage what you share"),
+    Row(BaseIcons.Outlined.Notifications, "Notifications", "Choose how we reach you and what about"),
+    Row(BaseIcons.Outlined.Smartphone, "Simple mode"),
+    Row(BaseIcons.Outlined.Light_mode, "Appearance", "Light"),
+    Row(BaseIcons.Outlined.Accessibility_new, "Accessibility", "Manage your accessibility settings"),
+    Row(BaseIcons.Outlined.Language, "Language", "English"),
 )
 private val trips = listOf(
-    Row(BaseIcons.Rounded.Payments, "Tip automatically", "Set an amount to add to every trip"),
-    Row(BaseIcons.Rounded.Logout, "Sign out"),
+    Row(BaseIcons.Outlined.Payments, "Tip automatically", "Set an amount to add to every trip"),
+    Row(BaseIcons.Outlined.Logout, "Sign out"),
 )
 
 /**
@@ -65,7 +65,7 @@ internal val headerMotionDemos = listOf(
         val back = LocalDemoBack.current
         val header = rememberNavigationHeaderState()
         Column(Modifier.fillMaxSize().nestedScroll(header.connection)) {
-            NavigationHeader("Settings", state = header, navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", back) })
+            NavigationHeader("Settings", state = header, navigation = { HeaderIcon(BaseIcons.Outlined.Arrow_back, "Back", back) })
             LazyColumn(contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
                 item {
                     ListItem(

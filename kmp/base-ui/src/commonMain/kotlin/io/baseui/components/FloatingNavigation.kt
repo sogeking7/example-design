@@ -1,11 +1,9 @@
 package io.baseui.components
 
-import androidx.compose.ui.graphics.luminance
+import io.baseui.theme.baseShadow
+import io.baseui.theme.BaseElevation
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.draw.dropShadow
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.core.Animatable
@@ -142,7 +140,6 @@ public fun FloatingNavigation(
         NativeFloatingNavigation(items, selected, onSelect, onReselect, modifier, windowInsets)
         return
     }
-    val dark = BaseTheme.colors.backgroundPrimary.luminance() < 0.5f
     // While a finger drags the pages, Telegram's tabs follow it: each one is as picked as its page is in view, and the
     // tab whose page is nearest takes the picked label.
     val gesture = pagePosition?.invoke() ?: Float.NaN
@@ -204,12 +201,9 @@ public fun FloatingNavigation(
                         scaleY = s
                         transformOrigin = pivot
                     }
-                    // Telegram's main tabs glass: a shadow of 2.667 blur, 0.85 down, black at 0x20 (a faint white glow at
-                    // 0x04 in a dark theme). Its 0.4 rim is too faint without Telegram's frosted glass, so the border is an
-                    // even 1 instead.
-                    .dropShadow(CircleShape, Shadow(radius = 2.667.dp, color = if (dark) TabBarShadowDark else TabBarShadowLight, offset = DpOffset(0.dp, 0.85.dp)))
+                    .baseShadow(BaseElevation.ShallowBelow, CircleShape)
                     .background(c.backgroundPrimary, CircleShape)
-                    .border(1.dp, c.contentPrimary.copy(alpha = TabBarBorderAlpha), CircleShape)
+                    .border(1.dp, c.borderTransparent, CircleShape)
                     .padding(inset)
                     .drawWithContent {
                         if (barPill) {
@@ -217,7 +211,7 @@ public fun FloatingNavigation(
                             val x = pillCenter.value + pillOffset.value
                             val w = widthAt(x, centers, widths.tabs)
                             drawRoundRect(
-                                c.contentPrimary.copy(alpha = BaseMotionSpecs.TabPillAlpha),
+                                c.backgroundTertiary,
                                 Offset(x - w / 2f, 0f),
                                 Size(w, size.height),
                                 CornerRadius(size.height / 2f),
@@ -352,10 +346,11 @@ private fun FloatingTab(
                     val w = size.width * s
                     val h = size.height * s
                     drawRoundRect(
-                        c.contentPrimary.copy(alpha = BaseMotionSpecs.TabPillAlpha * alpha),
+                        c.backgroundTertiary,
                         Offset((size.width - w) / 2f, (size.height - h) / 2f),
                         Size(w, h),
                         CornerRadius(minOf(w, h) / 2f),
+                        alpha = alpha,
                     )
                 }
             }
@@ -532,13 +527,6 @@ private fun blendSrgb(from: Color, to: Color, fraction: Float): Color {
         alpha = from.alpha + (to.alpha - from.alpha) * f,
     )
 }
-
-// The library's own: borderTransparent, at 8%, is lost on a gray page.
-private const val TabBarBorderAlpha = 0.16f
-
-// Telegram's BlurredBackgroundProviderImpl.mainTabs, light and dark.
-private val TabBarShadowLight = Color(0x20000000)
-private val TabBarShadowDark = Color(0x04FFFFFF)
 
 // Telegram's BlurredBackgroundWithFadeDrawable as MainTabsActivity sets it: 0, 0x60, 0xB0 and 0xE8 of 285, evenly spaced.
 private val TabBarFadeHeight = 60.dp

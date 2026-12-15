@@ -54,7 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Arrow_forward
+import io.baseui.icons.outlined.Arrow_forward
 import io.baseui.foundation.BaseHaptic
 import io.baseui.foundation.rememberBaseHaptics
 import io.baseui.foundation.focusRing
@@ -120,7 +120,7 @@ public fun SlidingButton(
     val haptics = rememberBaseHaptics()
     val loadingText = BaseTheme.strings.loading
     val c = BaseTheme.colors
-    val shape = BaseRadius.medium
+    val shape = BaseRadius.radius12
     val primary = color == SlidingButtonColor.Primary
     val fill = when (color) {
         SlidingButtonColor.Primary -> c.backgroundInversePrimary
@@ -299,7 +299,7 @@ public fun SlidingButton(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = BaseIcons.Rounded.Arrow_forward,
+                        imageVector = BaseIcons.Outlined.Arrow_forward,
                         contentDescription = null,
                         modifier = Modifier.offset(x = if (done) (-4).dp else 0.dp),
                         size = BaseSizing.scale800,

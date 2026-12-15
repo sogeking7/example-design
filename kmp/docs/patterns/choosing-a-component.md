@@ -173,7 +173,7 @@ val trips = listOf(listOf("Airport", "Central station"), listOf("Harbor"))
 Column {
     NavigationHeader(
         title = "Activity",
-        navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onClick = { /* go back */ }) },
+        navigation = { HeaderIcon(BaseIcons.Outlined.Arrow_back, "Back", onClick = { /* go back */ }) },
     )
     Tabs(listOf(Tab("Upcoming"), Tab("Past")), selected = period, onSelect = { period = it })
     trips[period].forEach { place ->

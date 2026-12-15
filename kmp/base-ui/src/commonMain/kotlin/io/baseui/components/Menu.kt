@@ -70,8 +70,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Chevron_right
-import io.baseui.icons.rounded.Drag_handle
+import io.baseui.icons.outlined.Chevron_right
+import io.baseui.icons.outlined.Drag_handle
 import io.baseui.foundation.AnchoredPopup
 import io.baseui.foundation.LocalStateSpoken
 import io.baseui.foundation.PopupSide
@@ -197,7 +197,7 @@ public class MenuScope internal constructor(
                         Box(
                             modifier = Modifier.then(if (enabled) drag.handle else Modifier).height(height).padding(start = 16.dp),
                             contentAlignment = Alignment.Center,
-                        ) { Icon(BaseIcons.Rounded.Drag_handle, null) }
+                        ) { Icon(BaseIcons.Outlined.Drag_handle, null) }
                     }
                     // Figma draws the box as large as an icon of the size: 16, 20 or 24.
                     if (state != null && !switch) TriStateCheckbox(state, onClick = null, Modifier.scaled(size.icon / 24.dp), enabled = enabled)
@@ -215,7 +215,7 @@ public class MenuScope internal constructor(
                     if (trailingText != null) Text(trailingText, color = if (enabled) c.contentTertiary else c.contentStateDisabled)
                     trailing?.invoke()
                     if (checked != null && switch) MenuSwitch(checked, enabled, size.height)
-                    if (submenu) Icon(BaseIcons.Rounded.Chevron_right, null, tint = if (enabled) c.contentTertiary else c.contentStateDisabled)
+                    if (submenu) Icon(BaseIcons.Outlined.Chevron_right, null, tint = if (enabled) c.contentTertiary else c.contentStateDisabled)
                 }
             }
         }
@@ -348,7 +348,7 @@ public class MenuScope internal constructor(
     @Composable
     public fun NoResults(title: String, modifier: Modifier = Modifier, text: String? = null) {
         Column(modifier.fillMaxWidth().padding(36.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
-            Text(title, color = BaseTheme.colors.contentPrimary, style = BaseTheme.typography.headingXSmall, textAlign = TextAlign.Center)
+            Heading(title, color = BaseTheme.colors.contentPrimary, style = BaseTheme.typography.headingXSmall, textAlign = TextAlign.Center)
             if (text != null) Text(text, color = BaseTheme.colors.contentPrimary, style = BaseTheme.typography.paragraphMedium, textAlign = TextAlign.Center)
         }
     }
@@ -480,7 +480,7 @@ private class MenuDrag {
  * Menu(
  *     expanded = open,
  *     onDismissRequest = { open = false },
- *     anchor = { IconButton(BaseIcons.Rounded.More_horiz, "More options", { open = true }) },
+ *     anchor = { IconButton(BaseIcons.Outlined.More_horiz, "More options", { open = true }) },
  * ) {
  *     Item("Edit", ::edit)
  *     Item("Delete", ::delete, destructive = true)
@@ -527,7 +527,7 @@ internal fun MenuPopup(
         onDismissRequest = onDismissRequest,
         side = side,
         gap = gap,
-        shape = BaseRadius.large,
+        shape = BaseRadius.radius16,
         elevation = BaseElevation.ShallowBelow,
         alignStart = true,
         matchAnchorWidth = matchAnchorWidth,
@@ -553,7 +553,7 @@ private class MenuBox {
 
 private val LocalMenuBox = staticCompositionLocalOf<MenuBox?> { null }
 
-/** Wraps the options of a popup with the corners of [BaseRadius.large]. */
+/** Wraps the options of a popup with the corners of [BaseRadius.radius16]. */
 @Composable
 internal fun MenuEdges(content: @Composable () -> Unit) {
     val box = remember { MenuBox() }
@@ -564,7 +564,7 @@ internal fun MenuEdges(content: @Composable () -> Unit) {
 
 /**
  * The outline of the picked option: 3 inside its edge, with square corners as in Figma. Where the option touches the top or the
- * bottom of its menu, the outline takes the 12 of the menu's corners, so that they do not cut it.
+ * bottom of its menu, the outline takes the 16 of the menu's corners, so that they do not cut it.
  */
 @Composable
 private fun Modifier.pickedOutline(color: Color): Modifier {
@@ -579,7 +579,7 @@ private fun Modifier.pickedOutline(color: Color): Modifier {
         val me = own.value
         if (outer != null && me != null && outer.isAttached && me.isAttached) {
             val bounds = outer.localBoundingBoxOf(me, clipBounds = false)
-            val radius = BaseSizing.scale500.toPx()
+            val radius = 16.dp.toPx()
             if (abs(bounds.top) < 1f) top = radius
             if (abs(bounds.bottom - outer.size.height) < 1f) bottom = radius
         }

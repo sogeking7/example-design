@@ -9,10 +9,10 @@ import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.*
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Add
-import io.baseui.icons.rounded.Arrow_forward
-import io.baseui.icons.rounded.Favorite
-import io.baseui.icons.rounded.Filter_list
+import io.baseui.icons.outlined.Add
+import io.baseui.icons.outlined.Arrow_forward
+import io.baseui.icons.outlined.Favorite
+import io.baseui.icons.outlined.Filter_list
 import io.baseui.components.*
 import io.baseui.foundation.*
 import io.baseui.theme.*
@@ -40,9 +40,9 @@ internal val actionDemos = listOf(
         VariantGroup("Layout") {
             Example {
                 Flow {
-                    Button("Labeled", {}, leading = { Icon(BaseIcons.Rounded.Favorite, null) })
+                    Button("Labeled", {}, leading = { Icon(BaseIcons.Outlined.Favorite, null) })
                     Button("Label only", {})
-                    Variant("Icon only") { IconButton(BaseIcons.Rounded.Favorite, "Save as favorite", {}) }
+                    Variant("Icon only") { IconButton(BaseIcons.Outlined.Favorite, "Save as favorite", {}) }
                 }
             }
         }
@@ -65,12 +65,12 @@ internal val actionDemos = listOf(
             }
             Example("With icons") {
                 Flow {
-                    Button("Filter", {}, kind = ButtonKind.Secondary, leading = { Icon(BaseIcons.Rounded.Filter_list, null) })
-                    Button("Next", {}, trailing = { Icon(BaseIcons.Rounded.Arrow_forward, null) }, kind = ButtonKind.Primary)
+                    Button("Filter", {}, kind = ButtonKind.Secondary, leading = { Icon(BaseIcons.Outlined.Filter_list, null) })
+                    Button("Next", {}, trailing = { Icon(BaseIcons.Outlined.Arrow_forward, null) }, kind = ButtonKind.Primary)
                 }
             }
             Example("Icon only, primary") {
-                IconButton(BaseIcons.Rounded.Add, "Add", {}, kind = ButtonKind.Primary, shape = ButtonShape.Rectangular)
+                IconButton(BaseIcons.Outlined.Add, "Add", {}, kind = ButtonKind.Primary, shape = ButtonShape.Rectangular)
             }
         }
     },
@@ -107,8 +107,8 @@ internal val actionDemos = listOf(
             Example("Icons and a disabled option") {
                 ButtonGroup(
                     listOf(
-                        ButtonGroupItem("Filters", iconOnly = BaseIcons.Rounded.Filter_list),
-                        ButtonGroupItem("Next", trailing = { Icon(BaseIcons.Rounded.Arrow_forward, null) }),
+                        ButtonGroupItem("Filters", iconOnly = BaseIcons.Outlined.Filter_list),
+                        ButtonGroupItem("Next", trailing = { Icon(BaseIcons.Outlined.Arrow_forward, null) }),
                         ButtonGroupItem("Sold out", enabled = false),
                     ),
                     one, { one = setOf(it) },
@@ -215,7 +215,7 @@ private fun IconButtons(title: String, kind: ButtonKind, shape: ButtonShape) {
                     Variant(state.name) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             IconButton(
-                                BaseIcons.Rounded.Favorite, "Save as favorite", {},
+                                BaseIcons.Outlined.Favorite, "Save as favorite", {},
                                 kind = kind, shape = shape,
                                 enabled = state != ButtonState.Disabled,
                                 loading = state == ButtonState.Loading,
@@ -239,7 +239,7 @@ private fun IconButtons(title: String, kind: ButtonKind, shape: ButtonShape) {
         Example("Size") {
             Flow {
                 ButtonSize.entries.forEach {
-                    Variant(it.name) { IconButton(BaseIcons.Rounded.Favorite, "Save as favorite", {}, kind = kind, size = it, shape = shape) }
+                    Variant(it.name) { IconButton(BaseIcons.Outlined.Favorite, "Save as favorite", {}, kind = kind, size = it, shape = shape) }
                 }
             }
         }

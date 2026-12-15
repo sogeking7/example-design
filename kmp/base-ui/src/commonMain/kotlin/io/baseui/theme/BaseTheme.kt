@@ -28,7 +28,7 @@ internal val LocalBasePrimitives: ProvidableCompositionLocal<BasePrimitives> =
 internal val LocalBaseTypography: ProvidableCompositionLocal<BaseTypography> = staticCompositionLocalOf { baseTypography() }
 
 /** Color that [io.baseui.components.Text] and [io.baseui.components.Icon] use unless told otherwise. */
-public val LocalContentColor: ProvidableCompositionLocal<Color> = compositionLocalOf { Color.Black }
+public val LocalContentColor: ProvidableCompositionLocal<Color> = compositionLocalOf { BaseLightColors.contentPrimary }
 
 /** Style that [io.baseui.components.Text] uses unless told otherwise. */
 public val LocalTextStyle: ProvidableCompositionLocal<TextStyle> = compositionLocalOf { TextStyle.Default }

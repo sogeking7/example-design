@@ -56,11 +56,11 @@ Button(
     kind = ButtonKind.Secondary,
     size = ButtonSize.Small,
     shape = ButtonShape.Rounded,
-    trailing = { Icon(BaseIcons.Rounded.Keyboard_arrow_down, contentDescription = null) },
+    trailing = { Icon(BaseIcons.Outlined.Keyboard_arrow_down, contentDescription = null) },
 )
 
 // Artwork only. Name the action, not the picture.
-IconButton(BaseIcons.Rounded.Call, contentDescription = "Call courier", onClick = { })
+IconButton(BaseIcons.Outlined.Call, contentDescription = "Call courier", onClick = { })
 
 // Initials or a number from 1 to 9 in a circle.
 IconButton(text = "DK", contentDescription = "Profile of Dana K.", onClick = { })
@@ -193,7 +193,7 @@ The text of an `IconButton` is centered. Its styles come from the "Label only" s
 |---|---|
 | Space between label and artwork | 8, on both sides and in every size |
 | Space above and below the label | 6, the library's own: Base gives none. It sets the height of a label on two lines |
-| Corner radius | 8 (`Rectangular`), full (`Rounded`) |
+| Corner radius | 12 (`Rectangular`), full (`Rounded`) |
 | Touch target | 48 x 48 at least, also around `Small` and `XSmall` |
 | Shadow with `backgroundSafe` | 0 4 16, black 12%, in the light theme only. Optional |
 

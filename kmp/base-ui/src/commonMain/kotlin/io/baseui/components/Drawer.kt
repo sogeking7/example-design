@@ -48,7 +48,7 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Close
+import io.baseui.icons.outlined.Close
 import io.baseui.foundation.BaseHaptic
 import io.baseui.foundation.ModalHost
 import io.baseui.foundation.rememberBaseHaptics
@@ -156,7 +156,7 @@ public fun Drawer(
                 Column(Modifier.padding(32.dp).fillMaxWidth().verticalScroll(rememberScrollState()), content = content)
                 if (closeLabel != null) {
                     IconButton(
-                        icon = BaseIcons.Rounded.Close,
+                        icon = BaseIcons.Outlined.Close,
                         contentDescription = closeLabel,
                         onClick = onDismissRequest,
                         // 8 away from the corner, as the actions of a NavigationHeader: a pressed layer that touches the edge

@@ -271,7 +271,7 @@ dialog scrolls, the heading stays at the top beside the X, so the library keeps 
 
 | Part | Value, light and dark |
 |---|---|
-| Corners, shadow | 16, `BaseElevation.ShallowBelow` |
+| Corners, shadow | 32, `BaseElevation.ShallowBelow` |
 | Surface | `backgroundPrimary` |
 | Heading | `headingMedium` (28/36), `contentPrimary`, cut after 2 lines. `titleMaxLines` changes that |
 | Body | `paragraphLarge` (18/28), `contentPrimary` |

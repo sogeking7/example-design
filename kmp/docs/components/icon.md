@@ -22,11 +22,11 @@ Source: the icon pages of the site are not public. See [Icons](../foundations/ic
 
 ```kotlin
 // Takes the color around it and a size of 24.
-Icon(BaseIcons.Rounded.Schedule, contentDescription = null)
+Icon(BaseIcons.Outlined.Schedule, contentDescription = null)
 
 // Own size and color, and a name because no text says the same.
 Icon(
-    imageVector = BaseIcons.RoundedFilled.Verified,
+    imageVector = BaseIcons.Filled.Verified,
     contentDescription = "Verified driver",
     size = 16.dp,
     tint = BaseTheme.colors.contentAccent,
@@ -47,8 +47,8 @@ The icons come with the library, see [Find an icon](../foundations/icons.md). Im
 
 ```kotlin no-check
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Schedule
-import io.baseui.icons.roundedfilled.Verified
+import io.baseui.icons.outlined.Schedule
+import io.baseui.icons.filled.Verified
 ```
 
 ## Parameters

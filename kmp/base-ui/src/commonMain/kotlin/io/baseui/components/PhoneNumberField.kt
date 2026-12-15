@@ -46,7 +46,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Keyboard_arrow_down
+import io.baseui.icons.outlined.Keyboard_arrow_down
 import io.baseui.foundation.AnchoredPopup
 import io.baseui.foundation.PopupSide
 import io.baseui.foundation.digits
@@ -121,10 +121,10 @@ public fun PhoneNumberField(
                     loading = false,
                     multiline = false,
                     interactionSource = source,
-                    shape = BaseRadius.medium,
+                    shape = BaseRadius.radius12,
                     modifier = Modifier
                         .fillMaxHeight()
-                        .focusRing(source, BaseRadius.medium)
+                        .focusRing(source, BaseRadius.radius12)
                         .singleTouch().clickable(source, null, enabled, role = DropdownRole) {
                             focus.clearFocus()
                             open = true
@@ -137,7 +137,7 @@ public fun PhoneNumberField(
                     leading = countryLeading?.let { { it(country) } },
                     trailing = {
                         val ink = if (!enabled) c.contentStateDisabled else if (open) c.contentPrimary else c.contentTertiary
-                        Icon(BaseIcons.Rounded.Keyboard_arrow_down, null, tint = ink)
+                        Icon(BaseIcons.Outlined.Keyboard_arrow_down, null, tint = ink)
                     },
                 ) {
                     Text(country.dialCode, color = if (enabled) c.contentPrimary else c.contentStateDisabled, style = size.text.leftToRight(), maxLines = 1, softWrap = false)
@@ -147,7 +147,7 @@ public fun PhoneNumberField(
                     onDismissRequest = { open = false },
                     side = PopupSide.Bottom,
                     gap = 8.dp,
-                    shape = BaseRadius.large,
+                    shape = BaseRadius.radius16,
                     elevation = BaseElevation.ShallowBelow,
                     alignStart = true,
                 ) {

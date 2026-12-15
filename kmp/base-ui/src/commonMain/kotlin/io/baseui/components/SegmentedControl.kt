@@ -126,7 +126,7 @@ public fun SegmentedControl(
     pagePosition: (() -> Float)? = null,
 ) {
     val c = BaseTheme.colors
-    val shape = BaseRadius.medium
+    val shape = BaseRadius.radius8
     val position = remember { Animatable(selected.toFloat()) }
     val page by rememberUpdatedState(pagePosition)
     val tile = remember(segments.size) { SegmentTile(segments.size) { page?.invoke()?.takeUnless { it.isNaN() } ?: position.value } }
@@ -138,7 +138,7 @@ public fun SegmentedControl(
     Row(
         modifier = modifier
             .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
-            .background(c.backgroundTertiary, BaseRadius.large)
+            .background(c.backgroundTertiary, BaseRadius.radius12)
             .singleTouch()
             .pointerInput(tile) {
                 pickUnderFinger(tile, TrackInset.toPx()) { index ->

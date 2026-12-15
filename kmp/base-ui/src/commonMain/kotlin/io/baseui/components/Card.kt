@@ -50,8 +50,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Close
-import io.baseui.icons.roundedfilled.Play_arrow
+import io.baseui.icons.outlined.Close
+import io.baseui.icons.filled.Play_arrow
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
 import io.baseui.foundation.roomyLines
@@ -82,7 +82,7 @@ private val LocalCarouselPosition = staticCompositionLocalOf<String?> { null }
  *   `contentOnColor`, on a dark [background]: the eyebrow then takes it too.
  * @param background artwork behind the whole card, such as an image with `ContentScale.Crop`. It fills the card, which
  *   keeps the height of its content. Screen readers skip it. Drop the border (`bordered = false`, with
- *   `shape = BaseRadius.large` when the card stands alone) unless the artwork is white.
+ *   `shape = BaseRadius.radius16` when the card stands alone) unless the artwork is white.
  */
 @Composable
 public fun Card(
@@ -90,7 +90,7 @@ public fun Card(
     onClick: (() -> Unit)? = null,
     bordered: Boolean = true,
     selected: Boolean? = null,
-    shape: Shape = if (bordered) BaseRadius.large else BaseRadius.none,
+    shape: Shape = if (bordered) BaseRadius.radius16 else BaseRadius.none,
     bottomPadding: Boolean = true,
     contentColor: Color = BaseTheme.colors.contentPrimary,
     background: (@Composable () -> Unit)? = null,
@@ -164,7 +164,7 @@ public fun CardMedia(height: Dp, modifier: Modifier = Modifier, inset: Boolean =
             .then(if (inset) Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp) else Modifier)
             .fillMaxWidth()
             .height(height)
-            .clip(if (inset) BaseRadius.medium else BaseRadius.none),
+            .clip(if (inset) BaseRadius.radius12 else BaseRadius.none),
         propagateMinConstraints = true,
     ) { content() }
 }
@@ -250,7 +250,7 @@ public fun CardVideo(
 private fun PlayButton(modifier: Modifier) {
     val c = BaseTheme.colors
     Box(modifier.size(56.dp).background(c.backgroundSecondary, CircleShape), Alignment.Center) {
-        Icon(BaseIcons.RoundedFilled.Play_arrow, null, size = 24.dp, tint = c.contentPrimary)
+        Icon(BaseIcons.Filled.Play_arrow, null, size = 24.dp, tint = c.contentPrimary)
     }
 }
 
@@ -389,7 +389,7 @@ public fun CardHeader(
                     .then(if (closeIsAction) Modifier.clearAndSetSemantics {} else Modifier)
                     .baseClickable(null, role = Role.Button, onClick = onDismiss),
                 contentAlignment = Alignment.Center,
-            ) { Icon(BaseIcons.Rounded.Close, dismissLabel, size = 24.dp, tint = ink) }
+            ) { Icon(BaseIcons.Outlined.Close, dismissLabel, size = 24.dp, tint = ink) }
         }
     }
 }

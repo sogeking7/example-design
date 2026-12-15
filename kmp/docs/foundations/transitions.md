@@ -43,7 +43,7 @@ fun TripsFlow() {
                         NavigationHeader(
                             title = "Airport",
                             navigation = {
-                                HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", { route = Route.Trips })
+                                HeaderIcon(BaseIcons.Outlined.Arrow_back, "Back", { route = Route.Trips })
                             },
                         )
                         Text("Yesterday, 9:30 AM", Modifier.padding(16.dp))

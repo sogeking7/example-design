@@ -48,8 +48,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Close
-import io.baseui.icons.rounded.Drag_handle
+import io.baseui.icons.outlined.Close
+import io.baseui.icons.outlined.Drag_handle
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.isApplePlatform
 import io.baseui.theme.BaseElevation
@@ -181,10 +181,10 @@ public fun <T> DraggableList(
                     ) { content(item) }
                     Row(Modifier.align(Alignment.CenterEnd).padding(end = 8.dp), Arrangement.spacedBy(8.dp)) {
                         if (onRemove != null) {
-                            RowButton(BaseIcons.Rounded.Close, removeLabel(itemText(item)), Modifier.baseClickable(null, role = Role.Button) { onRemove(index) })
+                            RowButton(BaseIcons.Outlined.Close, removeLabel(itemText(item)), Modifier.baseClickable(null, role = Role.Button) { onRemove(index) })
                         }
                         RowButton(
-                            icon = BaseIcons.Rounded.Drag_handle,
+                            icon = BaseIcons.Outlined.Drag_handle,
                             label = handleLabel(itemText(item)),
                             modifier = Modifier
                                 .pointerInput(id) {

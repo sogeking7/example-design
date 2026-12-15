@@ -29,7 +29,7 @@ Source: https://base.uber.com/6d2425e9f/p/63fdd3
 var hint by remember { mutableStateOf(true) }
 
 Tooltip("Compare prices for the next 24 hours", visible = hint, onDismissRequest = { hint = false }) {
-    IconButton(BaseIcons.Rounded.Calendar_today, "Choose a time", onClick = { hint = false })
+    IconButton(BaseIcons.Outlined.Calendar_today, "Choose a time", onClick = { hint = false })
 }
 ```
 
@@ -47,7 +47,7 @@ Tooltip(
     durationMillis = null,
     closeLabel = "Close",
 ) {
-    IconButton(BaseIcons.Rounded.Info, "About the waiting fee", onClick = { open = !open }, kind = ButtonKind.Tertiary)
+    IconButton(BaseIcons.Outlined.Info, "About the waiting fee", onClick = { open = !open }, kind = ButtonKind.Tertiary)
 }
 ```
 
@@ -59,7 +59,7 @@ Tooltip(
     text = "Your friends can see where you are",
     visible = tip,
     onDismissRequest = { tip = false },
-    actionIcon = BaseIcons.Rounded.Chevron_right,
+    actionIcon = BaseIcons.Outlined.Chevron_right,
     actionLabel = "Open sharing settings",
     onAction = { tip = false },
 ) {
@@ -126,7 +126,7 @@ Sides: `PopupSide.Top` (default), `Bottom`, `Start`, `End`.
 |---|---|
 | Width | at most half of the screen without its margins, about 10 letters "m". Library: that limit never drops below 160 |
 | Padding | 16 |
-| Corners | 8 |
+| Corners | 12 |
 | Pointer | 16 wide, 8 high, measured from Base's pictures, which give no number. Its tip is 4 from the element. It stays at least 16 from a corner of the tooltip (the library's own) |
 | Distance to the screen edges | at least 16 |
 | Text | `labelSmall`, `contentInversePrimary` |

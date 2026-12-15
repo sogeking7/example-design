@@ -32,7 +32,7 @@ Column {
     ListItem(
         text = "Payment methods",
         description = "Card ending in 2210",
-        leading = { Icon(BaseIcons.Rounded.Credit_card, contentDescription = null) },
+        leading = { Icon(BaseIcons.Outlined.Credit_card, contentDescription = null) },
         trailing = { ListItemChevron() },
         divider = true,
         onClick = { },
@@ -41,7 +41,7 @@ Column {
     ListItem(
         text = "Weekly summary",
         description = "Sent every Monday",
-        leading = { Icon(BaseIcons.Rounded.Mail, contentDescription = null) },
+        leading = { Icon(BaseIcons.Outlined.Mail, contentDescription = null) },
         trailing = { Switch(checked = weekly, onCheckedChange = null) },
         divider = true,
         modifier = Modifier.toggleable(weekly, role = Role.Switch) { weekly = it },
@@ -50,7 +50,7 @@ Column {
     ListItem(
         text = "Lemon soup",
         description = "Large",
-        leading = { Icon(BaseIcons.Rounded.Receipt_long, contentDescription = null) },
+        leading = { Icon(BaseIcons.Outlined.Receipt_long, contentDescription = null) },
         trailing = { ListItemTrailingText("$8.40", description = "2 items") },
     )
 }
@@ -65,8 +65,8 @@ ListItem(
     leading = { Avatar("Maya Ortiz", size = AvatarSize.Small, contentDescription = null) },
     trailing = {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconButton(BaseIcons.Rounded.Call, "Call", onClick = { }, size = ButtonSize.Small)
-            IconButton(BaseIcons.Rounded.Chat, "Message", onClick = { }, size = ButtonSize.Small)
+            IconButton(BaseIcons.Outlined.Call, "Call", onClick = { }, size = ButtonSize.Small)
+            IconButton(BaseIcons.Outlined.Chat, "Message", onClick = { }, size = ButtonSize.Small)
         }
     },
     onClick = { },
@@ -108,7 +108,7 @@ fun PlaceRow(photo: Painter, open: Boolean, onClick: () -> Unit) {
         description = "14 Harbor Street, second entrance",
         descriptionMaxLines = 2,
         enabled = open,
-        leading = { Image(photo, contentDescription = null, Modifier.size(48.dp).clip(BaseRadius.medium).dimWhenDisabled()) },
+        leading = { Image(photo, contentDescription = null, Modifier.size(48.dp).clip(BaseRadius.radius8).dimWhenDisabled()) },
         trailing = { ListItemTrailingText("3 halls", chevron = true) },
         onClick = onClick,
     )
@@ -130,7 +130,7 @@ Column {
             text = name,
             description = address,
             loading = !loaded,
-            leading = { Icon(BaseIcons.Rounded.Location_on, contentDescription = null) },
+            leading = { Icon(BaseIcons.Outlined.Location_on, contentDescription = null) },
             trailing = { ListItemTrailingText("4 min", description = "1.2 mi") },
             divider = index < rows.lastIndex,
             onClick = { },
@@ -233,7 +233,7 @@ pushes the text out.
 - Between two groups of rows: a [divider](divider.md) from edge to edge, not from the text.
 - Width on phones: the full screen, with the content 16 from the edges.
 - Width from 600: 8 grid columns. From 1136: 6 or 12 columns, or as many as the content needs.
-- Selection rows: 16 from both screen edges, corner radius 12, outline 2. They have no divider.
+- Selection rows: 16 from both screen edges, corner radius 16, outline 2. They have no divider.
 
 ## States
 
@@ -248,7 +248,7 @@ pushes the text out.
 
 - "Active" marks the one row of a set that is being viewed now: `selected = true` without `inset`.
 
-Loading follows Figma's List / Core, State=Loading. All blocks are 16 high with corners of 4:
+Loading follows Figma's List / Core, State=Loading. All blocks are 16 high with corners of 8:
 
 | Part | Placeholder |
 |---|---|
@@ -300,13 +300,13 @@ Loading follows Figma's List / Core, State=Loading. All blocks are 16 high with 
 The owner's decision of 2026-12-13, beyond Base, see [The feel of Telegram](../foundations/motion.md#the-feel-of-telegram):
 
 - `swipeAction` swipes the row toward the start to run one action, as a chat in Telegram: mute, archive, delete. It arms
-  at 45% of the width with a tick and Telegram's gray circle, and screen readers offer it by its label. Telegram's
-  colors: blue, or its red with `destructive = true`. With `leaves = true` the row slides out before the action, as
+  at 45% of the width with a tick and a gray circle, and screen readers offer it by its label. The
+  ground is `backgroundAccent`, or `backgroundNegative` with `destructive = true`. With `leaves = true` the row slides out before the action, as
   archiving; otherwise the action runs on release and the row comes back, as mute. MUST NOT hide the only way to an action in a swipe: keep it in the row's
   screen or menu too.
 - `ListItemTrailingText` rolls a changed value in, and `valueLoading` shows a breathing bar while the value loads.
-- The press shows at once, also in a scrolling list, and a scroll takes it back. It uses Telegram's list color (black
-  at 15/255, white at 13/255 in dark themes) in place of Base's 8% layer, and the action runs 64 after the finger lifts,
+- The press shows at once, also in a scrolling list, and a scroll takes it back. It uses Base's
+  `pressedOverlayAlpha`, and the action runs 64 after the finger lifts,
   so the press is seen before the screen changes.
 - `onLongClick` runs on a long press, with the phone's long-press tick, and no tap follows; screen readers offer it as
   the long-press action. `onDoubleClick` runs on a double tap; a single tap then waits until no second one can come.
@@ -315,6 +315,7 @@ The owner's decision of 2026-12-13, beyond Base, see [The feel of Telegram](../f
 - `highlighted = true` flashes the row's press for 700, as Telegram shows a row that a search or a link led to.
 - `checked` puts the row in selection, as Telegram's chats after a long press: a round check grows on the corner of the
   leading artwork. Null outside selection.
-- A row that is turned off keeps its colors and fades to half, and back, in 300, as Telegram's rows.
+- A row that is turned off fades its text and icons to `contentStateDisabled`, and back, in 300.
 - `ListItemMainSwitch` is Telegram's filled main switch row: its new color spreads from the touch in a circle, in 240.
+  `backgroundAccent` when on, the gray of `tags` when off.
 - One finger at a time: while a finger holds a row (or any element of the library), a second finger presses nothing.

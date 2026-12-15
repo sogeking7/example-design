@@ -44,13 +44,13 @@ import io.baseui.theme.BaseTheme
  * A shimmering block that stands in for content while it loads. Give it the size of the content it replaces.
  *
  * ```
- * Placeholder(Modifier.fillMaxWidth().height(142.dp), BaseRadius.large)
+ * Placeholder(Modifier.fillMaxWidth().height(142.dp), BaseRadius.radius16)
  * ```
  *
  * Put the placeholders of a screen in a [PlaceholderGroup]. Fade the content in with the `loaded` transition of [BaseTheme.transitions].
  */
 @Composable
-public fun Placeholder(modifier: Modifier = Modifier, shape: Shape = BaseRadius.medium) {
+public fun Placeholder(modifier: Modifier = Modifier, shape: Shape = BaseRadius.radius8) {
     val colors = BaseTheme.colors
     val reduced = BaseTheme.reducedMotion
     val group = LocalFlicker.current
@@ -165,7 +165,7 @@ private val LocalFlicker = staticCompositionLocalOf<Flicker?> { null }
 public fun TextPlaceholder(modifier: Modifier = Modifier, lines: Int = 2) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         repeat(lines) { line ->
-            Placeholder(Modifier.fillMaxWidth(if (lines > 1 && line == lines - 1) 0.6f else 1f).height(16.dp), BaseRadius.small)
+            Placeholder(Modifier.fillMaxWidth(if (lines > 1 && line == lines - 1) 0.6f else 1f).height(16.dp), BaseRadius.radius8)
         }
     }
 }

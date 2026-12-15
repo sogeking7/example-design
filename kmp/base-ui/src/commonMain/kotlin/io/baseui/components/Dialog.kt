@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Close
+import io.baseui.icons.outlined.Close
 import io.baseui.foundation.ModalHost
 import io.baseui.foundation.baseClickable
 import io.baseui.theme.BaseBreakpoints
@@ -164,8 +164,8 @@ public fun Dialog(
                         .padding(if (wide) 40.dp else 16.dp)
                         .graphicsLayer { translationX = shake.value.dp.toPx() }
                         .then(if (wide) Modifier.width(widest) else Modifier.fillMaxWidth())
-                        .baseShadow(BaseElevation.ShallowBelow, BaseRadius.xLarge)
-                        .clip(BaseRadius.xLarge)
+                        .baseShadow(BaseElevation.ShallowBelow, BaseRadius.radius32)
+                        .clip(BaseRadius.radius32)
                         .background(BaseTheme.colors.backgroundPrimary)
                         .pointerInput(Unit) { detectTapGestures {} }
                         .semantics {
@@ -237,7 +237,7 @@ public fun Dialog(
                                 .background(c.backgroundPrimary.copy(alpha = 0.6f))
                                 .baseClickable(null, role = Role.Button, onClick = onDismissRequest),
                             Alignment.Center,
-                        ) { Icon(BaseIcons.Rounded.Close, closeLabel, size = 20.dp, tint = c.contentPrimary) }
+                        ) { Icon(BaseIcons.Outlined.Close, closeLabel, size = 20.dp, tint = c.contentPrimary) }
                     }
                 }
             }

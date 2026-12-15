@@ -1,5 +1,6 @@
 package io.baseui.foundation
 
+import io.baseui.theme.BaseLightPrimitives
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
@@ -257,7 +258,7 @@ private fun Modifier.softEdges(): Modifier = graphicsLayer { compositingStrategy
     drawContent()
     val side = (SideBleed - PointerSize.height).toPx()
     val end = (Bleed - PointerSize.height).toPx()
-    val fade = listOf(Color.Transparent, Color.Black)
+    val fade = listOf(Color.Transparent, BaseLightPrimitives.black)
     fun strip(brush: Brush, at: Offset, size: Size) = drawRect(brush, at, size, blendMode = BlendMode.DstIn)
     strip(Brush.horizontalGradient(fade, 0f, side), Offset.Zero, Size(side, size.height))
     strip(Brush.horizontalGradient(fade, size.width, size.width - side), Offset(size.width - side, 0f), Size(side, size.height))

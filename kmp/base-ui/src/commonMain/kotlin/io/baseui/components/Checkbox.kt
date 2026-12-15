@@ -41,8 +41,8 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Check
-import io.baseui.icons.rounded.Remove
+import io.baseui.icons.outlined.Check
+import io.baseui.icons.outlined.Remove
 import io.baseui.foundation.LocalStateSpoken
 import io.baseui.foundation.baseIndication
 import io.baseui.foundation.focusRing
@@ -185,9 +185,9 @@ private fun TriStateBox(
             }
             if (bare) {
                 // Base draws the preselected check (`checkmark_small`) larger than the one in a box: it fills the icon area of 24.
-                Icon(BaseIcons.Rounded.Check, null, Modifier.requiredSize(24.dp).then(drawn), size = 24.dp, tint = strong)
+                Icon(BaseIcons.Outlined.Check, null, Modifier.requiredSize(24.dp).then(drawn), size = 24.dp, tint = strong)
             } else if (progress > 0.5f) {
-                val mark = if (state == ToggleableState.Indeterminate) BaseIcons.Rounded.Remove else BaseIcons.Rounded.Check
+                val mark = if (state == ToggleableState.Indeterminate) BaseIcons.Outlined.Remove else BaseIcons.Outlined.Check
                 Icon(mark, contentDescription = null, modifier = drawn, size = 20.dp, tint = c.contentInversePrimary)
             }
         }

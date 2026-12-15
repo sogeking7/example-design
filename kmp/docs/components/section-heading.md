@@ -38,7 +38,7 @@ SectionHeading(
 
 SectionHeading(
     text = "Filters",
-    trailing = { IconButton(BaseIcons.Rounded.Tune, "Edit filters", onClick = { }, size = ButtonSize.Small) },
+    trailing = { IconButton(BaseIcons.Outlined.Tune, "Edit filters", onClick = { }, size = ButtonSize.Small) },
 )
 
 // A note in place of a button: a label, and a paragraph next to the sub heading.
@@ -130,7 +130,7 @@ SectionHeading(
 | Focused | outline 3 `borderAccent` around the button |
 | Disabled | text and icon `contentStateDisabled`, button fill `backgroundStateDisabled` |
 
-Loading follows Figma's List heading, State=Loading. Each block has corners of 4, is as high as the font of its text, and
+Loading follows Figma's List heading, State=Loading. Each block has corners of 8, the smallest step (Figma: 4), is as high as the font of its text, and
 sits in the middle of its line:
 
 | Part | Placeholder |

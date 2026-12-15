@@ -1,7 +1,6 @@
 package io.baseui.components
 
 import io.baseui.foundation.singleTouch
-import io.baseui.foundation.telegramPress
 import io.baseui.foundation.pressBounce
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -321,7 +320,7 @@ private fun SnackbarBody(message: SnackbarMessage, onAction: () -> Unit, onLines
     val actionText = message.actionText
     Announcement(listOfNotNull(message.text, actionText).joinToString())
     val c = BaseTheme.colors
-    val shape = BaseRadius.large
+    val shape = BaseRadius.radius16
     // The snackbar page counts 600 as narrow, although the grid page starts Medium at 600.
     val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } > BaseBreakpoints.medium.minWidth
     ProvideContentStyle(c.contentInversePrimary, BaseTheme.typography.paragraphMedium) {
@@ -357,8 +356,7 @@ private fun SnackbarBody(message: SnackbarMessage, onAction: () -> Unit, onLines
                         .clip(CircleShape)
                         .singleTouch().clickable(
                             actionSource,
-                            // Telegram's press on a fill: the content's color at 10%.
-                            BaseIndication(c.hoverOverlayInverseAlpha, telegramPress(c.pressedOverlayInverseAlpha, onFill = true)),
+                            BaseIndication(c.hoverOverlayInverseAlpha, c.pressedOverlayInverseAlpha),
                             role = Role.Button,
                             onClick = onAction,
                         )

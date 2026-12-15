@@ -109,8 +109,8 @@ public enum class ButtonSize(
 
 /** Outline of a button. Keep one shape within a group. */
 public enum class ButtonShape(internal val shape: Shape) {
-    /** Corners of 8. An icon-only button is a square. */
-    Rectangular(BaseRadius.medium),
+    /** Corners of 12. An icon-only button is a square. */
+    Rectangular(BaseRadius.radius12),
 
     /** Fully rounded ends. An icon-only button is a circle. */
     Rounded(BaseRadius.pill),

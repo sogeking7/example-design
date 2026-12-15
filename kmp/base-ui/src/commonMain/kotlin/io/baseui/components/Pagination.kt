@@ -50,9 +50,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Chevron_left
-import io.baseui.icons.rounded.Chevron_right
-import io.baseui.icons.rounded.Keyboard_arrow_down
+import io.baseui.icons.outlined.Chevron_left
+import io.baseui.icons.outlined.Chevron_right
+import io.baseui.icons.outlined.Keyboard_arrow_down
 import io.baseui.foundation.AnchoredPopup
 import io.baseui.foundation.PopupSide
 import io.baseui.foundation.baseClickable
@@ -104,9 +104,9 @@ public enum class PaginationSize(
             }
         }
 
-    /** Figma rounds the steps of the medium size fully, those of the others by 8. */
+    /** Figma rounds the steps of the medium size fully, those of the others take the 12 of a button. */
     internal val stepShape: Shape
-        get() = if (this == Medium) BaseRadius.pill else BaseRadius.medium
+        get() = if (this == Medium) BaseRadius.pill else BaseRadius.radius12
 
     /** Options of the list of pages: those of a field of the same size. */
     internal val list: FieldSize
@@ -146,10 +146,10 @@ public fun Pagination(
         val siblings = if (room >= 9) 2 else if (room >= 7) 1 else 0
         if (loading) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PageArrow(BaseIcons.Rounded.Chevron_left, previousLabel, enabled, page > 1, size, Modifier) { onPageChange(page - 1) }
+                PageArrow(BaseIcons.Outlined.Chevron_left, previousLabel, enabled, page > 1, size, Modifier) { onPageChange(page - 1) }
                 PlaceholderGroup {
                     Row {
-                        repeat(2 * siblings + 4) { Placeholder(Modifier.padding((size.cell - size.square) / 2).size(size.square), BaseRadius.medium) }
+                        repeat(2 * siblings + 4) { Placeholder(Modifier.padding((size.cell - size.square) / 2).size(size.square), BaseRadius.radius8) }
                     }
                 }
             }
@@ -158,7 +158,7 @@ public fun Pagination(
         Row(verticalAlignment = Alignment.CenterVertically) {
             // On the narrowest screens, the cells give up some of their width.
             val cell = Modifier.weight(1f, fill = false)
-            PageArrow(BaseIcons.Rounded.Chevron_left, previousLabel, enabled, page > 1, size, cell) { onPageChange(page - 1) }
+            PageArrow(BaseIcons.Outlined.Chevron_left, previousLabel, enabled, page > 1, size, cell) { onPageChange(page - 1) }
             visiblePages(page, pageCount, siblings).forEach { number ->
                 if (number == null) {
                     Box(cell.size(size.cell).clearAndSetSemantics {}, Alignment.Center) {
@@ -168,7 +168,7 @@ public fun Pagination(
                     PageNumber(number, pageLabel(number), number == page, enabled, size, cell) { onPageChange(number) }
                 }
             }
-            PageArrow(BaseIcons.Rounded.Chevron_right, nextLabel, enabled, page < pageCount, size, cell) { onPageChange(page + 1) }
+            PageArrow(BaseIcons.Outlined.Chevron_right, nextLabel, enabled, page < pageCount, size, cell) { onPageChange(page + 1) }
         }
     }
 }
@@ -195,8 +195,8 @@ private fun PageNumber(number: Int, label: String, active: Boolean, enabled: Boo
             .padding(vertical = (size.cell - size.square) / 2)
             .widthIn(max = size.square)
             .fillMaxSize()
-            .focusRing(source, BaseRadius.medium)
-            .clip(BaseRadius.medium)
+            .focusRing(source, BaseRadius.radius8)
+            .clip(BaseRadius.radius8)
             .background(fill)
             .indication(source, baseIndication(active)),
         contentAlignment = Alignment.Center,
@@ -275,7 +275,7 @@ private fun CompactPaginationLoading(page: Int, previousText: String, nextText: 
             Spacer(Modifier.width(12.dp))
             Box {
                 SelectFace(page, ink, size, Modifier.drawWithContent {})
-                Placeholder(Modifier.matchParentSize(), BaseRadius.medium)
+                Placeholder(Modifier.matchParentSize(), BaseRadius.radius12)
             }
             Spacer(Modifier.width(8.dp))
             Box {
@@ -311,10 +311,10 @@ private fun PageSelect(
             ink = ink,
             size = size,
             modifier = Modifier
-                .focusRing(source, BaseRadius.medium)
-                .clip(BaseRadius.medium)
+                .focusRing(source, BaseRadius.radius12)
+                .clip(BaseRadius.radius12)
                 .background(if (enabled) c.backgroundTertiary else c.backgroundStateDisabled)
-                .then(if (open) Modifier.border(3.dp, c.borderSelected, BaseRadius.medium) else Modifier)
+                .then(if (open) Modifier.border(3.dp, c.borderSelected, BaseRadius.radius12) else Modifier)
                 .baseClickable(source, enabled, DropdownRole) { open = true }
                 .clearAndSetSemantics { contentDescription = pageLabel(page) },
         )
@@ -324,7 +324,7 @@ private fun PageSelect(
             onDismissRequest = { open = false },
             side = PopupSide.Bottom,
             gap = 0.dp,
-            shape = BaseRadius.large,
+            shape = BaseRadius.radius16,
             elevation = BaseElevation.ShallowBelow,
             alignStart = true,
             matchAnchorWidth = true,
@@ -348,7 +348,7 @@ private fun SelectFace(page: Int, ink: Color, size: PaginationSize, modifier: Mo
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("$page", color = ink, style = size.value, maxLines = 1)
-        Icon(BaseIcons.Rounded.Keyboard_arrow_down, null, size = size.icon, tint = ink)
+        Icon(BaseIcons.Outlined.Keyboard_arrow_down, null, size = size.icon, tint = ink)
     }
 }
 
@@ -394,9 +394,9 @@ private fun StepFace(text: String, forward: Boolean, ink: Color, size: Paginatio
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val arrow = if (chevron) Modifier else Modifier.drawWithContent {}
-        if (!forward) Icon(BaseIcons.Rounded.Chevron_left, null, arrow, size = size.icon, tint = ink)
+        if (!forward) Icon(BaseIcons.Outlined.Chevron_left, null, arrow, size = size.icon, tint = ink)
         Text(text, Modifier.weight(1f, fill = false), ink, size.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (forward) Icon(BaseIcons.Rounded.Chevron_right, null, arrow, size = size.icon, tint = ink)
+        if (forward) Icon(BaseIcons.Outlined.Chevron_right, null, arrow, size = size.icon, tint = ink)
     }
 }
 
@@ -426,8 +426,8 @@ private fun PageArrow(icon: ImageVector, label: String, enabled: Boolean, shown:
     Box(
         modifier = modifier
             .size(size.cell)
-            .focusRing(source, BaseRadius.medium)
-            .clip(BaseRadius.medium)
+            .focusRing(source, BaseRadius.radius12)
+            .clip(BaseRadius.radius12)
             .baseClickable(source, enabled, Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,

@@ -47,8 +47,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Keyboard_arrow_down
-import io.baseui.icons.rounded.Keyboard_arrow_up
+import io.baseui.icons.outlined.Keyboard_arrow_down
+import io.baseui.icons.outlined.Keyboard_arrow_up
 import io.baseui.foundation.baseIndication
 import io.baseui.foundation.leftToRight
 import io.baseui.theme.BaseRadius
@@ -165,7 +165,7 @@ public fun StepperField(
                         loading = loading,
                         multiline = false,
                         interactionSource = interactionSource,
-                        shape = BaseRadius.medium,
+                        shape = BaseRadius.radius12,
                         // A child of the edit field: on Android, a name on the field itself would replace what people typed.
                         modifier = Modifier.semantics {
                             this.contentDescription = spokenName(name ?: placeholder, spokenHint, status, strings, loading, readOnly)
@@ -209,7 +209,7 @@ public fun StepperField(
 }
 
 /**
- * The two buttons of a [StepperField]. They look like one gray block with corners of 4: as wide as the icon and 8 on each
+ * The two buttons of a [StepperField]. They look like one gray block with corners of 8: as wide as the icon and 8 on each
  * side, as high as two icons, 8 from the end of the field and centered in its height. Each button takes 48 in width and half
  * of the field in height for touch, more than it shows.
  */
@@ -228,13 +228,13 @@ private fun StepperFieldButtons(
     // 48 wide around a block of icon + 16 that ends 8 from the edge.
     val end = 8.dp - (48.dp - size.icon - 16.dp) / 2
     Column(modifier.padding(end = end).width(48.dp).fillMaxHeight()) {
-        val corner = BaseSizing.scale100
+        val corner = 8.dp
         StepperFieldButton(
-            BaseIcons.Rounded.Keyboard_arrow_up, increaseLabel, size, enabled, canRaise, onRaise,
+            BaseIcons.Outlined.Keyboard_arrow_up, increaseLabel, size, enabled, canRaise, onRaise,
             RoundedCornerShape(topStart = corner, topEnd = corner), Alignment.BottomCenter,
         )
         StepperFieldButton(
-            BaseIcons.Rounded.Keyboard_arrow_down, decreaseLabel, size, enabled, canLower, onLower,
+            BaseIcons.Outlined.Keyboard_arrow_down, decreaseLabel, size, enabled, canLower, onLower,
             RoundedCornerShape(bottomStart = corner, bottomEnd = corner), Alignment.TopCenter,
         )
     }

@@ -26,7 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.unit.dp
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Close
+import io.baseui.icons.outlined.Close
 import io.baseui.foundation.AnchoredPopup
 import io.baseui.foundation.Announcement
 import io.baseui.foundation.PopupSide
@@ -43,7 +43,7 @@ import kotlinx.coroutines.delay
  *
  * ```
  * Tooltip("Schedule a ride", visible = showHint, onDismissRequest = { showHint = false }) {
- *     IconButton(BaseIcons.Rounded.Calendar_today, "Schedule", ::schedule)
+ *     IconButton(BaseIcons.Outlined.Calendar_today, "Schedule", ::schedule)
  * }
  * ```
  *
@@ -96,7 +96,7 @@ public fun Tooltip(
             side = side,
             gap = 4.dp,
             fill = color,
-            shape = BaseRadius.medium,
+            shape = BaseRadius.radius12,
             elevation = BaseElevation.DeepBelow,
             pointer = true,
             grows = true,
@@ -126,7 +126,7 @@ public fun Tooltip(
                 )
                 if (closeLabel != null || actionIcon != null) {
                     IconTarget(
-                        icon = actionIcon ?: BaseIcons.Rounded.Close,
+                        icon = actionIcon ?: BaseIcons.Outlined.Close,
                         contentDescription = if (actionIcon != null) actionLabel else closeLabel,
                         onClick = if (actionIcon != null) onAction else onDismissRequest,
                         tint = contentColor,

@@ -1,5 +1,6 @@
 package io.baseui.catalog
 
+import io.baseui.theme.BaseLightPrimitives
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -150,13 +151,13 @@ internal val colorDemos = listOf(
 private fun Ramp(name: String, ramp: BaseColorRamp) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(name, color = BaseTheme.colors.contentPrimary, style = BaseTheme.typography.labelSmall)
-        Row(Modifier.fillMaxWidth().height(44.dp).clip(BaseRadius.medium)) {
+        Row(Modifier.fillMaxWidth().height(44.dp).clip(BaseRadius.radius8)) {
             listOf(
                 "50" to ramp.c50, "100" to ramp.c100, "200" to ramp.c200, "300" to ramp.c300, "400" to ramp.c400,
                 "500" to ramp.c500, "600" to ramp.c600, "700" to ramp.c700, "800" to ramp.c800, "900" to ramp.c900,
             ).forEach { (step, color) ->
                 Box(Modifier.weight(1f).fillMaxHeight().background(color), Alignment.Center) {
-                    Text(step, color = if (color.luminance() > 0.4f) Color.Black else Color.White, style = BaseTheme.typography.labelXSmall)
+                    Text(step, color = if (color.luminance() > 0.4f) BaseLightPrimitives.black else BaseLightPrimitives.white, style = BaseTheme.typography.labelXSmall)
                 }
             }
         }
@@ -171,9 +172,9 @@ private fun Tokens(tokens: List<Token>) {
                 Box(
                     Modifier
                         .size(40.dp)
-                        .clip(BaseRadius.medium)
+                        .clip(BaseRadius.radius8)
                         .background(token.color)
-                        .border(1.dp, BaseTheme.colors.borderOpaque, BaseRadius.medium),
+                        .border(1.dp, BaseTheme.colors.borderOpaque, BaseRadius.radius8),
                 )
                 Column {
                     Text(token.name, color = BaseTheme.colors.contentPrimary, style = BaseTheme.typography.labelMedium)

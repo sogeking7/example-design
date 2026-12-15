@@ -13,14 +13,14 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.*
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Calendar_today
-import io.baseui.icons.rounded.Call
-import io.baseui.icons.rounded.Chat
-import io.baseui.icons.rounded.Location_on
-import io.baseui.icons.rounded.Menu
-import io.baseui.icons.rounded.Search
-import io.baseui.icons.roundedfilled.Favorite
-import io.baseui.icons.roundedfilled.Person
+import io.baseui.icons.outlined.Calendar_today
+import io.baseui.icons.outlined.Call
+import io.baseui.icons.outlined.Chat
+import io.baseui.icons.outlined.Location_on
+import io.baseui.icons.outlined.Menu
+import io.baseui.icons.outlined.Search
+import io.baseui.icons.filled.Favorite
+import io.baseui.icons.filled.Person
 import io.baseui.components.*
 import io.baseui.foundation.*
 import io.baseui.theme.*
@@ -43,9 +43,9 @@ private enum class DisplayArtwork(val label: String) {
 private fun DisplayArtwork.Show() {
     when (this) {
         DisplayArtwork.None -> {}
-        DisplayArtwork.Small -> Icon(BaseIcons.RoundedFilled.Favorite, null, size = 16.dp)
-        DisplayArtwork.Medium -> Icon(BaseIcons.RoundedFilled.Favorite, null, size = 24.dp)
-        DisplayArtwork.Large -> Icon(BaseIcons.RoundedFilled.Favorite, null, size = 36.dp)
+        DisplayArtwork.Small -> Icon(BaseIcons.Filled.Favorite, null, size = 16.dp)
+        DisplayArtwork.Medium -> Icon(BaseIcons.Filled.Favorite, null, size = 24.dp)
+        DisplayArtwork.Large -> Icon(BaseIcons.Filled.Favorite, null, size = 36.dp)
         DisplayArtwork.Custom -> Box(Modifier.size(48.dp).dimWhenDisabled().background(BaseTheme.colors.backgroundTertiary))
     }
 }
@@ -71,8 +71,8 @@ private fun DisplayRowLayout.Trailing(standard: Boolean) {
         DisplayRowLayout.ChevronLabelTrailing -> ListItemTrailingText("$12.50", description = note, chevron = true)
         DisplayRowLayout.HintDot -> HintBadge()
         DisplayRowLayout.TwoButtons -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconButton(BaseIcons.Rounded.Call, "Call", {}, size = ButtonSize.Small)
-            IconButton(BaseIcons.Rounded.Chat, "Message", {}, size = ButtonSize.Small)
+            IconButton(BaseIcons.Outlined.Call, "Call", {}, size = ButtonSize.Small)
+            IconButton(BaseIcons.Outlined.Chat, "Message", {}, size = ButtonSize.Small)
         }
         DisplayRowLayout.TextButton -> Button("Edit", {}, size = ButtonSize.Small, shape = ButtonShape.Rounded)
     }
@@ -206,7 +206,7 @@ internal val displayDemos = listOf(
             Example("Size") {
                 Flow {
                     AvatarSize.entries.filter { it <= AvatarSize.Large }.forEach {
-                        Variant(it.name) { Avatar("Guest", size = it, icon = BaseIcons.RoundedFilled.Person) }
+                        Variant(it.name) { Avatar("Guest", size = it, icon = BaseIcons.Filled.Person) }
                     }
                 }
             }
@@ -227,7 +227,7 @@ internal val displayDemos = listOf(
                     Flow { FigmaBadgeColors.forEach { Variant(it.name) { NotificationBadge(2, color = it, size = size) } } }
                 }
                 Example("${size.name} · Icon only") {
-                    Flow { FigmaBadgeColors.forEach { Variant(it.name) { NotificationBadge(BaseIcons.RoundedFilled.Favorite, color = it, size = size) } } }
+                    Flow { FigmaBadgeColors.forEach { Variant(it.name) { NotificationBadge(BaseIcons.Filled.Favorite, color = it, size = size) } } }
                 }
             }
         }
@@ -235,7 +235,7 @@ internal val displayDemos = listOf(
             Example("Style") { Flow { FigmaBadgeColors.forEach { Variant(it.name) { HintBadge(color = it) } } } }
         }
         Example("On brand") {
-            Box(Modifier.background(BaseTheme.colors.backgroundAccent, BaseRadius.medium).padding(12.dp)) {
+            Box(Modifier.background(BaseTheme.colors.backgroundAccent, BaseRadius.radius8).padding(12.dp)) {
                 Flow {
                     NotificationBadge(8, color = BadgeColor.OnBrand)
                     HintBadge(color = BadgeColor.OnBrand)
@@ -244,9 +244,9 @@ internal val displayDemos = listOf(
         }
         Example("On an icon") {
             Flow {
-                BadgedBox({ NotificationBadge(120, size = BadgeSize.Small) }) { Icon(BaseIcons.Rounded.Menu, null) }
+                BadgedBox({ NotificationBadge(120, size = BadgeSize.Small) }) { Icon(BaseIcons.Outlined.Menu, null) }
                 Spacer(Modifier.width(16.dp))
-                BadgedBox({ HintBadge() }) { Icon(BaseIcons.Rounded.Calendar_today, null) }
+                BadgedBox({ HintBadge() }) { Icon(BaseIcons.Outlined.Calendar_today, null) }
             }
         }
         Example("Status") { Flow { Status.entries.forEach { StatusBadge(it) } } }
@@ -297,7 +297,7 @@ internal val displayDemos = listOf(
                         })
                         SectionHeading("Label trailing", description = sub, trailingText = "$42.10", trailingDescription = if (two) "3 trips" else null)
                         SectionHeading("Icon button", description = sub, trailing = {
-                            IconButton(BaseIcons.RoundedFilled.Favorite, "Save", {}, size = ButtonSize.Small)
+                            IconButton(BaseIcons.Filled.Favorite, "Save", {}, size = ButtonSize.Small)
                         })
                     }
                 }
@@ -312,11 +312,11 @@ internal val displayDemos = listOf(
         Divider(size = DividerSize.Module)
         Example("Avatar, third line, chosen and disabled rows", inset = false) {
             Column {
-                ListItem("One line", leading = { Icon(BaseIcons.Rounded.Search, null) }, trailing = { ListItemChevron() }, onClick = {})
+                ListItem("One line", leading = { Icon(BaseIcons.Outlined.Search, null) }, trailing = { ListItemChevron() }, onClick = {})
                 ListItem("Two lines", description = "With a description", divider = true, leading = { Avatar("Ada Lovelace") })
                 ListItem("Payment", description = "Visa ••••4242", supporting = "Expires soon", trailing = { ListItemTrailingText("$12.50", description = "Today") })
                 ListItem("Chosen", selected = true, onClick = {}, trailing = { Radio(true, null) })
-                ListItem("Disabled", enabled = false, leading = { Icon(BaseIcons.Rounded.Calendar_today, null) })
+                ListItem("Disabled", enabled = false, leading = { Icon(BaseIcons.Outlined.Calendar_today, null) })
             }
         }
         Example("Headings with a link and a total", inset = false) {
@@ -347,7 +347,7 @@ internal val displayDemos = listOf(
             DraggableList(
                 stops, { from, to -> stops = stops.toMutableList().apply { add(to, removeAt(from)) } }, { it },
                 onRemove = { stops = stops - stops[it] },
-                leading = { Icon(BaseIcons.Rounded.Location_on, null) },
+                leading = { Icon(BaseIcons.Outlined.Location_on, null) },
             )
         }
     },
@@ -363,7 +363,7 @@ internal val displayDemos = listOf(
                                     it.name, color = it, kind = kind,
                                     enabled = state != "Disabled", selected = state == "Selected true", onClick = {},
                                     interactionSource = if (state == "Pressed") rememberHeld(Held.Pressed) else remember { MutableInteractionSource() },
-                                    leading = { Icon(BaseIcons.RoundedFilled.Favorite, null) },
+                                    leading = { Icon(BaseIcons.Filled.Favorite, null) },
                                 )
                             }
                         }
@@ -376,7 +376,7 @@ internal val displayDemos = listOf(
                 Example(kind.name) {
                     Flow {
                         TagSize.entries.forEach {
-                            Tag(it.name, size = it, kind = kind, onClick = {}, leading = { Icon(BaseIcons.RoundedFilled.Favorite, null) })
+                            Tag(it.name, size = it, kind = kind, onClick = {}, leading = { Icon(BaseIcons.Filled.Favorite, null) })
                         }
                     }
                 }

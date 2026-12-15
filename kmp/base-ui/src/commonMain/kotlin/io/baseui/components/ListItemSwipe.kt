@@ -1,6 +1,5 @@
 package io.baseui.components
 
-import io.baseui.theme.telegramPalette
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -49,13 +48,13 @@ import kotlin.math.sqrt
 /**
  * What a [ListItem] does when people swipe it toward the start, as a chat in Telegram's list: mute, archive, delete.
  *
- * The row follows the finger and uncovers the [icon] and [label] on a gray ground. Past 45% of its width, or with a
+ * The row follows the finger and uncovers the [icon] and [label] on a colored ground. Past 45% of its width, or with a
  * fast throw of 3500 px/s, the action is armed: the phone ticks, a circle spreads out of the icon in 300 and the icon
  * gives a small bounce in 170. Let go armed and the action runs (see [leaves]). Let go earlier and the row slides back
- * in 200. Colors, sizes and times are Telegram's. Screen readers offer the action by its [label].
+ * in 200. Sizes and times are Telegram's, the colors are Base's. Screen readers offer the action by its [label].
  *
- * @param destructive paints the action in Telegram's red of a swipe that deletes (`dialogSwipeRemove`). Otherwise
- *   Telegram's blue ground (`chats_archiveBackground`) with its gray circle once armed (`chats_archivePinBackground`).
+ * @param destructive paints the action in `backgroundNegative`. Otherwise the ground is `backgroundAccent`, with a circle in
+ *   the gray of `tags` once armed.
  * @param leaves the row slides out over its whole width in 250 before [onSwipe], as a chat that Telegram archives, and
  *   the list takes it away. Otherwise, as Telegram's mute, read, pin and delete, [onSwipe] runs when the finger lifts and
  *   the row slides back in 200.
@@ -90,10 +89,9 @@ internal fun Modifier.swipeAction(action: ListItemSwipeAction?, enabled: Boolean
     val label = BaseTheme.typography.labelXSmall.copy(textAlign = TextAlign.Center)
     val big = with(density) { label.copy(fontSize = 13.dp.toSp(), lineHeight = 16.dp.toSp()) }
     val small = with(density) { label.copy(fontSize = 11.dp.toSp(), lineHeight = 14.dp.toSp()) }
-    val tg = telegramPalette
-    val ground = if (action.destructive) tg.swipeRemove else tg.swipeGround
-    val armedGround = if (action.destructive) tg.swipeRemove else tg.swipeArmed
-    val ink = tg.swipeText
+    val ground = if (action.destructive) c.backgroundNegative else c.backgroundAccent
+    val armedGround = if (action.destructive) c.backgroundNegative else c.tags.gray.backgroundPrimary
+    val ink = c.contentOnColor
 
     fun arm(on: Boolean) {
         if (on == armed) return

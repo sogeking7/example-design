@@ -11,7 +11,7 @@ library's tokens. Base's own bar stays `BottomNavigation`.
 |---|---|
 | Bar | `backgroundPrimary`, round, Telegram's shadow (see Shadow below), 8 (`scale300`) from the edges, 4 (`scale100`) inside |
 | Tab | 48 high (`scale1200`), icon 24 (`scale800`), label `labelXSmall` |
-| Picked tab | icon and label `contentAccent`, label bold, pill `contentAccent` at 9% |
+| Picked tab | icon and label `contentPrimary`, label bold, pill `backgroundTertiary` |
 | Other tabs | `contentPrimary` |
 | Count | `backgroundAccent`, or `backgroundNegative` for an error, text `contentOnColor`, 16 high (`scale600`), in a ring of `backgroundPrimary` |
 
@@ -50,7 +50,7 @@ disappear (70% scale with a fade).
 ## Colors (the owner, 2026-12-14)
 
 - A tab not picked is gray, `contentTertiary`; the picked one `contentPrimary`. No accent: Telegram's own tabs go from
-  near black to its blue, the library keeps its neutral tokens. The pill behind the picked tab is `contentPrimary` at 9%.
+  near black to its blue, the library keeps its neutral tokens. The pill behind the picked tab is `backgroundTertiary`.
 - The colors change as Telegram's do: blended channel by channel in sRGB (`ColorUtils.blendARGB`), over the pick's 320,
   decelerating. Compose's `lerp` of colors goes through Oklab and took another path between the two.
 - The label is Medium, ExtraBold once picked, switching at once, as Telegram's.
@@ -80,14 +80,10 @@ var tab by remember { mutableIntStateOf(0) }
 FloatingTabsPager(selected = tab, onSelect = { tab = it }, pageCount = 4) { page -> Page(page) }
 ```
 
-## Shadow (the owner, 2026-12-14)
+## Shadow
 
-The bar's shadow is Telegram's main tabs glass (`BlurredBackgroundProviderImpl.mainTabs`), in place of Base's
-shallow shadow:
-
-- **Shadow:** 2.667 blur, 0.85 down, black at 0x20 (12.5%); in a dark theme a faint white glow at 0x04.
-- **Border (the owner, 2026-12-15):** 1 wide, `contentPrimary` at 16%, all around. The library's own: Telegram's rim of 0.4 at
-  7% to 12% cannot be seen without its frosted glass.
+- **Shadow:** Base's `ShallowBelow`, as other floating controls. None in the dark theme.
+- **Border:** 1 wide, `borderTransparent`, all around. The border is the library's own, its color is Base's.
 - **Fade (the owner, 2026-12-15):** behind the bar the page dissolves into its own color, over the whole width and down to
   the edge of the screen: from 0 through 34% and 62% to 81% over the first 60, then 81%. Telegram's `fadeView` of
   `MainTabsActivity`. MUST pass the page's background as `fadeColor` when it is not `backgroundPrimary`;

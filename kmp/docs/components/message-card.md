@@ -105,7 +105,7 @@ Heading, paragraph, button, artwork (photo or illustration) and a dismiss button
 |---|---|
 | Width | screen minus 32 (16 on each side) |
 | Height | follows the content |
-| Corners | 12 |
+| Corners | 16 |
 | Between cards | 16 |
 | Padding around text | 16 |
 | Heading | `headingXSmall` |
@@ -163,7 +163,7 @@ a wide one. Artwork drawn to stand on the bottom edge needs a bottom alignment.
 |---|---|
 | Pressed | 8% black over a light card, 20% white over a dark card |
 | Focused (keyboard) | border 3 `borderAccent` |
-| Loading | heading, text and artwork turn into [Placeholder](placeholder.md) blocks: `loading = true`. The block of a pill button is square, 60 x 36, as in the page's picture; the text blocks have corners of 4, as on the Placeholder page, while the message card picture draws them square. Taps do nothing, and the dismiss button is hidden. Pass `artwork`, `description` and `buttonText` already then, with any text: the blocks take the same space, so the card does not change its height when the content comes. The blocks follow the color of the card, not the theme. The ignored taps, the hidden dismiss button and the colors of the blocks are the library's own: Base gives only the placeholders |
+| Loading | heading, text and artwork turn into [Placeholder](placeholder.md) blocks: `loading = true`. The block of a pill button is square, 60 x 36, as in the page's picture; the text blocks have corners of 8, as on the Placeholder page, while the message card picture draws them square. Taps do nothing, and the dismiss button is hidden. Pass `artwork`, `description` and `buttonText` already then, with any text: the blocks take the same space, so the card does not change its height when the content comes. The blocks follow the color of the card, not the theme. The ignored taps, the hidden dismiss button and the colors of the blocks are the library's own: Base gives only the placeholders |
 
 Web only: hover puts 4% black over a light card, 10% white over a dark card.
 

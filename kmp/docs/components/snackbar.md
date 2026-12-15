@@ -42,7 +42,7 @@ fun StopRow(name: String, snackbars: SnackbarState, scope: CoroutineScope, onRem
         text = name,
         trailing = {
             IconButton(
-                icon = BaseIcons.Rounded.Delete,
+                icon = BaseIcons.Outlined.Delete,
                 contentDescription = "Remove $name",
                 onClick = {
                     onRemove()
@@ -80,7 +80,7 @@ suspend fun sendReceipt(snackbars: SnackbarState, send: suspend () -> Unit) = co
     snackbars.show(
         SnackbarMessage(
             text = "Receipt sent",
-            leading = { Icon(BaseIcons.RoundedFilled.Check_circle, contentDescription = null) },
+            leading = { Icon(BaseIcons.Filled.Check_circle, contentDescription = null) },
         ),
     )
 }
@@ -102,9 +102,9 @@ A snackbar with `loading = true` has no time limit: it stays until your code end
 |---|---|
 | Neutral | none, or an icon that fits the action |
 | Loading | `loading = true`, a spinner |
-| Success | `BaseIcons.RoundedFilled.Check_circle` |
-| Warning | `BaseIcons.RoundedFilled.Warning` |
-| Failure | `BaseIcons.RoundedFilled.Cancel` |
+| Success | `BaseIcons.Filled.Check_circle` |
+| Warning | `BaseIcons.Filled.Warning` |
+| Failure | `BaseIcons.Filled.Cancel` |
 
 The container has the same color in all states.
 
@@ -138,7 +138,7 @@ The container has the same color in all states.
 | Place, above 600 wide | top center, 16 below the navigation header, or 16 from the top if there is none |
 | Width | screen minus 16 up to 600 wide; 320 to 540 above 600, by its text |
 | Height | 56 for one line, 80 for two lines or with a photo |
-| Corners, shadow | 12, `BaseElevation.DeepBelow` |
+| Corners, shadow | 16, `BaseElevation.DeepBelow` |
 | Padding | 16 at the start, top and bottom; 16 at the end without a button, 4 with one |
 | Leading content to text | 16 |
 | Text to button | 8 to the edge of the button, so 24 to the label of a text button |

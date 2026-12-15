@@ -117,7 +117,7 @@ public fun SectionHeading(
 }
 
 /**
- * The five parts of a loading [SectionHeading], as Figma's List heading draws them: blocks with corners of 4, each as high
+ * The five parts of a loading [SectionHeading], as Figma's List heading draws them: blocks with corners of 8, each as high
  * as its font and centered on its line. The heading is 152 wide, the sub heading 216, the trailing label 64 and the trailing
  * paragraph 44. The label ends level with the heading and the paragraph with the sub heading. A button becomes a round
  * block of its own size, the library's own: Figma draws no loading heading with a button.
@@ -139,18 +139,18 @@ private fun LoadingHeading(style: TextStyle, description: Boolean, trailingText:
     Box {
         if (trailingText) {
             val font = with(density) { type.labelLarge.fontSize.toDp() }
-            Placeholder(Modifier.padding(bottom = (titleLine - titleFont) / 2).size(64.dp, font), BaseRadius.small)
+            Placeholder(Modifier.padding(bottom = (titleLine - titleFont) / 2).size(64.dp, font), BaseRadius.radius8)
         }
     }
     Box {
         if (trailingDescription) {
             val font = with(density) { type.paragraphMedium.fontSize.toDp() }
-            Placeholder(Modifier.padding(top = (noteLine - noteFont) / 2 + noteFont - font).size(44.dp, font), BaseRadius.small)
+            Placeholder(Modifier.padding(top = (noteLine - noteFont) / 2 + noteFont - font).size(44.dp, font), BaseRadius.radius8)
         }
     }
 }
 
 @Composable
 private fun LineBlock(line: Dp, font: Dp, width: Dp) {
-    Box(Modifier.height(line), contentAlignment = Alignment.CenterStart) { Placeholder(Modifier.size(width, font), BaseRadius.small) }
+    Box(Modifier.height(line), contentAlignment = Alignment.CenterStart) { Placeholder(Modifier.size(width, font), BaseRadius.radius8) }
 }

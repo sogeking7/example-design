@@ -57,7 +57,7 @@ AccordionGroup(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         expanded = bags,
         onExpandedChange = { bags = it },
         description = "2 bags included",
-        leading = { Icon(BaseIcons.Rounded.Luggage, contentDescription = null) },
+        leading = { Icon(BaseIcons.Outlined.Luggage, contentDescription = null) },
         trailing = { ListItemTrailingText("$0") },
         contentPadding = PaddingValues(0.dp), // list items bring their own
     ) {
@@ -142,7 +142,7 @@ AccordionGroup(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
 | Chevron | | `contentTertiary` |
 | Divider | 1 high, edge to edge, below the panel | `borderOpaque` |
 
-Inset: 16 from the screen edges, 8 above and below, corner radius 12, outline 2 in `borderOpaque` drawn inside. Dividers
+Inset: 16 from the screen edges, 8 above and below, corner radius 16 and 24 while open, as Base's Corner radius 2.0 page gives them (the corners move with the panel), outline 2 in `borderOpaque` drawn inside. Dividers
 between the panels of a group run from edge to edge inside the box. The last panel has none.
 
 Width: on phones the full screen. From 600: 8 grid columns. From 1136: 6, 12 or as many as the content needs.
@@ -154,7 +154,7 @@ Width: on phones the full screen. From 600: 8 grid columns. From 1136: 6, 12 or 
 | Closed | chevron down |
 | Open | chevron up, divider below the content |
 | Pressed | 8% black over the header only: the system's ripple on Android, a highlight on iOS |
-| Focused | outline 3 `borderAccent`, rounded when inset. In an `AccordionGroup` every panel gets corners of 12, the library's own: Base draws no focused panel in a group, and its middle panels have square corners |
+| Focused | outline 3 `borderAccent`, rounded when inset. In an `AccordionGroup` every panel gets corners of 16, the library's own: Base draws no focused panel in a group, and its middle panels have square corners |
 | Disabled | text and chevron `contentStateDisabled`, images at 40% opacity, outline stays `borderOpaque` |
 | Loading | [placeholder](placeholder.md) for image, text and chevron |
 

@@ -111,7 +111,7 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.baseui.icons.BaseIcons
-import io.baseui.icons.rounded.Close
+import io.baseui.icons.outlined.Close
 import io.baseui.foundation.ModalHost
 import io.baseui.foundation.isApplePlatform
 import io.baseui.foundation.roomyLines
@@ -317,7 +317,7 @@ private fun SheetSurface(
     modal: Boolean,
     header: (@Composable () -> Unit)?,
     dock: (@Composable () -> Unit)?,
-    corner: Dp = 16.dp,
+    corner: Dp = 32.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val currentDismiss by rememberUpdatedState(onDismissRequest)
@@ -846,7 +846,7 @@ public fun FullScreenModal(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val header = @Composable { insets: Modifier ->
-        ModalHeader(title, insets, navigation ?: { HeaderIcon(BaseIcons.Rounded.Close, closeLabel, onDismissRequest) }, actions)
+        ModalHeader(title, insets, navigation ?: { HeaderIcon(BaseIcons.Outlined.Close, closeLabel, onDismissRequest) }, actions)
     }
     if (stacked) {
         SheetSurface(
@@ -862,7 +862,6 @@ public fun FullScreenModal(
             modal = true,
             header = { header(Modifier.padding(top = 4.dp)) },
             dock = dock,
-            corner = 8.dp,
             content = content,
         )
         return

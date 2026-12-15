@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
 import io.baseui.navigation.LocalNavigationSlide
 import androidx.compose.foundation.lazy.rememberLazyListState
-import io.baseui.icons.rounded.Notifications_off
-import io.baseui.icons.rounded.Notifications
-import io.baseui.icons.rounded.Archive
+import io.baseui.icons.outlined.Notifications_off
+import io.baseui.icons.outlined.Notifications
+import io.baseui.icons.outlined.Archive
 import io.baseui.icons.BaseIcons
 import kotlinx.coroutines.launch
 import io.baseui.components.ListItemTrailingText
@@ -198,7 +198,7 @@ private fun OrderList() {
 
 /**
  * Rows as in Telegram's lists, every feature on one page:
- * - The main switch at the top fills the row with its new color from the touch; while off, the chats fade to half.
+ * - The main switch at the top fills the row with its new color from the touch; while off, the chats fade to the disabled color.
  * - Swipe a chat toward the start to mute or unmute it (the row comes back), or archive it (the row leaves).
  * - Two fingers at once press nothing: one finger at a time, as in Telegram.
  * - Long press a chat to start selecting: round checks grow on the avatars, the title rolls to the count, a tap adds or
@@ -279,9 +279,9 @@ private fun SwipeRows() {
                     swipeAction = when {
                         selecting -> null
                         // As archiving in Telegram: the row slides out and the list closes the gap.
-                        chat % 3 == 2 -> ListItemSwipeAction(BaseIcons.Rounded.Archive, "Archive", leaves = true) { chats.remove(chat) }
+                        chat % 3 == 2 -> ListItemSwipeAction(BaseIcons.Outlined.Archive, "Archive", leaves = true) { chats.remove(chat) }
                         else -> ListItemSwipeAction(
-                            if (quiet) BaseIcons.Rounded.Notifications else BaseIcons.Rounded.Notifications_off,
+                            if (quiet) BaseIcons.Outlined.Notifications else BaseIcons.Outlined.Notifications_off,
                             if (quiet) "Unmute" else "Mute",
                         ) { if (quiet) muted.remove(chat) else muted.add(chat) }
                     },

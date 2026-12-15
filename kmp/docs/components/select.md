@@ -81,10 +81,10 @@ Select(listOf("UberX", "Comfort"), ride, { ride = it }, label = "Ride", interact
 | Sizes | `FieldSize.Small` 36, `Medium` 48 (default), `Large` 56 high |
 | Padding, radius, text, label, hint | as in a [text field](text-field.md) |
 | Arrow at the end | 16, 20 or 24. It points down, also while the list is open (from Base Web) |
-| List | as wide as the field, right below it without a gap, corners 12, up to 336 high (the library's own), then it scrolls |
+| List | as wide as the field, right below it without a gap, corners 16, up to 336 high (the library's own), then it scrolls |
 | Option | as high as the field, in its text style: 56 in `Large`, 48 in `Medium`. In `Small` 48 too, since 36 is hard to hit. The rest as in a [Menu](menu.md) |
 | No results | `noResultsText` in `headingXSmall`, in the middle, 36 around it: the library's own look, that of a narrow [empty state](empty-state.md) |
-| Picked option in `Select` | filled gray, EBEBEB: black 8% (`pressedOverlayAlpha`) on the list, as Base's pagination picture shows the picked option of a select list. At the top or bottom of the list its corners of 12 cut the fill. No outline: that is the picked option of a [Menu](menu.md), not of a select. In dark mode the theme's pressed overlay, white 20% (the library's own: Base shows the list only in light) |
+| Picked option in `Select` | filled gray, EBEBEB: black 8% (`pressedOverlayAlpha`) on the list, as Base's pagination picture shows the picked option of a select list. At the top or bottom of the list its corners of 16 cut the fill. No outline: that is the picked option of a [Menu](menu.md), not of a select. In dark mode the theme's pressed overlay, white 20% (the library's own: Base shows the list only in light) |
 | Option in `MultiSelect` | checkbox at the start, as large as an icon of the list: 16, 20 and 24 in `Small`, `Medium` and `Large`, as in the Figma file's menu (21162:297326) |
 | Picked values in `MultiSelect` | primary [tags](tag.md), 4 apart, 8 from the top and bottom of the field: `XSmall` in a `Small` field, `Large` in a `Large` one, as Base's pictures show. `Medium` in a `Medium` field keeps the same 8, the library's own. They wrap, 4 apart, and the field grows |
 

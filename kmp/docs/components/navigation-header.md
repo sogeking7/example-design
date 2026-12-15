@@ -37,8 +37,8 @@ Column(Modifier.background(BaseTheme.colors.backgroundPrimary)) {
     NavigationHeader(
         title = "Saved places",
         state = header,
-        navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onClick = { /* go back */ }) },
-        actions = { HeaderIcon(BaseIcons.Rounded.Add, "Add a place", onClick = { /* open the form */ }) },
+        navigation = { HeaderIcon(BaseIcons.Outlined.Arrow_back, "Back", onClick = { /* go back */ }) },
+        actions = { HeaderIcon(BaseIcons.Outlined.Add, "Add a place", onClick = { /* open the form */ }) },
     )
     LazyColumn(Modifier.fillMaxSize().nestedScroll(header.connection)) {
         items(places) { ListItem(text = it, onClick = { /* open the place */ }) }
@@ -53,7 +53,7 @@ var name by remember { mutableStateOf("") }
 Column {
     NavigationHeader(
         title = "Edit profile",
-        navigation = { HeaderIcon(BaseIcons.Rounded.Close, "Close", onClick = { /* close */ }) },
+        navigation = { HeaderIcon(BaseIcons.Outlined.Close, "Close", onClick = { /* close */ }) },
         actions = { HeaderTextAction("Skip", onClick = { /* next step */ }) },
     )
     FormControl(label = "Name", modifier = Modifier.padding(16.dp)) {
@@ -68,11 +68,11 @@ Box(Modifier.fillMaxSize()) {
     // The map fills the box. Touches between the buttons reach it.
     FloatingHeader(
         navigation = {
-            FloatingHeaderButton(BaseIcons.Rounded.Arrow_back, "Back", onClick = { /* go back */ })
+            FloatingHeaderButton(BaseIcons.Outlined.Arrow_back, "Back", onClick = { /* go back */ })
         },
         actions = {
-            FloatingHeaderButton(BaseIcons.Rounded.Share, "Share trip", onClick = { /* share */ })
-            FloatingHeaderButton(BaseIcons.Rounded.My_location, "Show my location", onClick = { /* recenter */ })
+            FloatingHeaderButton(BaseIcons.Outlined.Share, "Share trip", onClick = { /* share */ })
+            FloatingHeaderButton(BaseIcons.Outlined.My_location, "Show my location", onClick = { /* recenter */ })
         },
     )
 }
@@ -87,7 +87,7 @@ NavigationHeader(
     state = rememberNavigationHeaderState(),
     containerColor = BaseTheme.colors.backgroundInversePrimary,
     contentColor = BaseTheme.colors.contentInversePrimary,
-    navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onClick = { /* go back */ }) },
+    navigation = { HeaderIcon(BaseIcons.Outlined.Arrow_back, "Back", onClick = { /* go back */ }) },
 )
 ```
 
@@ -143,7 +143,7 @@ top of the content: style `displayXSmall` (36/44), 8 below the bar, 16 from both
 Column {
     NavigationHeader(
         title = "",
-        navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onClick = { /* go back */ }) },
+        navigation = { HeaderIcon(BaseIcons.Outlined.Arrow_back, "Back", onClick = { /* go back */ }) },
     )
     LazyColumn {
         item {
@@ -210,6 +210,10 @@ fill of their own.
 - A drag or fling that ends with the header part way settles it open or shut in 250 ms (`easeOutCurve`): a fling faster
   than 600 px/s goes its way, a slower release to the nearer end. The speed and the timing are the library's own.
 - The catalog page "Collapsing header" shows it on a settings list.
+- A page whose content fits the screen does not scroll, and its header stays open.
+- The state is saved like the position of a list: after going back, a collapsed header is still collapsed over the scrolled
+  content. MUST get it from `rememberNavigationHeaderState()` inside the screen, next to the list. Navigation that keeps the
+  list's position keeps the header's too.
 - `state.collapsedFraction` goes from 0 (expanded) to 1 (collapsed). Use it to move your own elements with the header.
 - Between two screens, Base moves title and icons smoothly into those of the next header. Not in the library: that motion. Move
   the whole screen with `BaseTheme.transitions`, see [Transitions](../foundations/transitions.md).

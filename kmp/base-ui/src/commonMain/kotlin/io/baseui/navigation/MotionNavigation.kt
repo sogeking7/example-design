@@ -1,5 +1,6 @@
 package io.baseui.navigation
 
+import io.baseui.theme.BaseLightPrimitives
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.foundation.background
@@ -266,7 +267,7 @@ public val LocalNavigationSlide: ProvidableCompositionLocal<NavigationSlide> = s
 
 private object NavHostBackInfo : NavigationEventInfo()
 
-private val ShadowColors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.12f))
+private val ShadowColors = listOf(Color.Transparent, BaseLightPrimitives.black.copy(alpha = 0.12f))
 
 /**
  * Shows the screen on top of [state] and moves between screens with the feel of Telegram.
@@ -294,6 +295,7 @@ public fun <T : Any> MotionNavHost(
     val reduced = BaseTheme.reducedMotion
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val background = BaseTheme.colors.backgroundPrimary
+    val dim = BaseTheme.colors.backgroundOverlay
     SideEffect {
         state.scope = scope
         state.reduced = reduced
@@ -363,7 +365,7 @@ public fun <T : Any> MotionNavHost(
                                 val colors = if (ltr) ShadowColors else ShadowColors.reversed()
                                 drawRect(Brush.horizontalGradient(colors, x, x + shadow), Offset(x, 0f), Size(shadow, size.height), alpha)
                             } else {
-                                drawRect(Color.Black, alpha = BaseMotionSpecs.SwipeDimAlpha * minOf(t, 0.8f))
+                                drawRect(dim, alpha = minOf(t, 0.8f))
                             }
                         }
                         .background(background),

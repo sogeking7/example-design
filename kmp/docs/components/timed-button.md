@@ -120,7 +120,7 @@ People with motor, vision, hearing or cognitive disabilities need more time than
 |---|---|
 | Height | 56 |
 | Padding | 20 at the sides, as in every large [Button](button.md). The page shows 16 |
-| Corner radius | 8 |
+| Corner radius | 12 |
 | Text | `labelLarge`, centered, label and timer together, timer as `(m:ss)` |
 | Icon | 24 |
 
@@ -131,7 +131,7 @@ People with motor, vision, hearing or cognitive disabilities need more time than
 | Disabled | container `backgroundStateDisabled`, text `contentStateDisabled`, no progress layer |
 | Focused with a keyboard | outline 3 in `borderAccent` |
 | Loading | container `backgroundInversePrimary` with a spinner of 24 instead of the text, before and after the tap |
-| Content still loading | a [Placeholder](placeholder.md), 56 high with a radius of 8, until the button can start |
+| Content still loading | a [Placeholder](placeholder.md), 56 high with a radius of 12 (`BaseRadius.radius12`), until the button can start |
 
 ## Behavior
 

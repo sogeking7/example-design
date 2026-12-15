@@ -26,11 +26,11 @@ Box(Modifier.fillMaxSize()) {
     // The map or photo goes here, as the first child.
 
     // Top corners: use the floating header. It includes the safe area.
-    FloatingHeader(navigation = { FloatingHeaderButton(BaseIcons.Rounded.Arrow_back, "Back", onClick = { }) })
+    FloatingHeader(navigation = { FloatingHeaderButton(BaseIcons.Outlined.Arrow_back, "Back", onClick = { }) })
 
     // Bottom end corner.
     IconButton(
-        icon = BaseIcons.Rounded.My_location,
+        icon = BaseIcons.Outlined.My_location,
         contentDescription = "Center the map",
         onClick = { },
         modifier = Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(16.dp),
@@ -50,7 +50,7 @@ Box(Modifier.fillMaxSize()) {
         modifier = Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(16.dp),
         kind = ButtonKind.Primary,
         shape = ButtonShape.Rounded,
-        leading = { Icon(BaseIcons.Rounded.Edit, contentDescription = null) },
+        leading = { Icon(BaseIcons.Outlined.Edit, contentDescription = null) },
         backgroundSafe = true,
     )
 }

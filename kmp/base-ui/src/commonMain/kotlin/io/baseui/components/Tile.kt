@@ -83,7 +83,7 @@ public fun Tile(
 ) {
     val c = BaseTheme.colors
     val strings = BaseTheme.strings
-    val shape = BaseRadius.large
+    val shape = BaseRadius.radius16
     // Base's preloading tile keeps the border of an unselected one.
     val picked = selected == true && enabled && !loading
     val border = when {
@@ -179,7 +179,7 @@ public fun Tile(
 
 /** [content], or while [loading] a placeholder of its size in its place. The content stays, unseen, to keep that size. */
 @Composable
-private fun Loadable(loading: Boolean, shape: Shape = BaseRadius.small, content: @Composable () -> Unit) {
+private fun Loadable(loading: Boolean, shape: Shape = BaseRadius.radius8, content: @Composable () -> Unit) {
     if (!loading) {
         content()
         return
@@ -194,7 +194,7 @@ private fun Loadable(loading: Boolean, shape: Shape = BaseRadius.small, content:
 @Composable
 private fun TextBar(width: Dp, style: TextStyle, alignment: Alignment, modifier: Modifier = Modifier) {
     val line = with(LocalDensity.current) { style.lineHeight.toDp() }
-    Box(modifier.height(line), alignment) { Placeholder(Modifier.size(width, 16.dp), BaseRadius.small) }
+    Box(modifier.height(line), alignment) { Placeholder(Modifier.size(width, 16.dp), BaseRadius.radius8) }
 }
 
 private fun Modifier.atMostTwoThirds(): Modifier = layout { measurable, constraints ->

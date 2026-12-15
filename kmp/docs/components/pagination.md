@@ -112,8 +112,8 @@ CompactPagination(page, pageCount = 40, onPageChange = { page = it }, size = Pag
 | Overflow | Value |
 |---|---|
 | "‹ Prev", "Next ›" | text buttons, target 80 x 48, 12 at the sides, `labelSmall`, `contentPrimary`, chevron 16 |
-| Select | 36 high, about 72 wide, radius 8, `backgroundTertiary`, `labelSmall` |
-| List of pages | as wide as the select, right below it without a gap, as in the picture of the site, corners 12. It scrolls when long, as in that picture. Library: up to 280 high, and it opens with the page before the current one at the top. Options in `paragraphSmall`, 48 high: those on the site, 36, are too small to touch |
+| Select | 36 high, about 72 wide, radius 12, `backgroundTertiary`, `labelSmall` |
+| List of pages | as wide as the select, right below it without a gap, as in the picture of the site, corners 16. It scrolls when long, as in that picture. Library: up to 280 high, and it opens with the page before the current one at the top. Options in `paragraphSmall`, 48 high: those on the site, 36, are too small to touch |
 | Total, such as "of 77" | `labelSmall`, `contentPrimary` |
 | Spacing | 12 before the select, 8 between select and total, 12 after the total |
 
@@ -125,7 +125,7 @@ These are the values of `Small`. The larger sizes, from the Figma file; colors, 
 | Square of the current page | 48 x 48, the whole cell | 56 x 56, the whole cell |
 | Number, total, "Prev" and "Next" | `labelMedium` | `labelLarge` |
 | Chevrons, arrow of the select | 20 | 24 |
-| "‹ Prev", "Next ›" | 48 high, 16 at the sides, at least 72 wide, fully round | 56 high, 20 at the sides, at least 80 wide, radius 8 |
+| "‹ Prev", "Next ›" | 48 high, 16 at the sides, at least 72 wide, fully round | 56 high, 20 at the sides, at least 80 wide, radius 12 |
 | Select | 48 high, page in `paragraphMedium` | 56 high, page in `paragraphLarge` |
 | Options of the list | 48 high, `paragraphMedium` | 56 high, `paragraphLarge` |
 

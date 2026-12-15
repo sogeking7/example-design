@@ -59,7 +59,7 @@ fun NoteScreen(onDelete: () -> Unit) {
         onDismissRequest = { options = false },
         title = "Note",
         trailingAction = {
-            IconButton(BaseIcons.Rounded.Close, "Close", { options = false }, kind = ButtonKind.Tertiary)
+            IconButton(BaseIcons.Outlined.Close, "Close", { options = false }, kind = ButtonKind.Tertiary)
         },
     ) {
         ListItem("Delete note", onClick = {

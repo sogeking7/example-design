@@ -106,7 +106,7 @@ Label (optional), a row of 4 to 8 slots, hint (optional). The label and the hint
 | Part | Value |
 |---|---|
 | Space between slots | 4 |
-| Corner radius of a slot | 8 |
+| Corner radius of a slot | 12 |
 | Outline in states | 3, around each slot |
 | Dot of a masked character | 12 in `Large`, as Base's pictures draw it; 8 and 10 in the smaller sizes are the library's own. Filled, `contentPrimary` |
 | Empty masked slot | ring of the same size, `contentTertiary` |

@@ -55,7 +55,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import io.baseui.icons.roundedfilled.Error
+import io.baseui.icons.filled.Error
 import io.baseui.foundation.autofill
 import io.baseui.foundation.baseIndication
 import io.baseui.foundation.isApplePlatform
@@ -190,7 +190,7 @@ public fun PinCode(
                                 modifier = Modifier
                                     .weight(1f, fill = false)
                                     .size(dimension)
-                                    .clip(BaseRadius.medium)
+                                    .clip(BaseRadius.radius12)
                                     .then(if (enabled && !readOnly) Modifier.indication(source, baseIndication()) else Modifier),
                             )
                         }
@@ -219,8 +219,8 @@ private fun Slot(
     val ink = if (!enabled) c.contentStateDisabled else if (char != null) c.contentPrimary else c.contentTertiary
     Box(
         modifier = modifier
-            .clip(BaseRadius.medium)
-            .fieldSurface(fill, outline, BaseRadius.medium),
+            .clip(BaseRadius.radius12)
+            .fieldSurface(fill, outline, BaseRadius.radius12),
         contentAlignment = Alignment.Center,
     ) {
         // Telegram's code: a character grows from nothing while it rises 20, and shrinks and fades when erased, in 150.
