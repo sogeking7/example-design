@@ -80,12 +80,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Search
-import com.composables.icons.materialsymbols.rounded.Visibility
-import com.composables.icons.materialsymbols.rounded.Visibility_off
-import com.composables.icons.materialsymbols.roundedfilled.Cancel
-import com.composables.icons.materialsymbols.roundedfilled.Check_circle
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Search
+import io.baseui.icons.rounded.Visibility
+import io.baseui.icons.rounded.Visibility_off
+import io.baseui.icons.roundedfilled.Cancel
+import io.baseui.icons.roundedfilled.Check_circle
 import io.baseui.foundation.autofill
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.baseIndication
@@ -251,7 +251,7 @@ public fun TextField(
                                     .clip(CircleShape)
                                     .then(if (clear) Modifier.baseClickable(null, role = Role.Button) { onValueChange("") } else Modifier),
                             ) {
-                                Icon(MaterialSymbols.RoundedFilled.Cancel, contentDescription = if (clear) strings.clear else null)
+                                Icon(BaseIcons.RoundedFilled.Cancel, contentDescription = if (clear) strings.clear else null)
                             }
                         }
                         trailing?.invoke()
@@ -359,7 +359,7 @@ public fun SearchField(
         shape = BaseRadius.pill,
         interactionSource = interactionSource,
         contentDescription = placeholder,
-        leading = { Icon(MaterialSymbols.Rounded.Search, contentDescription = null) },
+        leading = { Icon(BaseIcons.Rounded.Search, contentDescription = null) },
     )
 }
 
@@ -421,7 +421,7 @@ public fun PasswordField(
                     if (onMaskedChange != null) onMaskedChange(!hidden) else own = !own
                 },
             ) {
-                Icon(if (hidden) MaterialSymbols.Rounded.Visibility else MaterialSymbols.Rounded.Visibility_off, if (hidden) showLabel else hideLabel)
+                Icon(if (hidden) BaseIcons.Rounded.Visibility else BaseIcons.Rounded.Visibility_off, if (hidden) showLabel else hideLabel)
             }
         },
     )
@@ -487,8 +487,8 @@ internal fun FieldVerdict(status: FieldStatus, loading: Boolean, size: Dp, track
     val c = BaseTheme.colors
     when {
         loading -> SpinnerRing(Modifier, size, size / 8, c.contentAccent, track)
-        status == FieldStatus.Incomplete -> Icon(MaterialSymbols.RoundedFilled.Cancel, null, size = size, tint = c.contentNegative)
-        status == FieldStatus.Complete -> Icon(MaterialSymbols.RoundedFilled.Check_circle, null, size = size, tint = c.contentPositive)
+        status == FieldStatus.Incomplete -> Icon(BaseIcons.RoundedFilled.Cancel, null, size = size, tint = c.contentNegative)
+        status == FieldStatus.Complete -> Icon(BaseIcons.RoundedFilled.Check_circle, null, size = size, tint = c.contentPositive)
     }
 }
 

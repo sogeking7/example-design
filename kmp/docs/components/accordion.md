@@ -57,7 +57,7 @@ AccordionGroup(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         expanded = bags,
         onExpandedChange = { bags = it },
         description = "2 bags included",
-        leading = { Icon(MaterialSymbols.Rounded.Luggage, contentDescription = null) },
+        leading = { Icon(BaseIcons.Rounded.Luggage, contentDescription = null) },
         trailing = { ListItemTrailingText("$0") },
         contentPadding = PaddingValues(0.dp), // list items bring their own
     ) {

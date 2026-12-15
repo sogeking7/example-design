@@ -35,8 +35,8 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.roundedfilled.Favorite
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.roundedfilled.Favorite
 import io.baseui.components.*
 import io.baseui.theme.BaseLightColors
 import io.baseui.theme.BaseRadius
@@ -92,7 +92,7 @@ class DisplayVariantsTest {
                 "Home",
                 description = "1455 Market St",
                 loading = true,
-                leading = { Icon(MaterialSymbols.RoundedFilled.Favorite, null, size = 24.dp) },
+                leading = { Icon(BaseIcons.RoundedFilled.Favorite, null, size = 24.dp) },
                 trailing = { ListItemTrailingText("$8.40", description = "2 items") },
             )
         }

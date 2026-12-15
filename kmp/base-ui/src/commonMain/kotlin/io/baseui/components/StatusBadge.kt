@@ -13,10 +13,10 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Check
-import com.composables.icons.materialsymbols.rounded.Exclamation
-import com.composables.icons.materialsymbols.rounded.Info_i
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Check
+import io.baseui.icons.rounded.Exclamation
+import io.baseui.icons.rounded.Info_i
 import io.baseui.theme.BaseTheme
 
 /** The status a [StatusBadge], [Banner] or [SystemBanner] communicates. */
@@ -63,9 +63,9 @@ public fun StatusBadge(
         contentAlignment = Alignment.Center,
     ) {
         val symbol = when (status) {
-            Status.Positive -> MaterialSymbols.Rounded.Check
-            Status.Information -> MaterialSymbols.Rounded.Info_i
-            else -> MaterialSymbols.Rounded.Exclamation
+            Status.Positive -> BaseIcons.Rounded.Check
+            Status.Information -> BaseIcons.Rounded.Info_i
+            else -> BaseIcons.Rounded.Exclamation
         }
         // The triangle is widest at the bottom.
         val down = if (status == Status.Warning) size * 0.08f else 0.dp

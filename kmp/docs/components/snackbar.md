@@ -42,7 +42,7 @@ fun StopRow(name: String, snackbars: SnackbarState, scope: CoroutineScope, onRem
         text = name,
         trailing = {
             IconButton(
-                icon = MaterialSymbols.Rounded.Delete,
+                icon = BaseIcons.Rounded.Delete,
                 contentDescription = "Remove $name",
                 onClick = {
                     onRemove()
@@ -80,7 +80,7 @@ suspend fun sendReceipt(snackbars: SnackbarState, send: suspend () -> Unit) = co
     snackbars.show(
         SnackbarMessage(
             text = "Receipt sent",
-            leading = { Icon(MaterialSymbols.RoundedFilled.Check_circle, contentDescription = null) },
+            leading = { Icon(BaseIcons.RoundedFilled.Check_circle, contentDescription = null) },
         ),
     )
 }
@@ -102,9 +102,9 @@ A snackbar with `loading = true` has no time limit: it stays until your code end
 |---|---|
 | Neutral | none, or an icon that fits the action |
 | Loading | `loading = true`, a spinner |
-| Success | `MaterialSymbols.RoundedFilled.Check_circle` |
-| Warning | `MaterialSymbols.RoundedFilled.Warning` |
-| Failure | `MaterialSymbols.RoundedFilled.Cancel` |
+| Success | `BaseIcons.RoundedFilled.Check_circle` |
+| Warning | `BaseIcons.RoundedFilled.Warning` |
+| Failure | `BaseIcons.RoundedFilled.Cancel` |
 
 The container has the same color in all states.
 

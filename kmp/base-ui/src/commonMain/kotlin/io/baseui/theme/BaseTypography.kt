@@ -58,8 +58,11 @@ public class BaseTypography(
  * Creates the Base type scale.
  *
  * Uber's typefaces (Uber Move and Uber Move Text) are proprietary and are not part of this library. The defaults
- * are the fallback Base Web itself uses, the platform's system font, and [BaseTheme] shows them. The library ships no font
- * (the owner, 2026-12-14; it shipped Inter, then Telegram's Roboto on Android, before).
+ * are the library's own: Roboto on Android, bundled so that it is the same on every phone, and the system font San
+ * Francisco on iOS (the owner, 2026-12-15). [FontFamily.Default] stands for them; pass [FontFamily.SansSerif] for the
+ * font that the phone's maker or its owner has set on Android.
+ *
+ * Headings and displays have weight 500, Telegram's bold, in place of Base's 700 (the owner, 2026-12-15).
  *
  * @param headingFontFamily font of headings and displays (Uber Move on Uber's products).
  * @param textFontFamily font of paragraphs and labels (Uber Move Text on Uber's products).
@@ -78,16 +81,16 @@ public fun baseTypography(
     labelSmall = baseStyle(textFontFamily, 500, 14, 16),
     labelMedium = baseStyle(textFontFamily, 500, 16, 20),
     labelLarge = baseStyle(textFontFamily, 500, 18, 24),
-    headingXSmall = baseStyle(headingFontFamily, 700, 20, 28, letterSpacing = 0.3f),
-    headingSmall = baseStyle(headingFontFamily, 700, 24, 32),
-    headingMedium = baseStyle(headingFontFamily, 700, 28, 36),
-    headingLarge = baseStyle(headingFontFamily, 700, 32, 40),
-    headingXLarge = baseStyle(headingFontFamily, 700, 36, 44),
-    headingXXLarge = baseStyle(headingFontFamily, 700, 40, 52),
-    displayXSmall = baseStyle(headingFontFamily, 700, 36, 44),
-    displaySmall = baseStyle(headingFontFamily, 700, 44, 52),
-    displayMedium = baseStyle(headingFontFamily, 700, 52, 64),
-    displayLarge = baseStyle(headingFontFamily, 700, 96, 112),
+    headingXSmall = baseStyle(headingFontFamily, 500, 20, 28, letterSpacing = 0.3f),
+    headingSmall = baseStyle(headingFontFamily, 500, 24, 32),
+    headingMedium = baseStyle(headingFontFamily, 500, 28, 36),
+    headingLarge = baseStyle(headingFontFamily, 500, 32, 40),
+    headingXLarge = baseStyle(headingFontFamily, 500, 36, 44),
+    headingXXLarge = baseStyle(headingFontFamily, 500, 40, 52),
+    displayXSmall = baseStyle(headingFontFamily, 500, 36, 44),
+    displaySmall = baseStyle(headingFontFamily, 500, 44, 52),
+    displayMedium = baseStyle(headingFontFamily, 500, 52, 64),
+    displayLarge = baseStyle(headingFontFamily, 500, 96, 112),
     monoParagraphXSmall = baseStyle(monoFontFamily, 400, 12, 20),
     monoParagraphSmall = baseStyle(monoFontFamily, 400, 14, 20),
     monoParagraphMedium = baseStyle(monoFontFamily, 400, 16, 24),
@@ -96,20 +99,20 @@ public fun baseTypography(
     monoLabelSmall = baseStyle(monoFontFamily, 500, 14, 16),
     monoLabelMedium = baseStyle(monoFontFamily, 500, 16, 20),
     monoLabelLarge = baseStyle(monoFontFamily, 500, 18, 24),
-    monoHeadingXSmall = baseStyle(monoFontFamily, 700, 20, 28),
-    monoHeadingSmall = baseStyle(monoFontFamily, 700, 24, 32),
-    monoHeadingMedium = baseStyle(monoFontFamily, 700, 28, 36),
-    monoHeadingLarge = baseStyle(monoFontFamily, 700, 32, 40),
-    monoHeadingXLarge = baseStyle(monoFontFamily, 700, 36, 44),
-    monoHeadingXXLarge = baseStyle(monoFontFamily, 700, 40, 52),
-    monoDisplayXSmall = baseStyle(monoFontFamily, 700, 36, 44),
-    monoDisplaySmall = baseStyle(monoFontFamily, 700, 44, 52),
-    monoDisplayMedium = baseStyle(monoFontFamily, 700, 52, 64),
-    monoDisplayLarge = baseStyle(monoFontFamily, 700, 96, 112),
+    monoHeadingXSmall = baseStyle(monoFontFamily, 500, 20, 28),
+    monoHeadingSmall = baseStyle(monoFontFamily, 500, 24, 32),
+    monoHeadingMedium = baseStyle(monoFontFamily, 500, 28, 36),
+    monoHeadingLarge = baseStyle(monoFontFamily, 500, 32, 40),
+    monoHeadingXLarge = baseStyle(monoFontFamily, 500, 36, 44),
+    monoHeadingXXLarge = baseStyle(monoFontFamily, 500, 40, 52),
+    monoDisplayXSmall = baseStyle(monoFontFamily, 500, 36, 44),
+    monoDisplaySmall = baseStyle(monoFontFamily, 500, 44, 52),
+    monoDisplayMedium = baseStyle(monoFontFamily, 500, 52, 64),
+    monoDisplayLarge = baseStyle(monoFontFamily, 500, 96, 112),
 )
 
 private fun baseStyle(family: FontFamily, weight: Int, size: Int, lineHeight: Int, letterSpacing: Float = 0f): TextStyle {
-    // The system font of iOS needs its optical size and Apple's tracking to look as a native label does.
+    // Roboto on Android; on iOS San Francisco with its optical size and Apple's tracking, as in a native label.
     val system = if (family == FontFamily.Default) systemFontAt(size) else null
     val spacing = letterSpacing + (system?.letterSpacing ?: 0f)
     return TextStyle(

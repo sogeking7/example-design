@@ -28,7 +28,7 @@ leads one level up, so add a trail only when people need to jump several levels.
 Column {
     NavigationHeader(
         title = "Oat milk",
-        navigation = { HeaderIcon(MaterialSymbols.Rounded.Arrow_back, "Back", onClick = { /* go back */ }) },
+        navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onClick = { /* go back */ }) },
     )
     Breadcrumbs(
         items = listOf(

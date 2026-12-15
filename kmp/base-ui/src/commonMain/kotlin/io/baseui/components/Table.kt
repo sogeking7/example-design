@@ -35,9 +35,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Keyboard_arrow_down
-import com.composables.icons.materialsymbols.rounded.Keyboard_arrow_up
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Keyboard_arrow_down
+import io.baseui.icons.rounded.Keyboard_arrow_up
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.roomyLines
 import io.baseui.theme.BaseTheme
@@ -180,7 +180,7 @@ public fun <T> Table(
                             )
                         }
                         if (sort != null) {
-                            val icon = if (sort == SortDirection.Ascending) MaterialSymbols.Rounded.Keyboard_arrow_up else MaterialSymbols.Rounded.Keyboard_arrow_down
+                            val icon = if (sort == SortDirection.Ascending) BaseIcons.Rounded.Keyboard_arrow_up else BaseIcons.Rounded.Keyboard_arrow_down
                             Icon(icon, contentDescription = null, size = size.sortIcon, tint = c.contentPrimary)
                         }
                     }

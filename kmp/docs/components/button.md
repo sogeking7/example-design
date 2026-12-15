@@ -56,11 +56,11 @@ Button(
     kind = ButtonKind.Secondary,
     size = ButtonSize.Small,
     shape = ButtonShape.Rounded,
-    trailing = { Icon(MaterialSymbols.Rounded.Keyboard_arrow_down, contentDescription = null) },
+    trailing = { Icon(BaseIcons.Rounded.Keyboard_arrow_down, contentDescription = null) },
 )
 
 // Artwork only. Name the action, not the picture.
-IconButton(MaterialSymbols.Rounded.Call, contentDescription = "Call courier", onClick = { })
+IconButton(BaseIcons.Rounded.Call, contentDescription = "Call courier", onClick = { })
 
 // Initials or a number from 1 to 9 in a circle.
 IconButton(text = "DK", contentDescription = "Profile of Dana K.", onClick = { })

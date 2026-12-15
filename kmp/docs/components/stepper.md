@@ -28,7 +28,7 @@ var passengers by remember { mutableStateOf(1) }
 ListItem(
     text = "Passengers",
     description = "Maximum 6",
-    leading = { Icon(MaterialSymbols.RoundedFilled.Group, contentDescription = null) },
+    leading = { Icon(BaseIcons.RoundedFilled.Group, contentDescription = null) },
     trailing = {
         Stepper(
             value = passengers,

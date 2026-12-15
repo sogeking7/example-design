@@ -38,7 +38,7 @@ Row(
             modifier = Modifier.weight(1f).fillMaxHeight(),
             lines = listOf(item.price, item.note),
             selected = plan == index,
-            leading = { Icon(MaterialSymbols.Rounded.Pedal_bike, contentDescription = null) },
+            leading = { Icon(BaseIcons.Rounded.Pedal_bike, contentDescription = null) },
             trailing = { Radio(selected = plan == index, onClick = null) },
         )
     }
@@ -71,7 +71,7 @@ Tile(
     onClick = { },
     modifier = Modifier.fillMaxWidth(),
     lines = listOf("12 trips this month"),
-    leading = { Icon(MaterialSymbols.Rounded.History, contentDescription = null) },
+    leading = { Icon(BaseIcons.Rounded.History, contentDescription = null) },
     trailing = { ListItemChevron() },
 )
 ```

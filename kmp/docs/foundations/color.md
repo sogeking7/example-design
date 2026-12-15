@@ -13,7 +13,7 @@ Row(Modifier.fillMaxWidth().background(colors.backgroundPrimary).padding(16.dp))
         Text("Visa ending in 4242", color = colors.contentPrimary)
         Text("Expired", color = colors.contentNegative, style = BaseTheme.typography.paragraphSmall)
     }
-    Icon(MaterialSymbols.RoundedFilled.Error, contentDescription = null, tint = colors.contentNegative)
+    Icon(BaseIcons.RoundedFilled.Error, contentDescription = null, tint = colors.contentNegative)
 }
 ```
 
@@ -72,7 +72,7 @@ fun App(content: @Composable () -> Unit) {
 
 | Token | Light | Dark | Use it for |
 |---|---|---|---|
-| `contentPrimary` | #000000 | #DEDEDE | Titles, labels, body text and most icons. The default of `Text` and `Icon` |
+| `contentPrimary` | #1A1D21 | #DEDEDE | Titles, labels, body text and most icons. The default of `Text` and `Icon`. The light value is Telegram's main text color, not Base's #000000 (the owner, 2026-12-15) |
 | `contentSecondary` | #4B4B4B | #C4C4C4 | Descriptions and supporting lines |
 | `contentTertiary` | #5E5E5E | #ABABAB | Hints, placeholder text, empty checkboxes, radios and stars, inactive tabs |
 | `contentStateDisabled` | #A6A6A6 | #5D5D5D | Any disabled text or icon |
@@ -165,7 +165,7 @@ Calculated from the values above, light / dark. Limits: 4.5 for text up to 18, 3
 
 | Text or icon | on `backgroundPrimary` | on `backgroundSecondary` | on `backgroundTertiary` |
 |---|---|---|---|
-| `contentPrimary` | 21.0 / 13.5 | 18.9 / 10.8 | 17.1 / 8.7 |
+| `contentPrimary` | 16.9 / 13.5 | 15.2 / 10.8 | 13.8 / 8.7 |
 | `contentSecondary` | 8.7 / 10.4 | 7.9 / 8.3 | 7.1 / 6.7 |
 | `contentTertiary` | 6.5 / 7.9 | 5.8 / 6.3 | 5.3 / 5.1 |
 | `contentAccent` | 4.6 / 5.3 | 4.1 / 4.3 | 3.7 / 3.5 |

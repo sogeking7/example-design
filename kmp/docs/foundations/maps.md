@@ -25,11 +25,11 @@ fun MapOverlay(onRecenter: () -> Unit, onSafety: () -> Unit, modifier: Modifier 
             kind = ButtonKind.Secondary,
             size = ButtonSize.Small,
             shape = ButtonShape.Rounded,
-            leading = { Icon(MaterialSymbols.Rounded.Shield, contentDescription = null) },
+            leading = { Icon(BaseIcons.Rounded.Shield, contentDescription = null) },
             backgroundSafe = true,
         )
         IconButton(
-            icon = MaterialSymbols.Rounded.My_location,
+            icon = BaseIcons.Rounded.My_location,
             contentDescription = "Show my location",
             onClick = onRecenter,
             backgroundSafe = true,
@@ -83,6 +83,64 @@ From bottom to top:
 3. **Map controls**: buttons that float over the map.
 
 Map elements stay as close to Base as possible. Color and size may differ where zoom, density or collisions ask for it.
+
+## Basemap colors
+
+The palette of Uber's map theme "Santurce". Base prints no values, so these are read from the pixels of the public Maps
+page: the light map, the dark map and the chart of the palette. Where the light map and the chart differ, the map wins.
+Uber says that it is redesigning this theme.
+
+| Part | Light | Dark |
+|---|---|---|
+| Land | `#ECEFF4` | `#3E434C` |
+| Water | `#B3DAFF` | `#525969` |
+| Park, forest | `#A7DFB6` | `#333842` |
+| Grass | `#B8EEC6` | `#333842` * |
+| Shrub | `#E2EFE2` | `#333842` * |
+| Crop | `#E6F4E7` | `#333842` * |
+| Beach | `#FCF5CF` | `#3E434C` * |
+| Barren | `#F5F5F5` | `#3E434C` * |
+| Snow | `#FAFAFA` | `#3E434C` * |
+| Hospital | `#F5E0E1` | `#3E434C` |
+| Airport | `#CBD4E1` | `#333842` * |
+| Runway | `#B1BBCA` | `#262933` * |
+| Road | `#FFFFFF` | `#262933` |
+| Road outline | `#D5DBDF` | `#262933` * |
+| Highway | `#8599D1` | `#1E2333` |
+| Highway outline | `#798CBC` | `#1E2333` * |
+| Other highways, ramps | `#A2AFD3` | `#1E2333` |
+| Their outline | `#91A0C9` | `#1E2333` * |
+| District names | `#92AADD` | `#7D91B6` |
+| Place names | `#556268` | `#8C94A5` |
+| Park names | `#2A885D` | `#67947F` |
+| Road names | `#444444` | `#CDCDCD` |
+| Highway names | `#1E1E1E` | `#CDCDCD` |
+| Edge around names | `#FFFFFF` | `#08080B` |
+
+\* The library's own: the dark picture does not show this part, so it takes the color of the nearest part that it does show.
+
+The chart draws the greens as ramps and does not say what the steps mean. Park takes the color of the light map; grass, shrub
+and crop take the right end of their ramp, the end that matches the map for parks (the library's own).
+
+In code they are `BaseLightMapColors` and `BaseDarkMapColors`. Each makes a whole style for a map SDK:
+
+```kotlin
+val colors = if (BaseTheme.colors.isLight) BaseLightMapColors else BaseDarkMapColors
+val google = remember(colors) { colors.googleMapStyle() }
+val openStreetMap = remember(colors) {
+    colors.openStreetMapStyle(
+        tiles = "https://tiles.openfreemap.org/planet",
+        glyphs = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+    )
+}
+```
+
+- Google Maps: pass the text to `MapStyleOptions(json)` on Android and `GMSMapStyle(jsonString:)` on iOS. Google ignores it on a
+  map with a map ID.
+- OpenStreetMap: pass the text to MapLibre as the style. It needs vector tiles in the OpenMapTiles schema; OpenFreeMap above is
+  one source. The ready pictures of `tile.openstreetmap.org` have their colors baked in. The app must show "© OpenStreetMap".
+- The widths of roads, the sizes of names and the zooms at which they appear are the library's own. The OpenStreetMap style
+  draws no buildings, rails or place icons.
 
 ## Elements
 

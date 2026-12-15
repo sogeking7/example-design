@@ -33,9 +33,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Star
-import com.composables.icons.materialsymbols.roundedfilled.Star
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Star
+import io.baseui.icons.roundedfilled.Star
 import io.baseui.foundation.adjustable
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
@@ -118,7 +118,7 @@ public fun StarRating(
                 EmptyLargeStar(color, size.star, tap)
             } else {
                 Icon(
-                    imageVector = if (filled) MaterialSymbols.RoundedFilled.Star else MaterialSymbols.Rounded.Star,
+                    imageVector = if (filled) BaseIcons.RoundedFilled.Star else BaseIcons.Rounded.Star,
                     contentDescription = null,
                     modifier = tap,
                     size = size.star,
@@ -135,7 +135,7 @@ public fun StarRating(
  */
 @Composable
 private fun EmptyLargeStar(color: Color, size: Dp, modifier: Modifier) {
-    val star = MaterialSymbols.RoundedFilled.Star
+    val star = BaseIcons.RoundedFilled.Star
     val shape = remember(star) {
         Path().apply { star.root.forEach { node -> if (node is VectorPath) node.pathData.toPath(this) } }
     }
@@ -174,7 +174,7 @@ public fun DescriptiveRating(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(rating, color = color, style = style)
-        Icon(MaterialSymbols.RoundedFilled.Star, contentDescription = null, size = star, tint = color)
+        Icon(BaseIcons.RoundedFilled.Star, contentDescription = null, size = star, tint = color)
         if (trailingText != null) Text(trailingText, color = color, style = style)
     }
 }

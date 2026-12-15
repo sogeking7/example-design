@@ -42,7 +42,7 @@ fun CartScreen(extras: Map<String, Boolean>, onExtra: (String, Boolean) -> Unit,
         // Title of the screen. NavigationHeader marks it as a heading.
         NavigationHeader(
             title = "Your order",
-            navigation = { HeaderIcon(MaterialSymbols.Rounded.Arrow_back, "Back", onBack) },
+            navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onBack) },
         )
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             SectionHeading("Extras") // a real heading for screen readers
@@ -88,7 +88,7 @@ fun CartScreen(extras: Map<String, Boolean>, onExtra: (String, Boolean) -> Unit,
 TextField(value = "", onValueChange = { }, label = "Last name", status = FieldStatus.Error, hint = "Required field")
 
 // Good: the icon has its own surface above the map.
-FloatingHeader(navigation = { FloatingHeaderButton(MaterialSymbols.Rounded.Arrow_back, "Back", onClick = { }) })
+FloatingHeader(navigation = { FloatingHeaderButton(BaseIcons.Rounded.Arrow_back, "Back", onClick = { }) })
 ```
 
 ## Touch targets
@@ -104,7 +104,7 @@ Box(
         .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
         .clickable(onClickLabel = "Open the map", role = Role.Button) { },
     Alignment.Center,
-) { Icon(MaterialSymbols.Rounded.Map, contentDescription = "Map", size = 20.dp) }
+) { Icon(BaseIcons.Rounded.Map, contentDescription = "Map", size = 20.dp) }
 ```
 
 ## Time

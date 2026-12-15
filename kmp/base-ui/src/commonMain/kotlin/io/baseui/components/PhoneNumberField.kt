@@ -45,8 +45,8 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Keyboard_arrow_down
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Keyboard_arrow_down
 import io.baseui.foundation.AnchoredPopup
 import io.baseui.foundation.PopupSide
 import io.baseui.foundation.digits
@@ -137,7 +137,7 @@ public fun PhoneNumberField(
                     leading = countryLeading?.let { { it(country) } },
                     trailing = {
                         val ink = if (!enabled) c.contentStateDisabled else if (open) c.contentPrimary else c.contentTertiary
-                        Icon(MaterialSymbols.Rounded.Keyboard_arrow_down, null, tint = ink)
+                        Icon(BaseIcons.Rounded.Keyboard_arrow_down, null, tint = ink)
                     },
                 ) {
                     Text(country.dialCode, color = if (enabled) c.contentPrimary else c.contentStateDisabled, style = size.text.leftToRight(), maxLines = 1, softWrap = false)

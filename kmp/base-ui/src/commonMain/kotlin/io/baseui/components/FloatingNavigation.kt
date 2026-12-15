@@ -120,6 +120,10 @@ public class FloatingNavigationItem(
  * - The labels fit as Telegram's: with 16 around each, else 8, else 4 and a smaller size; tabs that fit an equal share
  *   share the room, the others are as wide as their label.
  * - A count pops in and out in 380, ease out quint, and rolls when it changes.
+ * - The page fades out behind the bar, over the whole width and down to the edge of the screen, as in Telegram.
+ *
+ * @param fadeColor the color of the page, which the fade behind the bar goes to. Pass the page's own background when it
+ *   is not backgroundPrimary, or [Color.Transparent] for no fade. Not used on iOS.
  */
 @Composable
 public fun FloatingNavigation(
@@ -130,6 +134,7 @@ public fun FloatingNavigation(
     onReselect: ((Int) -> Unit)? = null,
     windowInsets: WindowInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
     pagePosition: (() -> Float)? = null,
+    fadeColor: Color = BaseTheme.colors.backgroundPrimary,
 ) {
     if (items.isEmpty()) return
     // iOS shows UIKit's own floating bar, the owner's decision of 2026-12-14.
@@ -166,6 +171,12 @@ public fun FloatingNavigation(
     Box(
         modifier
             .fillMaxWidth()
+            .drawBehind {
+                // Telegram's fadeView: the page dissolves under the bar over 60 and stays at 81% below that.
+                val alpha = fadeColor.alpha
+                val stops = TabBarFade.map { fadeColor.copy(alpha = alpha * it) }
+                drawRect(Brush.verticalGradient(stops, startY = 0f, endY = TabBarFadeHeight.toPx()))
+            }
             .windowInsetsPadding(windowInsets)
             // Telegram's margin of 8 around the bar.
             .padding(BaseSizing.scale300),
@@ -410,7 +421,7 @@ private fun FloatingTab(
 private fun Counter(text: String, shown: Float, error: Float, modifier: Modifier) {
     val c = BaseTheme.colors
     val fill = blendSrgb(c.backgroundAccent, c.backgroundNegative, error)
-    val style = BaseTheme.typography.labelXSmall.copy(fontSize = SmallLabel, fontWeight = FontWeight.Bold, color = c.contentOnColor)
+    val style = BaseTheme.typography.labelXSmall.copy(fontSize = SmallLabel, color = c.contentOnColor)
     Box(
         modifier
             // Telegram's place: its middle 11 right of the icon's middle, near the top of the tab.
@@ -533,3 +544,7 @@ private val TabBarRimTopLight = Color(0x11000000)
 private val TabBarRimBottomLight = Color(0x20000000)
 private val TabBarRimTopDark = Color(0x06FFFFFF)
 private val TabBarRimBottomDark = Color(0x11FFFFFF)
+
+// Telegram's BlurredBackgroundWithFadeDrawable as MainTabsActivity sets it: 0, 0x60, 0xB0 and 0xE8 of 285, evenly spaced.
+private val TabBarFadeHeight = 60.dp
+private val TabBarFade = floatArrayOf(0f, 0.337f, 0.618f, 0.814f)

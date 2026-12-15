@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
 import io.baseui.navigation.LocalNavigationSlide
 import androidx.compose.foundation.lazy.rememberLazyListState
-import com.composables.icons.materialsymbols.rounded.Notifications_off
-import com.composables.icons.materialsymbols.rounded.Notifications
-import com.composables.icons.materialsymbols.rounded.Archive
-import com.composables.icons.materialsymbols.MaterialSymbols
+import io.baseui.icons.rounded.Notifications_off
+import io.baseui.icons.rounded.Notifications
+import io.baseui.icons.rounded.Archive
+import io.baseui.icons.BaseIcons
 import kotlinx.coroutines.launch
 import io.baseui.components.ListItemTrailingText
 import io.baseui.components.ListItemSwipeAction
@@ -279,9 +279,9 @@ private fun SwipeRows() {
                     swipeAction = when {
                         selecting -> null
                         // As archiving in Telegram: the row slides out and the list closes the gap.
-                        chat % 3 == 2 -> ListItemSwipeAction(MaterialSymbols.Rounded.Archive, "Archive", leaves = true) { chats.remove(chat) }
+                        chat % 3 == 2 -> ListItemSwipeAction(BaseIcons.Rounded.Archive, "Archive", leaves = true) { chats.remove(chat) }
                         else -> ListItemSwipeAction(
-                            if (quiet) MaterialSymbols.Rounded.Notifications else MaterialSymbols.Rounded.Notifications_off,
+                            if (quiet) BaseIcons.Rounded.Notifications else BaseIcons.Rounded.Notifications_off,
                             if (quiet) "Unmute" else "Mute",
                         ) { if (quiet) muted.remove(chat) else muted.add(chat) }
                     },

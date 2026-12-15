@@ -37,8 +37,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Close
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Close
 import io.baseui.foundation.AnchoredPopup
 import io.baseui.foundation.PopupSide
 import io.baseui.foundation.Spotlight
@@ -217,7 +217,7 @@ private fun PopoverClose(label: String, onClick: () -> Unit, scrolled: () -> Int
             .clip(CircleShape)
             .baseClickable(null, role = Role.Button, onClick = onClick),
         Alignment.Center,
-    ) { Icon(MaterialSymbols.Rounded.Close, label, size = 20.dp, tint = BaseTheme.colors.contentPrimary) }
+    ) { Icon(BaseIcons.Rounded.Close, label, size = 20.dp, tint = BaseTheme.colors.contentPrimary) }
 }
 
 private fun Modifier.spokenAs(words: String?, text: String): Modifier =

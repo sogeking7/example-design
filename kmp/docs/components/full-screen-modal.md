@@ -73,9 +73,9 @@ fun SignUpModal(visible: Boolean, onClose: () -> Unit, steps: List<@Composable (
         title = "Create a profile",
         dismissible = false,
         navigation = if (step == 0) null else {
-            { HeaderIcon(MaterialSymbols.Rounded.Arrow_back, "Back", { step-- }) }
+            { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", { step-- }) }
         },
-        actions = { HeaderIcon(MaterialSymbols.Rounded.Help, "Help", {}) },
+        actions = { HeaderIcon(BaseIcons.Rounded.Help, "Help", {}) },
         dock = {
             ButtonDock {
                 val last = step == steps.lastIndex

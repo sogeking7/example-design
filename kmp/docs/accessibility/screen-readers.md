@@ -62,7 +62,7 @@ ListItem(
 
 // Your own layout: 1 stop instead of 2.
 Row(Modifier.semantics(mergeDescendants = true) { }, Arrangement.spacedBy(8.dp)) {
-    Icon(MaterialSymbols.Rounded.Schedule, contentDescription = null)
+    Icon(BaseIcons.Rounded.Schedule, contentDescription = null)
     Text("Open until 9 PM")
 }
 ```
@@ -108,7 +108,7 @@ Row(Modifier.semantics(mergeDescendants = true) { }, Arrangement.spacedBy(8.dp))
 @Composable
 fun SaveButton(saved: Boolean, onSavedChange: (Boolean) -> Unit) {
     IconButton(
-        icon = if (saved) MaterialSymbols.RoundedFilled.Bookmark else MaterialSymbols.Rounded.Bookmark,
+        icon = if (saved) BaseIcons.RoundedFilled.Bookmark else BaseIcons.Rounded.Bookmark,
         contentDescription = "Bookmark", // the name never changes
         onClick = { onSavedChange(!saved) },
         modifier = Modifier.semantics { stateDescription = if (saved) "Saved" else "Not saved" },

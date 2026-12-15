@@ -49,9 +49,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Close
-import com.composables.icons.materialsymbols.roundedfilled.Play_arrow
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Close
+import io.baseui.icons.roundedfilled.Play_arrow
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
 import io.baseui.foundation.roomyLines
@@ -250,7 +250,7 @@ public fun CardVideo(
 private fun PlayButton(modifier: Modifier) {
     val c = BaseTheme.colors
     Box(modifier.size(56.dp).background(c.backgroundSecondary, CircleShape), Alignment.Center) {
-        Icon(MaterialSymbols.RoundedFilled.Play_arrow, null, size = 24.dp, tint = c.contentPrimary)
+        Icon(BaseIcons.RoundedFilled.Play_arrow, null, size = 24.dp, tint = c.contentPrimary)
     }
 }
 
@@ -389,7 +389,7 @@ public fun CardHeader(
                     .then(if (closeIsAction) Modifier.clearAndSetSemantics {} else Modifier)
                     .baseClickable(null, role = Role.Button, onClick = onDismiss),
                 contentAlignment = Alignment.Center,
-            ) { Icon(MaterialSymbols.Rounded.Close, dismissLabel, size = 24.dp, tint = ink) }
+            ) { Icon(BaseIcons.Rounded.Close, dismissLabel, size = 24.dp, tint = ink) }
         }
     }
 }

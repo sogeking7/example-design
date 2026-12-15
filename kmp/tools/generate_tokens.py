@@ -67,6 +67,8 @@ for name, dark in (("Light", False), ("Dark", True)):
 
 # --- Semantic colors ---------------------------------------------------------------------------
 lc, dc = L["colors"], D["colors"]
+# Telegram's main text color on light themes, in place of Base's black (the owner, 2026-12-15).
+lc["contentPrimary"] = "#1A1D21"
 keys = list(lc)
 sem = [k for k in keys[keys.index("backgroundPrimary"):] if k in dc]
 end = sem.index("membership")
@@ -120,8 +122,11 @@ o += """
  * Creates the Base type scale.
  *
  * Uber's typefaces (Uber Move and Uber Move Text) are proprietary and are not part of this library. The defaults
- * are the fallback Base Web itself uses, the platform's system font, and [BaseTheme] shows them. The library ships no font
- * (the owner, 2026-12-13; it shipped Inter before).
+ * are the library's own: Roboto on Android, bundled so that it is the same on every phone, and the system font San
+ * Francisco on iOS (the owner, 2026-12-15). [FontFamily.Default] stands for them; pass [FontFamily.SansSerif] for the
+ * font that the phone's maker or its owner has set on Android.
+ *
+ * Headings and displays have weight 500, Telegram's bold, in place of Base's 700 (the owner, 2026-12-15).
  *
  * @param headingFontFamily font of headings and displays (Uber Move on Uber's products).
  * @param textFontFamily font of paragraphs and labels (Uber Move Text on Uber's products).
@@ -137,14 +142,15 @@ px = lambda v: int(v.replace("px", ""))
 for k in roles:
     s = T[k]
     fam = "monoFontFamily" if k.startswith("Mono") else ("headingFontFamily" if re.match("Heading|Display", k) else "textFontFamily")
-    w = 400 if s["fontWeight"] == "normal" else int(s["fontWeight"])
+    # Headings and displays are 700 in Base. Telegram's bold is 500 everywhere (the owner, 2026-12-15).
+    w = 400 if s["fontWeight"] == "normal" else min(int(s["fontWeight"]), 500)
     # The file had 0.3 sp on HeadingXSmall by hand before 2026-12-13; the generator keeps it.
     extra = ", letterSpacing = 0.3f" if k == "HeadingXSmall" else ""
     o += f"    {low(k)} = baseStyle({fam}, {w}, {px(s['fontSize'])}, {px(s['lineHeight'])}{extra}),\n"
 o += """)
 
 private fun baseStyle(family: FontFamily, weight: Int, size: Int, lineHeight: Int, letterSpacing: Float = 0f): TextStyle {
-    // The system font of iOS needs its optical size and Apple's tracking to look as a native label does.
+    // Roboto on Android; on iOS San Francisco with its optical size and Apple's tracking, as in a native label.
     val system = if (family == FontFamily.Default) systemFontAt(size) else null
     val spacing = letterSpacing + (system?.letterSpacing ?: 0f)
     return TextStyle(

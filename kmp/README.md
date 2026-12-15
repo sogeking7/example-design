@@ -40,9 +40,9 @@ In the root of your project:
 
 ```bash
 git submodule add https://github.com/sogeking7/example-design.git external/base-ui
-git -C external/base-ui checkout v1.3.2
+git -C external/base-ui checkout v1.4.0
 git add .gitmodules external/base-ui
-git commit -m "Add Base UI 1.3.2"
+git commit -m "Add Base UI 1.4.0"
 ```
 
 The repository is public. Use the HTTPS address: then everyone who clones your project gets the library, also CI, without an SSH key or a sign-in.
@@ -69,7 +69,7 @@ In `build.gradle.kts` of your shared module:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.baseui:base-ui:1.3.2")
+            implementation("io.baseui:base-ui:1.4.0")
         }
     }
 }
@@ -103,9 +103,9 @@ In the project that uses the library:
 
 ```bash
 git -C external/base-ui fetch --tags
-git -C external/base-ui checkout v1.3.2
+git -C external/base-ui checkout v1.4.0
 git add external/base-ui
-git commit -m "Update Base UI to 1.3.0"
+git commit -m "Update Base UI to 1.4.0"
 ```
 
 Change the version in the dependency line to the same number.
@@ -114,7 +114,7 @@ Change the version in the dependency line to the same number.
 
 Changes to the files in `external/base-ui/kmp` are in the next build of your project. Nothing has to be published.
 
-After `checkout v1.3.2` the submodule is not on a branch. Before you change files, go to a branch, and push from there:
+After `checkout v1.4.0` the submodule is not on a branch. Before you change files, go to a branch, and push from there:
 
 ```bash
 git -C external/base-ui switch main
@@ -127,7 +127,7 @@ Then commit the new submodule commit in your project too.
 In this repository:
 
 1. Change `VERSION_NAME` in `gradle.properties`. In `catalog/androidApp/build.gradle.kts`, change `versionName` to the same number and add 1 to `versionCode`.
-2. Commit, then tag and push: `git tag -a v1.3.2 -m "v1.3.2"` and `git push origin main v1.3.2`.
+2. Commit, then tag and push: `git tag -a v1.4.0 -m "v1.4.0"` and `git push origin main v1.4.0`.
 
 ### Without a submodule
 
@@ -159,8 +159,8 @@ The group, artifact and version of the published library are set in `gradle.prop
 ```kotlin
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Arrow_back
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Arrow_back
 import io.baseui.components.*
 import io.baseui.theme.BaseTheme
 
@@ -170,7 +170,7 @@ fun App() = BaseTheme {
     var open by remember { mutableStateOf(false) }
 
     Column {
-        NavigationHeader("Account", navigation = { HeaderIcon(MaterialSymbols.Rounded.Arrow_back, "Back", onClick = {}) })
+        NavigationHeader("Account", navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onClick = {}) })
         TextField(email, { email = it }, label = "Email", hint = "We never share it")
         ListItem("Payment", description = "Visa ••••4242", trailing = { ListItemChevron() }, onClick = { open = true })
         Button("Save", onClick = {})
@@ -207,7 +207,7 @@ BaseTheme(strings = BaseStrings(close = "Закрыть", loading = "Загру�
 
 ### Fonts
 
-The Uber Move fonts are proprietary, so the library ships no font and uses the system font of the phone: San Francisco on iOS, and on Android Roboto or the font that the phone's maker or its owner has set. The mono styles use the monospace font of the system. If you have a license, or want another font, pass it in:
+The Uber Move fonts are proprietary, so the library uses other fonts: on Android Roboto, which it bundles so that text looks the same on every phone, and on iOS the system font, San Francisco. The mono styles use the monospace font of the system. If you have a license, or want another font, pass it in:
 
 ```kotlin
 BaseTheme(typography = baseTypography(headingFontFamily = myHeadings, textFontFamily = myText)) { App() }
@@ -215,16 +215,16 @@ BaseTheme(typography = baseTypography(headingFontFamily = myHeadings, textFontFa
 
 ### Icons
 
-All icons, also those inside the components, are [Material Symbols](https://fonts.google.com/icons). The library brings them in with the Rounded and Rounded Filled styles, from [Composables](https://composables.com/icons). Search for an icon there and write its name with a capital: `shopping_cart` is `Shopping_cart`.
+All icons, also those inside the components, are [Material Symbols](https://fonts.google.com/icons). `BaseIcons` holds the ones the library uses, rounded and rounded filled, with the line of Telegram's icons (weight 340). Write the name with a capital: `shopping_cart` is `Shopping_cart`. Every other icon is in `MaterialSymbols.Rounded`, from [Composables](https://composables.com/icons), at weight 400. See [Icons](docs/foundations/icons.md).
 
 ```kotlin
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Shopping_cart
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Shopping_cart
 
-Icon(MaterialSymbols.Rounded.Shopping_cart, contentDescription = "Cart")
+Icon(BaseIcons.Rounded.Shopping_cart, contentDescription = "Cart")
 ```
 
-Every icon is also in `MaterialSymbols.RoundedFilled`, which Base uses for selected items. `Icon` flips the common arrows and chevrons in right-to-left layouts; for other directional icons add `Modifier.mirrorInRtl()`. Turn on code shrinking (R8) in Android release builds to leave out the icons you do not use.
+Every icon is also in `BaseIcons.RoundedFilled`, which Base uses for selected items. `Icon` flips the common arrows and chevrons in right-to-left layouts; for other directional icons add `Modifier.mirrorInRtl()`. Turn on code shrinking (R8) in Android release builds to leave out the icons you do not use.
 
 For the other styles, add `com.composables:icons-material-symbols-outlined-cmp:2.2.1` or `…-sharp-cmp:2.2.1`.
 
@@ -261,7 +261,7 @@ When the person turns on reduced motion in the system settings, large movements 
 | Feedback | Badge family, StatusBadge, Banner, SystemBanner, Snackbar, Toast, Spinner, ProgressCircle, ProgressPill, ProgressBar, ProgressSteps |
 | Navigation | NavigationHeader, FloatingHeader, BottomNavigation, SideNavigation, Tabs, Breadcrumbs, PageControl, Pagination, CompactPagination, TreeView, Menu |
 | Surfaces | Sheet, FullScreenModal, Dialog, Drawer, Popover, Tooltip |
-| Foundations | BaseColors, BasePrimitives, BaseTypography, BaseSizing, BaseRadius, BaseElevation, BaseMotion, BaseTransitions, BaseBreakpoints, BaseChartColors, BaseStrings |
+| Foundations | BaseColors, BasePrimitives, BaseTypography, BaseSizing, BaseRadius, BaseElevation, BaseMotion, BaseTransitions, BaseBreakpoints, BaseChartColors, BaseMapColors, BaseStrings |
 
 Every component has KDoc that says when to use it.
 
@@ -271,7 +271,7 @@ Every component has KDoc that says when to use it.
 - **Checkbox motion:** Base says that it is not specified yet, so the fade comes from Base Web.
 - **Haptics page:** it is locked. Only the haptics on the public page of the sliding button are built in.
 - **Charts:** the public page has guidance and colors, but no sizes to build from. The colors are in `BaseChartColors`.
-- **Map components:** their pages are locked.
+- **Map components:** their pages are locked. The colors of the map itself are in `BaseMapColors`.
 - **Specs that the site keeps to itself:** where a page is locked or gives no numbers, sizes and states come from Uber's Figma file [Base Gallery](https://www.figma.com/design/Rq1YQLK6At8NPHMQTnwzTF). Every component was compared with it, see [coverage](docs/coverage.md).
 
 ## Catalog app

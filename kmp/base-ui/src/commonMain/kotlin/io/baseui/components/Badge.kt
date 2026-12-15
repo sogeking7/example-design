@@ -194,7 +194,7 @@ public fun HintBadge(
  * Places a [badge] on the top end corner of [content], centered on the corner by default.
  *
  * ```
- * BadgedBox(badge = { NotificationBadge(3, size = BadgeSize.Small) }) { Icon(MaterialSymbols.Rounded.Menu, null) }
+ * BadgedBox(badge = { NotificationBadge(3, size = BadgeSize.Small) }) { Icon(BaseIcons.Rounded.Menu, null) }
  * ```
  *
  * @param inset moves the badge towards the center. Use it for round content.

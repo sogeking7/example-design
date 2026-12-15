@@ -25,8 +25,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Search
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Search
 import io.baseui.components.*
 import io.baseui.theme.BaseTheme
 import kotlin.math.abs
@@ -247,7 +247,7 @@ class MotionTest {
             setContent {
                 BaseTheme(darkTheme = dark) {
                     Box(Modifier.background(BaseTheme.colors.backgroundPrimary)) {
-                        HeaderIcon(MaterialSymbols.Rounded.Search, "Search", {}, Modifier.testTag("icon"))
+                        HeaderIcon(BaseIcons.Rounded.Search, "Search", {}, Modifier.testTag("icon"))
                     }
                 }
             }

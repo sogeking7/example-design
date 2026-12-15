@@ -26,8 +26,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Arrow_back
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Arrow_back
 import io.baseui.components.*
 import io.baseui.theme.BaseTheme
 import kotlinx.coroutines.channels.BufferOverflow
@@ -117,7 +117,7 @@ private fun DemoPage(demo: Demo, onBack: () -> Unit) {
         return
     }
     Column {
-        NavigationHeader(demo.name, navigation = { HeaderIcon(MaterialSymbols.Rounded.Arrow_back, "Back", onBack) })
+        NavigationHeader(demo.name, navigation = { HeaderIcon(BaseIcons.Rounded.Arrow_back, "Back", onBack) })
         if (!demo.scrolls) return@Column demo.content(this)
         Column(
             Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())

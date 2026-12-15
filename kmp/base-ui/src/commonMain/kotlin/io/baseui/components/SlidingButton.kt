@@ -53,8 +53,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Arrow_forward
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Arrow_forward
 import io.baseui.foundation.BaseHaptic
 import io.baseui.foundation.rememberBaseHaptics
 import io.baseui.foundation.focusRing
@@ -299,7 +299,7 @@ public fun SlidingButton(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = MaterialSymbols.Rounded.Arrow_forward,
+                        imageVector = BaseIcons.Rounded.Arrow_forward,
                         contentDescription = null,
                         modifier = Modifier.offset(x = if (done) (-4).dp else 0.dp),
                         size = BaseSizing.scale800,

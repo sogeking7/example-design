@@ -28,8 +28,8 @@ Slider(
     value = brightness,
     onValueChange = { brightness = it },
     description = "Brightness",
-    leading = { Icon(MaterialSymbols.Rounded.Light_mode, contentDescription = null, size = 24.dp) },
-    trailing = { Icon(MaterialSymbols.RoundedFilled.Light_mode, contentDescription = null, size = 24.dp) },
+    leading = { Icon(BaseIcons.Rounded.Light_mode, contentDescription = null, size = 24.dp) },
+    trailing = { Icon(BaseIcons.RoundedFilled.Light_mode, contentDescription = null, size = 24.dp) },
 )
 ```
 

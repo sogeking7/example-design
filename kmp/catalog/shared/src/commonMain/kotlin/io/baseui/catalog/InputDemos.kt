@@ -18,11 +18,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.*
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Add
-import com.composables.icons.materialsymbols.rounded.Directions_car
-import com.composables.icons.materialsymbols.rounded.Remove
-import com.composables.icons.materialsymbols.rounded.Search
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Add
+import io.baseui.icons.rounded.Directions_car
+import io.baseui.icons.rounded.Remove
+import io.baseui.icons.rounded.Search
 import io.baseui.components.*
 import io.baseui.foundation.*
 import io.baseui.theme.*
@@ -148,7 +148,7 @@ internal val inputDemos = listOf(
             Example("With icons", false) {
                 Slider(
                     value, { value = it }, "Size",
-                    leading = { Icon(MaterialSymbols.Rounded.Remove, null) }, trailing = { Icon(MaterialSymbols.Rounded.Add, null) },
+                    leading = { Icon(BaseIcons.Rounded.Remove, null) }, trailing = { Icon(BaseIcons.Rounded.Add, null) },
                 )
             }
         }
@@ -165,7 +165,7 @@ internal val inputDemos = listOf(
         }
         Example("With icons and badges") {
             SegmentedControl(
-                listOf(Segment("Search", icon = MaterialSymbols.Rounded.Search), Segment("Updates", dot = true), Segment("Inbox", badge = { NotificationBadge(3, size = BadgeSize.Small) })),
+                listOf(Segment("Search", icon = BaseIcons.Rounded.Search), Segment("Updates", dot = true), Segment("Inbox", badge = { NotificationBadge(3, size = BadgeSize.Small) })),
                 a, { a = it },
             )
         }
@@ -848,8 +848,8 @@ private fun KeyboardInUse(content: @Composable () -> Unit) {
 private fun TileStart(lead: TileLead) {
     when (lead) {
         TileLead.None -> Unit
-        TileLead.Medium -> Icon(MaterialSymbols.Rounded.Directions_car, null)
-        TileLead.Large -> Icon(MaterialSymbols.Rounded.Directions_car, null, size = 36.dp)
+        TileLead.Medium -> Icon(BaseIcons.Rounded.Directions_car, null)
+        TileLead.Large -> Icon(BaseIcons.Rounded.Directions_car, null, size = 36.dp)
         TileLead.Custom -> Box(Modifier.size(48.dp).dimWhenDisabled().background(BaseTheme.colors.backgroundTertiary, BaseRadius.medium))
         TileLead.Label -> Text("4 min")
     }

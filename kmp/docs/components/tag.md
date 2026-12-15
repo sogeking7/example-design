@@ -28,7 +28,7 @@ FlowRow(
     verticalArrangement = Arrangement.spacedBy(8.dp),
 ) {
     Tag("New", color = BaseHue.Green, kind = TagKind.Primary)
-    Tag("Vegetarian", color = BaseHue.Green, leading = { Icon(MaterialSymbols.RoundedFilled.Eco, contentDescription = null) })
+    Tag("Vegetarian", color = BaseHue.Green, leading = { Icon(BaseIcons.RoundedFilled.Eco, contentDescription = null) })
     Tag("12 min walk")
 }
 ```
@@ -61,7 +61,7 @@ FlowRow(
     verticalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     cities.forEach { city -> Tag(city, onDismiss = { cities = cities - city }) }
-    IconButton(MaterialSymbols.Rounded.Add, "Add a city", onClick = { }, size = ButtonSize.XSmall)
+    IconButton(BaseIcons.Rounded.Add, "Add a city", onClick = { }, size = ButtonSize.XSmall)
 }
 ```
 

@@ -1,6 +1,5 @@
 package io.baseui.components
 
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalDensity
 import io.baseui.theme.telegramPalette
 import androidx.compose.animation.core.Animatable
@@ -93,8 +92,8 @@ public fun ListItemMainSwitch(
         Text(
             text = text,
             modifier = Modifier.weight(1f),
-            // Telegram's bold 16.
-            style = with(LocalDensity.current) { BaseTheme.typography.labelLarge.copy(fontSize = 16.dp.toSp(), fontWeight = FontWeight.Bold) },
+            // Telegram's bold 16, which is weight 500.
+            style = with(LocalDensity.current) { BaseTheme.typography.labelLarge.copy(fontSize = 16.dp.toSp()) },
             color = tg.switchRowText,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

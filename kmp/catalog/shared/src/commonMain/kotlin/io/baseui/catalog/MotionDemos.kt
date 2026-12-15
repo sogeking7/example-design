@@ -9,11 +9,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.*
-import com.composables.icons.materialsymbols.roundedfilled.Favorite
-import com.composables.icons.materialsymbols.roundedfilled.Home
-import com.composables.icons.materialsymbols.roundedfilled.Star
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.*
+import io.baseui.icons.roundedfilled.Favorite
+import io.baseui.icons.roundedfilled.Home
+import io.baseui.icons.roundedfilled.Star
 import io.baseui.components.*
 import io.baseui.theme.*
 import kotlinx.coroutines.delay
@@ -23,16 +23,16 @@ internal val motionDemos = listOf(
     Demo("Icons", "Foundations") {
         Example("Any Material Symbol fits in") {
             Flow {
-                val symbols = with(MaterialSymbols.Rounded) { listOf(Home, Shopping_cart, Favorite, Person, Settings, Local_taxi, Credit_card, Map) }
+                val symbols = with(BaseIcons.Rounded) { listOf(Home, Shopping_cart, Favorite, Person, Settings, Local_taxi, Credit_card, Map) }
                 symbols.forEach { Icon(it, null) }
             }
         }
         Example("Filled") {
-            Flow { with(MaterialSymbols.RoundedFilled) { listOf(Home, Favorite, Star) }.forEach { Icon(it, null) } }
+            Flow { with(BaseIcons.RoundedFilled) { listOf(Home, Favorite, Star) }.forEach { Icon(it, null) } }
         }
         Example("In components") {
-            Button("Add to cart", {}, leading = { Icon(MaterialSymbols.Rounded.Shopping_cart, null) }, kind = ButtonKind.Primary)
-            ListItem("Home", leading = { Icon(MaterialSymbols.Rounded.Home, null) }, trailing = { ListItemChevron() })
+            Button("Add to cart", {}, leading = { Icon(BaseIcons.Rounded.Shopping_cart, null) }, kind = ButtonKind.Primary)
+            ListItem("Home", leading = { Icon(BaseIcons.Rounded.Home, null) }, trailing = { ListItemChevron() })
         }
     },
     Demo("Screen transitions", "Foundations") {

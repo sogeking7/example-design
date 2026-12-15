@@ -1,15 +1,15 @@
 # Floating navigation
 
-`FloatingNavigation` holds the main tabs of an app in a bar that floats over the content, rounded, with the library's
-shadow `ShallowBelow`. It is the owner's decision of 2026-12-14, beyond Base: the motion and the logic are those of
-Telegram for Android's main tabs (`MainTabsLayout`, `GlassTabView`), and the colors, type, spacing and shadow are the
+`FloatingNavigation` holds the main tabs of an app in a bar that floats over the content, rounded, with
+Telegram's shadow and fade. It is the owner's decision of 2026-12-14, beyond Base: the motion and the logic are those of
+Telegram for Android's main tabs (`MainTabsLayout`, `GlassTabView`), and the colors, type and spacing are the
 library's tokens. Base's own bar stays `BottomNavigation`.
 
 ## Tokens
 
 | Part | Token |
 |---|---|
-| Bar | `backgroundPrimary`, round, `BaseElevation.ShallowBelow`, 8 (`scale300`) from the edges, 4 (`scale100`) inside |
+| Bar | `backgroundPrimary`, round, Telegram's shadow (see Shadow below), 8 (`scale300`) from the edges, 4 (`scale100`) inside |
 | Tab | 48 high (`scale1200`), icon 24 (`scale800`), label `labelXSmall` |
 | Picked tab | icon and label `contentAccent`, label bold, pill `contentAccent` at 9% |
 | Other tabs | `contentPrimary` |
@@ -91,5 +91,10 @@ shallow shadow:
 
 - **Shadow:** 2.667 blur, 0.85 down, black at 0x20 (12.5%); in a dark theme a faint white glow at 0x04.
 - **Rim:** 0.4 wide, from black at 0x11 at the top to 0x20 at the bottom; in a dark theme white at 0x06 to 0x11.
+- **Fade (the owner, 2026-12-15):** behind the bar the page dissolves into its own color, over the whole width and down to
+  the edge of the screen: from 0 through 34% and 62% to 81% over the first 60, then 81%. Telegram's `fadeView` of
+  `MainTabsActivity`. MUST pass the page's background as `fadeColor` when it is not `backgroundPrimary`;
+  `Color.Transparent` turns the fade off. Not on iOS, where UIKit draws the bar.
+- **Not copied:** on its profile tab Telegram takes the fade away on phones that use gestures; ours keeps it on every tab.
 - **Not copied:** Telegram's bar is frosted glass, blurring the page behind it at 76% of its color. Ours stays the solid
   `backgroundPrimary`.

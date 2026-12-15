@@ -30,12 +30,12 @@ var open by remember { mutableStateOf(false) }
 Menu(
     expanded = open,
     onDismissRequest = { open = false },
-    anchor = { IconButton(MaterialSymbols.Rounded.More_horiz, "More options", onClick = { open = true }) },
+    anchor = { IconButton(BaseIcons.Rounded.More_horiz, "More options", onClick = { open = true }) },
 ) {
-    Item("Edit", onClick = { }, leading = { Icon(MaterialSymbols.Rounded.Edit, contentDescription = null) })
-    Item("Share", onClick = { }, leading = { Icon(MaterialSymbols.Rounded.Share, contentDescription = null) })
+    Item("Edit", onClick = { }, leading = { Icon(BaseIcons.Rounded.Edit, contentDescription = null) })
+    Item("Share", onClick = { }, leading = { Icon(BaseIcons.Rounded.Share, contentDescription = null) })
     Divider()
-    Item("Delete", onClick = { }, destructive = true, leading = { Icon(MaterialSymbols.Rounded.Delete, contentDescription = null) })
+    Item("Delete", onClick = { }, destructive = true, leading = { Icon(BaseIcons.Rounded.Delete, contentDescription = null) })
 }
 ```
 
@@ -80,7 +80,7 @@ Menu(
         Divider()
         Item("Price", onClick = { level = "price" }, trailingText = "Any", submenu = true)
     } else {
-        Item("Back", onClick = { level = "main" }, leading = { Icon(MaterialSymbols.Rounded.Arrow_back, null) }, keepOpen = true)
+        Item("Back", onClick = { level = "main" }, leading = { Icon(BaseIcons.Rounded.Arrow_back, null) }, keepOpen = true)
         Item("Any", onClick = { }, selected = true)
         Item("Low", onClick = { })
     }
@@ -101,8 +101,8 @@ Menu(
     size = FieldSize.Small,
 ) {
     Header("Saved places")
-    Item("Home", onClick = { }, leading = { Icon(MaterialSymbols.Rounded.Home, null) })
-    Item("Work", onClick = { }, leading = { Icon(MaterialSymbols.Rounded.Work, null) })
+    Item("Home", onClick = { }, leading = { Icon(BaseIcons.Rounded.Home, null) })
+    Item("Work", onClick = { }, leading = { Icon(BaseIcons.Rounded.Work, null) })
 }
 ```
 

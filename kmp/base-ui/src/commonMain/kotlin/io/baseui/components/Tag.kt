@@ -38,8 +38,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Close
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Close
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.baseIndication
 import io.baseui.foundation.focusRing
@@ -179,7 +179,7 @@ public fun Tag(
                 }
                 val room = PaddingValues(start = size.gap, end = size.padding)
                 if (onDismiss != null && onClick == null) {
-                    Icon(MaterialSymbols.Rounded.Close, null, Modifier.padding(room).size(size.icon).requiredSize(size.icon + 4.dp), size = size.icon + 4.dp)
+                    Icon(BaseIcons.Rounded.Close, null, Modifier.padding(room).size(size.icon).requiredSize(size.icon + 4.dp), size = size.icon + 4.dp)
                 } else if (onDismiss != null) {
                     Cross(size.icon, room, enabled, onDismiss)
                 }
@@ -203,7 +203,7 @@ private fun Cross(size: Dp, room: PaddingValues, enabled: Boolean, onClick: () -
     val source = remember { MutableInteractionSource() }
     CompositionLocalProvider(LocalViewConfiguration provides narrow) {
         Box(Modifier.singleTouch().clickable(source, null, enabled, onClick = withClickSound(onClick)).clearAndSetSemantics {}.padding(room)) {
-            Icon(MaterialSymbols.Rounded.Close, null, Modifier.size(size).requiredSize(size + 4.dp).clip(BaseRadius.small).indication(source, baseIndication()), size = size + 4.dp)
+            Icon(BaseIcons.Rounded.Close, null, Modifier.size(size).requiredSize(size + 4.dp).clip(BaseRadius.small).indication(source, baseIndication()), size = size + 4.dp)
         }
     }
 }

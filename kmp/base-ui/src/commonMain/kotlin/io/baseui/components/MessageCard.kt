@@ -37,9 +37,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Arrow_forward
-import com.composables.icons.materialsymbols.rounded.Close
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Arrow_forward
+import io.baseui.icons.rounded.Close
 import io.baseui.foundation.BaseIndication
 import io.baseui.foundation.focusRing
 import io.baseui.foundation.isApplePlatform
@@ -144,7 +144,7 @@ public fun MessageCard(
                         maxLines = roomyLines(),
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (tertiaryButton) Icon(MaterialSymbols.Rounded.Arrow_forward, null, size = ButtonSize.Small.artwork, tint = buttonInk)
+                    if (tertiaryButton) Icon(BaseIcons.Rounded.Arrow_forward, null, size = ButtonSize.Small.artwork, tint = buttonInk)
                 }
             }
         }
@@ -208,7 +208,7 @@ public fun MessageCard(
                     .clip(CircleShape)
                     .background(scrim),
                 contentAlignment = Alignment.Center,
-            ) { Icon(MaterialSymbols.Rounded.Close, dismissLabel, size = 16.dp, tint = ink) }
+            ) { Icon(BaseIcons.Rounded.Close, dismissLabel, size = 16.dp, tint = ink) }
         }
     }
 }

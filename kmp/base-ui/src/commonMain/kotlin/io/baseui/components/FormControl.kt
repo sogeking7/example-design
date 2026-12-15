@@ -21,9 +21,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.roundedfilled.Check_circle
-import com.composables.icons.materialsymbols.roundedfilled.Error
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.roundedfilled.Check_circle
+import io.baseui.icons.roundedfilled.Error
 import io.baseui.foundation.Announcement
 import io.baseui.foundation.isApplePlatform
 import io.baseui.theme.BaseStrings
@@ -173,8 +173,8 @@ internal fun FieldFrame(
             ) {
                 val style = BaseTheme.typography.paragraphSmall
                 val icon = when (status) {
-                    FieldStatus.Error -> MaterialSymbols.RoundedFilled.Error
-                    FieldStatus.Success -> MaterialSymbols.RoundedFilled.Check_circle
+                    FieldStatus.Error -> BaseIcons.RoundedFilled.Error
+                    FieldStatus.Success -> BaseIcons.RoundedFilled.Check_circle
                     else -> null
                 }
                 if (icon != null) {

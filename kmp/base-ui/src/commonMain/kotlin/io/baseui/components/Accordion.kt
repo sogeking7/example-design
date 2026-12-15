@@ -37,8 +37,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.composables.icons.materialsymbols.MaterialSymbols
-import com.composables.icons.materialsymbols.rounded.Keyboard_arrow_down
+import io.baseui.icons.BaseIcons
+import io.baseui.icons.rounded.Keyboard_arrow_down
 import io.baseui.foundation.baseClickable
 import io.baseui.foundation.focusRing
 import io.baseui.theme.BaseMotion
@@ -128,7 +128,7 @@ public fun Accordion(
             }
             Box(Modifier.width(64.dp), Alignment.Center) {
                 Icon(
-                    imageVector = MaterialSymbols.Rounded.Keyboard_arrow_down,
+                    imageVector = BaseIcons.Rounded.Keyboard_arrow_down,
                     contentDescription = null,
                     modifier = Modifier.graphicsLayer { rotationZ = angle },
                     size = 24.dp,
