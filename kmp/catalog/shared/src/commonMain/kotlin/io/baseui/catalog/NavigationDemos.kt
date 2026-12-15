@@ -616,6 +616,7 @@ private fun FloatingTabsScreen() {
             onReselect = { scope.launch { lists[it].animateScrollToItem(0) } },
             windowInsets = WindowInsets(0),
             pagePosition = pager::position,
+            fadeColor = BaseTheme.colors.backgroundSecondary,
         )
     }
 }
