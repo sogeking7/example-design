@@ -261,7 +261,7 @@ When the person turns on reduced motion in the system settings, large movements 
 | Feedback | Badge family, StatusBadge, Banner, SystemBanner, Snackbar, Toast, Spinner, ProgressCircle, ProgressPill, ProgressBar, ProgressSteps |
 | Navigation | NavigationHeader, FloatingHeader, BottomNavigation, SideNavigation, Tabs, Breadcrumbs, PageControl, Pagination, CompactPagination, TreeView, Menu |
 | Surfaces | Sheet, FullScreenModal, Dialog, Drawer, Popover, Tooltip |
-| Foundations | BaseColors, BasePrimitives, BaseTypography, BaseSizing, BaseRadius, BaseElevation, BaseMotion, BaseTransitions, BaseBreakpoints, BaseChartColors, BaseStrings |
+| Foundations | BaseColors, BasePrimitives, BaseTypography, BaseSizing, BaseRadius, BaseElevation, BaseMotion, BaseTransitions, BaseBreakpoints, BaseChartColors, BaseMapColors, BaseStrings |
 
 Every component has KDoc that says when to use it.
 
@@ -271,7 +271,7 @@ Every component has KDoc that says when to use it.
 - **Checkbox motion:** Base says that it is not specified yet, so the fade comes from Base Web.
 - **Haptics page:** it is locked. Only the haptics on the public page of the sliding button are built in.
 - **Charts:** the public page has guidance and colors, but no sizes to build from. The colors are in `BaseChartColors`.
-- **Map components:** their pages are locked.
+- **Map components:** their pages are locked. The colors of the map itself are in `BaseMapColors`.
 - **Specs that the site keeps to itself:** where a page is locked or gives no numbers, sizes and states come from Uber's Figma file [Base Gallery](https://www.figma.com/design/Rq1YQLK6At8NPHMQTnwzTF). Every component was compared with it, see [coverage](docs/coverage.md).
 
 ## Catalog app
